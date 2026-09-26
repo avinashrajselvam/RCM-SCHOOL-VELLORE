@@ -1,0 +1,108 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { z } from 'zod'
+
+const updateSchema = z.object({
+  name: z.string().min(1).optional(),
+  fatherName: z.string().optional(),
+  motherName: z.string().optional(),
+  dateOfBirth: z.string().optional(),
+  gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
+  religion: z.string().optional(),
+  caste: z.string().optional(),
+  community: z.string().optional(),
+  maritalStatus: z.string().optional(),
+  phone: z.string().optional(),
+  altPhone: z.string().optional(),
+  permanentAddress: z.string().optional(),
+  presentAddress: z.string().optional(),
+  pincode: z.string().optional(),
+  aadhaarNumber: z.string().optional(),
+  panNumber: z.string().optional(),
+  bankAccountNo: z.string().optional(),
+  bankName: z.string().optional(),
+  ifscCode: z.string().optional(),
+  designation: z.string().optional(),
+  subjectSpecialization: z.string().optional(),
+  qualification: z.string().optional(),
+  experienceYears: z.number().optional(),
+  dateOfJoining: z.string().optional(),
+  dateOfRetirement: z.string().optional(),
+  serviceType: z.string().optional(),
+  salaryGrade: z.string().optional(),
+  isActive: z.boolean().optional(),
+})
+
+export async function GET(_: NextRequest, { params }: { params: { id: string } }) {
+  try {
+    const teacher = await prisma.teacher.findUnique({
+      where: { id: params.id },
+      include: {
+        user: { select: { email: true, lastLoginAt: true } },
+        assignments: {
+          orderBy: { assignedAt: 'desc' },
+          include: { school: { select: { id: true, name: true, block: { select: { name: true } } } } },
+        },
+        documents: { orderBy: { createdAt: 'desc' } },
+        attendances: { orderBy: { date: 'desc' }, take: 30 },
+      },
+    })
+    if (!teacher) return NextResponse.json({ error: 'Teacher not found' }, { status: 404 })
+    return NextResponse.json({ teacher })
+  } catch {
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  }
+}
+
+export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+  try {
+    const body = await request.json()
+    const parsed = updateSchema.safeParse(body)
+    if (!parsed.success) return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
+
+    const userId = request.headers.get('x-user-id')
+    const { dateOfBirth, dateOfJoining, dateOfRetirement, ...rest } = parsed.data
+
+    const teacher = await prisma.teacher.update({
+      where: { id: params.id },
+      data: {
+        ...rest,
+        dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : undefined,
+        dateOfJoining: dateOfJoining ? new Date(dateOfJoining) : undefined,
+        dateOfRetirement: dateOfRetirement ? new Date(dateOfRetirement) : undefined,
+      },
+    })
+
+    await prisma.auditLog.create({
+      data: {
+        userId: userId || undefined,
+        action: 'UPDATE',
+        resourceType: 'Teacher',
+        resourceId: teacher.id,
+        description: `Updated teacher "${teacher.name}"`,
+      },
+    })
+    return NextResponse.json({ teacher })
+  } catch {
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  }
+}
+
+export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+  try {
+    const userId = request.headers.get('x-user-id')
+    const teacher = await prisma.teacher.update({ where: { id: params.id }, data: { isActive: false } })
+    await prisma.auditLog.create({
+      data: {
+        userId: userId || undefined,
+        action: 'DELETE',
+        resourceType: 'Teacher',
+        resourceId: teacher.id,
+        description: `Deactivated teacher "${teacher.name}"`,
+      },
+    })
+    return NextResponse.json({ success: true })
+  } catch {
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  }
+}

@@ -1,0 +1,465 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  HEADMASTER
+  TEACHER
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  HALF_DAY
+  LEAVE
+}
+
+enum DocumentCategory {
+  APPOINTMENT_ORDER
+  TRANSFER_ORDER
+  PROMOTION_ORDER
+  INCREMENT_ORDER
+  LEAVE_ORDER
+  SUSPENSION_ORDER
+  MEMO
+  SHOW_CAUSE_NOTICE
+  ENQUIRY_REPORT
+  PUNISHMENT_ORDER
+  AWARD_CERTIFICATE
+  TRAINING_CERTIFICATE
+  MEDICAL_CERTIFICATE
+  CASTE_CERTIFICATE
+  COMMUNITY_CERTIFICATE
+  NATIVITY_CERTIFICATE
+  EDUCATIONAL_CERTIFICATE
+  EXPERIENCE_CERTIFICATE
+  RELIEVING_ORDER
+  JOINING_REPORT
+  NOC
+  OTHER
+}
+
+enum SchoolDocumentCategory {
+  AFFILIATION_CERTIFICATE
+  RECOGNITION_ORDER
+  INSPECTION_REPORT
+  AUDIT_REPORT
+  LAND_DOCUMENT
+  BUILDING_PLAN
+  NOC_FIRE
+  NOC_HEALTH
+  MANAGEMENT_REGISTRATION
+  TRUST_DEED
+  ANNUAL_REPORT
+  ACCOUNTS_STATEMENT
+  FEE_STRUCTURE
+  STAFF_LIST
+  STUDENT_STRENGTH_REPORT
+  INFRASTRUCTURE_DETAILS
+  LABORATORY_DETAILS
+  LIBRARY_DETAILS
+  SPORTS_FACILITIES
+  TRANSPORT_DETAILS
+  COMPUTER_LAB_DETAILS
+  OTHER
+}
+
+enum NotificationType {
+  INFO
+  WARNING
+  SUCCESS
+  ERROR
+  DOCUMENT_EXPIRY
+  ATTENDANCE_ALERT
+  SYSTEM
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+  VIEW
+  DOWNLOAD
+  UPLOAD
+}
+
+// ─────────────────────────────────────────────
+// USERS & AUTH
+// ─────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  role          Role
+  isActive      Boolean   @default(true)
+  twoFactorSecret String?
+  twoFactorEnabled Boolean @default(false)
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  headmaster    Headmaster?
+  teacher       Teacher?
+  sessions      Session[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+// ─────────────────────────────────────────────
+// BLOCKS & SCHOOLS
+// ─────────────────────────────────────────────
+
+model Block {
+  id          String   @id @default(cuid())
+  name        String   @unique // A, B, C ... K
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  schools School[]
+
+  @@map("blocks")
+}
+
+model School {
+  id             String   @id @default(cuid())
+  blockId        String
+  name           String
+  udiseCode      String?  @unique
+  address        String?
+  pincode        String?
+  phone          String?
+  email          String?
+  latitude       Float?
+  longitude      Float?
+  attendanceRadius Int   @default(100) // meters
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  block           Block              @relation(fields: [blockId], references: [id])
+  headmaster      Headmaster?
+  teachers        TeacherAssignment[]
+  students        Student[]
+  schoolDocuments SchoolDocument[]
+  attendances     Attendance[]
+
+  @@map("schools")
+}
+
+// ─────────────────────────────────────────────
+// HEADMASTER
+// ─────────────────────────────────────────────
+
+model Headmaster {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  schoolId    String   @unique
+  name        String
+  phone       String?
+  employeeId  String?  @unique
+  joiningDate DateTime?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school School @relation(fields: [schoolId], references: [id])
+
+  @@map("headmasters")
+}
+
+// ─────────────────────────────────────────────
+// TEACHERS
+// ─────────────────────────────────────────────
+
+model Teacher {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  employeeId       String    @unique
+  name             String
+  fatherName       String?
+  motherName       String?
+  dateOfBirth      DateTime?
+  gender           Gender
+  religion         String?
+  caste            String?
+  community        String?
+  maritalStatus    String?
+  phone            String
+  altPhone         String?
+  permanentAddress String?
+  presentAddress   String?
+  pincode          String?
+  aadhaarNumber    String?   @unique
+  panNumber        String?   @unique
+  bankAccountNo    String?
+  bankName         String?
+  ifscCode         String?
+  photoUrl         String?
+  // Professional
+  designation      String?
+  subjectSpecialization String?
+  qualification    String?
+  experienceYears  Int?
+  dateOfJoining    DateTime?
+  dateOfRetirement DateTime?
+  serviceType      String?   // Permanent, Temporary, Contract
+  salaryGrade      String?
+  isActive         Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignments TeacherAssignment[]
+  documents   TeacherDocument[]
+  attendances Attendance[]
+
+  @@map("teachers")
+}
+
+model TeacherAssignment {
+  id         String   @id @default(cuid())
+  teacherId  String
+  schoolId   String
+  isCurrent  Boolean  @default(true)
+  assignedAt DateTime @default(now())
+  relievedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  school  School  @relation(fields: [schoolId], references: [id])
+
+  @@map("teacher_assignments")
+}
+
+model TeacherDocument {
+  id           String           @id @default(cuid())
+  teacherId    String
+  category     DocumentCategory
+  title        String
+  fileUrl      String
+  fileKey      String           // S3 key
+  fileSize     Int?             // bytes
+  mimeType     String?
+  issuedDate   DateTime?
+  expiryDate   DateTime?
+  isVerified   Boolean          @default(false)
+  notes        String?
+  uploadedById String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@map("teacher_documents")
+}
+
+// ─────────────────────────────────────────────
+// STUDENTS
+// ─────────────────────────────────────────────
+
+model Student {
+  id              String    @id @default(cuid())
+  schoolId        String
+  admissionNo     String    @unique
+  name            String
+  dateOfBirth     DateTime?
+  gender          Gender
+  religion        String?
+  caste           String?
+  community       String?
+  motherTongue    String?
+  aadharNumber    String?
+  emis            String?   @unique // EMIS number
+  // Academic
+  class           String
+  section         String?
+  rollNo          String?
+  academicYear    String
+  admissionDate   DateTime?
+  // Parent/Guardian
+  fatherName      String?
+  motherName      String?
+  guardianName    String?
+  parentPhone     String?
+  parentEmail     String?
+  parentOccupation String?
+  parentIncome    Float?
+  // Address
+  address         String?
+  pincode         String?
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  school    School          @relation(fields: [schoolId], references: [id])
+  documents StudentDocument[]
+
+  @@map("students")
+}
+
+model StudentDocument {
+  id          String   @id @default(cuid())
+  studentId   String
+  title       String
+  fileUrl     String
+  fileKey     String
+  fileSize    Int?
+  mimeType    String?
+  createdAt   DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("student_documents")
+}
+
+// ─────────────────────────────────────────────
+// ATTENDANCE (GPS-Based)
+// ─────────────────────────────────────────────
+
+model Attendance {
+  id          String           @id @default(cuid())
+  teacherId   String
+  schoolId    String
+  date        DateTime         @db.Date
+  checkInTime DateTime?
+  checkOutTime DateTime?
+  status      AttendanceStatus @default(PRESENT)
+  latitude    Float?
+  longitude   Float?
+  distance    Float?           // distance from school in meters
+  isWithinRadius Boolean?
+  notes       String?
+  markedById  String?          // admin override
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  teacher Teacher @relation(fields: [teacherId], references: [id])
+  school  School  @relation(fields: [schoolId], references: [id])
+
+  @@unique([teacherId, date])
+  @@map("attendances")
+}
+
+// ─────────────────────────────────────────────
+// SCHOOL DOCUMENTS
+// ─────────────────────────────────────────────
+
+model SchoolDocument {
+  id           String                 @id @default(cuid())
+  schoolId     String
+  category     SchoolDocumentCategory
+  title        String
+  fileUrl      String
+  fileKey      String
+  fileSize     Int?
+  mimeType     String?
+  issuedDate   DateTime?
+  expiryDate   DateTime?
+  isVerified   Boolean                @default(false)
+  notes        String?
+  uploadedById String?
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@map("school_documents")
+}
+
+// ─────────────────────────────────────────────
+// NOTIFICATIONS
+// ─────────────────────────────────────────────
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType @default(INFO)
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+  link      String?
+  metadata  Json?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+// ─────────────────────────────────────────────
+// AUDIT LOGS
+// ─────────────────────────────────────────────
+
+model AuditLog {
+  id           String      @id @default(cuid())
+  userId       String?
+  action       AuditAction
+  resourceType String      // e.g. "Teacher", "School", "Document"
+  resourceId   String?
+  description  String
+  metadata     Json?
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime    @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}
+
+// ─────────────────────────────────────────────
+// SYSTEM SETTINGS
+// ─────────────────────────────────────────────
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  label     String?
+  group     String?
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}

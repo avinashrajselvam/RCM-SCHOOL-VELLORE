@@ -1,0 +1,54 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { hashPassword } from '@/lib/password'
+
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url)
+    const search = searchParams.get('search') || ''
+    const page = parseInt(searchParams.get('page') || '1')
+    const limit = parseInt(searchParams.get('limit') || '20')
+    const where: any = { isActive: true }
+    if (search) where.OR = [{ name: { contains: search, mode: 'insensitive' } }, { employeeId: { contains: search, mode: 'insensitive' } }]
+    
+    const [teachers, total] = await Promise.all([
+      prisma.teacher.findMany({
+        where,
+        include: { assignments: { where: { isCurrent: true }, include: { school: { select: { name: true, block: { select: { name: true } } } } } }, _count: { select: { documents: true, attendances: true } } },
+        orderBy: { name: 'asc' },
+        skip: (page - 1) * limit,
+        take: limit
+      }),
+      prisma.teacher.count({ where }),
+    ])
+    return NextResponse.json({ teachers, total, page, totalPages: Math.ceil(total / limit) })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json()
+    const { email, password, schoolId, dateOfBirth, dateOfJoining, dateOfRetirement, ...teacherData } = body
+    const passwordHash = await hashPassword(password)
+    
+    const result = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({ data: { email, passwordHash, role: 'TEACHER' } })
+      const teacher = await tx.teacher.create({
+        data: {
+          ...teacherData,
+          userId: user.id,
+          dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : undefined,
+          dateOfJoining: dateOfJoining ? new Date(dateOfJoining) : undefined,
+          dateOfRetirement: dateOfRetirement ? new Date(dateOfRetirement) : undefined
+        }
+      })
+      if (schoolId) await tx.teacherAssignment.create({ data: { teacherId: teacher.id, schoolId, isCurrent: true } })
+      return teacher
+    })
+    return NextResponse.json({ teacher: result }, { status: 201 })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
+}
