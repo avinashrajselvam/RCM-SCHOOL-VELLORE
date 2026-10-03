@@ -114,6 +114,22 @@ export default function StudentsPage() {
   const [savingEdit, setSavingEdit] = useState(false)
   const [editError, setEditError] = useState('')
 
+  const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>, callback: (url: string) => void) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      alert('Please select an image file (PNG, JPG, JPEG, WEBP)')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        callback(reader.result)
+      }
+    }
+    reader.readAsDataURL(file)
+  }
+
   const fetchStudents = (p = 1) => {
     setLoading(true)
     const params = new URLSearchParams()
@@ -759,14 +775,34 @@ export default function StudentsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Photo URL / Image</label>
-                  <input
-                    type="text"
-                    placeholder="https://... photo url"
-                    value={studentForm.photoUrl}
-                    onChange={(e) => setStudentForm({ ...studentForm, photoUrl: e.target.value })}
-                    className="input-field"
-                  />
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Upload Photo (File)</label>
+                  <div className="flex items-center gap-2">
+                    <div className="w-9 h-10 rounded-lg border border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-2xs">
+                      {studentForm.photoUrl ? (
+                        <img src={studentForm.photoUrl} alt="Preview" className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="text-sm">📸</span>
+                      )}
+                    </div>
+                    <div className="flex-1 overflow-hidden">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        id="student-photo-upload"
+                        onChange={(e) => handleImageFile(e, (url) => setStudentForm({ ...studentForm, photoUrl: url }))}
+                        className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer w-full"
+                      />
+                      {studentForm.photoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setStudentForm({ ...studentForm, photoUrl: '' })}
+                          className="text-[10px] text-red-600 font-semibold hover:underline block mt-0.5"
+                        >
+                          ✕ Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1012,13 +1048,34 @@ export default function StudentsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Photo URL</label>
-                  <input
-                    type="text"
-                    value={editForm.photoUrl}
-                    onChange={(e) => setEditForm({ ...editForm, photoUrl: e.target.value })}
-                    className="input-field"
-                  />
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Student Photo (Upload File)</label>
+                  <div className="flex items-center gap-2">
+                    <div className="w-9 h-10 rounded-lg border border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-2xs">
+                      {editForm.photoUrl ? (
+                        <img src={editForm.photoUrl} alt="Preview" className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="text-sm">📸</span>
+                      )}
+                    </div>
+                    <div className="flex-1 overflow-hidden">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        id="edit-student-photo-upload"
+                        onChange={(e) => handleImageFile(e, (url) => setEditForm({ ...editForm, photoUrl: url }))}
+                        className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer w-full"
+                      />
+                      {editForm.photoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setEditForm({ ...editForm, photoUrl: '' })}
+                          className="text-[10px] text-red-600 font-semibold hover:underline block mt-0.5"
+                        >
+                          ✕ Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
 

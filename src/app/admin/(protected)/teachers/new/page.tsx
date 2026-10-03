@@ -27,9 +27,26 @@ function NewTeacherForm() {
     qualification: '',
     schoolId: initialSchoolId,
     subjectSpecialization: '',
+    photoUrl: '',
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      alert('Please select an image file (PNG, JPG, JPEG, WEBP)')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setFormData((prev) => ({ ...prev, photoUrl: reader.result as string }))
+      }
+    }
+    reader.readAsDataURL(file)
+  }
 
   useEffect(() => {
     fetch('/api/admin/schools?limit=100')
@@ -207,6 +224,48 @@ function NewTeacherForm() {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Teacher Photo</label>
+              <div className="flex items-center gap-4 p-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl">
+                <div className="w-16 h-16 rounded-xl bg-slate-200 border border-slate-300 overflow-hidden flex items-center justify-center shrink-0">
+                  {formData.photoUrl ? (
+                    <img src={formData.photoUrl} alt="Preview" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-2xl text-slate-400 font-bold">📷</span>
+                  )}
+                </div>
+                <div className="flex-1 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <label
+                      htmlFor="teacher-new-photo-upload"
+                      className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm transition-colors"
+                    >
+                      📁 Browse Photo File...
+                    </label>
+                    <input
+                      id="teacher-new-photo-upload"
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleImageFile}
+                    />
+                    {formData.photoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, photoUrl: '' })}
+                        className="px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 transition-colors"
+                      >
+                        Remove Photo
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    Upload passport size photo (PNG, JPG, JPEG, WEBP).
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 

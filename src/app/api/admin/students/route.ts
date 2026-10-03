@@ -28,6 +28,7 @@ const studentAdminSchema = z.object({
   parentOccupation: z.string().optional(),
   address: z.string().optional(),
   pincode: z.string().optional(),
+  photoUrl: z.string().optional(),
 })
 
 export async function GET(request: NextRequest) {
@@ -62,6 +63,10 @@ export async function GET(request: NextRequest) {
           school: {
             select: { id: true, name: true, block: { select: { id: true, name: true } } },
           },
+          documents: {
+            where: { title: 'Profile Photo' },
+            take: 1,
+          },
         },
         orderBy: [{ class: 'asc' }, { name: 'asc' }],
         skip: (page - 1) * limit,
@@ -91,11 +96,16 @@ export async function GET(request: NextRequest) {
       }),
     ])
 
+    const formattedStudents = students.map((s) => ({
+      ...s,
+      photoUrl: s.documents?.[0]?.fileUrl || null,
+    }))
+
     const maleCount = genderCounts.find((g) => g.gender === 'MALE')?._count._all || 0
     const femaleCount = genderCounts.find((g) => g.gender === 'FEMALE')?._count._all || 0
 
     return NextResponse.json({
-      students,
+      students: formattedStudents,
       total,
       page,
       totalPages: Math.ceil(total / limit),
@@ -122,7 +132,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid input', details: parsed.error.flatten() }, { status: 400 })
     }
 
-    const { dateOfBirth, admissionDate, ...rest } = parsed.data
+    const { dateOfBirth, admissionDate, photoUrl, ...rest } = parsed.data
     const student = await prisma.student.create({
       data: {
         ...rest,
@@ -134,7 +144,19 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    return NextResponse.json({ student }, { status: 201 })
+    if (photoUrl) {
+      await prisma.studentDocument.create({
+        data: {
+          studentId: student.id,
+          title: 'Profile Photo',
+          fileUrl: photoUrl,
+          fileKey: `photo-${student.id}`,
+          mimeType: 'image/jpeg',
+        },
+      })
+    }
+
+    return NextResponse.json({ student: { ...student, photoUrl } }, { status: 201 })
   } catch (error: any) {
     if (error.code === 'P2002') {
       return NextResponse.json({ error: 'Admission No or EMIS already exists' }, { status: 409 })

@@ -20,7 +20,8 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
     })
 
     if (!student) return NextResponse.json({ error: 'Student not found' }, { status: 404 })
-    return NextResponse.json({ student })
+    const photoDoc = student.documents?.find((d) => d.title === 'Profile Photo')
+    return NextResponse.json({ student: { ...student, photoUrl: photoDoc?.fileUrl || null } })
   } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
@@ -30,7 +31,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   try {
     const { id } = await params
     const body = await request.json()
-    const { dateOfBirth, admissionDate, ...rest } = body
+    const { dateOfBirth, admissionDate, photoUrl, ...rest } = body
 
     const student = await prisma.student.update({
       where: { id },
@@ -41,7 +42,35 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       },
     })
 
-    return NextResponse.json({ student })
+    if (photoUrl !== undefined) {
+      const existingDoc = await prisma.studentDocument.findFirst({
+        where: { studentId: id, title: 'Profile Photo' },
+      })
+      if (photoUrl) {
+        if (existingDoc) {
+          await prisma.studentDocument.update({
+            where: { id: existingDoc.id },
+            data: { fileUrl: photoUrl },
+          })
+        } else {
+          await prisma.studentDocument.create({
+            data: {
+              studentId: id,
+              title: 'Profile Photo',
+              fileUrl: photoUrl,
+              fileKey: `photo-${id}`,
+              mimeType: 'image/jpeg',
+            },
+          })
+        }
+      } else if (existingDoc) {
+        await prisma.studentDocument.delete({
+          where: { id: existingDoc.id },
+        })
+      }
+    }
+
+    return NextResponse.json({ student: { ...student, photoUrl } })
   } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }

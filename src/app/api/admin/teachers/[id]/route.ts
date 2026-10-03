@@ -30,6 +30,7 @@ const updateSchema = z.object({
   dateOfRetirement: z.string().optional(),
   serviceType: z.string().optional(),
   salaryGrade: z.string().optional(),
+  photoUrl: z.string().optional(),
   isActive: z.boolean().optional(),
 })
 
