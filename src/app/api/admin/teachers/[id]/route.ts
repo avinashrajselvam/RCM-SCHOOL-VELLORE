@@ -33,10 +33,11 @@ const updateSchema = z.object({
   isActive: z.boolean().optional(),
 })
 
-export async function GET(_: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const teacher = await prisma.teacher.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         user: { select: { email: true, lastLoginAt: true } },
         assignments: {
@@ -54,8 +55,9 @@ export async function GET(_: NextRequest, { params }: { params: { id: string } }
   }
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const body = await request.json()
     const parsed = updateSchema.safeParse(body)
     if (!parsed.success) return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
@@ -64,7 +66,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     const { dateOfBirth, dateOfJoining, dateOfRetirement, ...rest } = parsed.data
 
     const teacher = await prisma.teacher.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         ...rest,
         dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : undefined,
@@ -88,10 +90,11 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const userId = request.headers.get('x-user-id')
-    const teacher = await prisma.teacher.update({ where: { id: params.id }, data: { isActive: false } })
+    const teacher = await prisma.teacher.update({ where: { id }, data: { isActive: false } })
     await prisma.auditLog.create({
       data: {
         userId: userId || undefined,

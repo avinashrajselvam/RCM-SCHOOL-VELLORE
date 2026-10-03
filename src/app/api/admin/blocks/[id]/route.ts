@@ -9,10 +9,11 @@ const blockSchema = z.object({
 })
 
 // GET /api/admin/blocks/[id]
-export async function GET(_: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const block = await prisma.block.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         schools: {
           where: { isActive: true },
@@ -32,15 +33,16 @@ export async function GET(_: NextRequest, { params }: { params: { id: string } }
 }
 
 // PATCH /api/admin/blocks/[id]
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const body = await request.json()
     const parsed = blockSchema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
     }
     const userId = request.headers.get('x-user-id')
-    const block = await prisma.block.update({ where: { id: params.id }, data: parsed.data })
+    const block = await prisma.block.update({ where: { id }, data: parsed.data })
     await prisma.auditLog.create({
       data: {
         userId: userId || undefined,
@@ -57,10 +59,11 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
 }
 
 // DELETE /api/admin/blocks/[id]
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const userId = request.headers.get('x-user-id')
-    const block = await prisma.block.update({ where: { id: params.id }, data: { isActive: false } })
+    const block = await prisma.block.update({ where: { id }, data: { isActive: false } })
     await prisma.auditLog.create({
       data: {
         userId: userId || undefined,

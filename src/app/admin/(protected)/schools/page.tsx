@@ -51,8 +51,8 @@ export default function SchoolsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Schools</h1>
-          <p className="text-slate-400 text-sm mt-1">Manage all schools in the district</p>
+          <h1 className="text-2xl font-bold text-slate-800">Schools</h1>
+          <p className="text-slate-500 text-sm mt-1">Manage all schools in the district</p>
         </div>
         <div className="flex items-center gap-3">
           <input
@@ -62,13 +62,13 @@ export default function SchoolsPage() {
             onChange={(e) => setSearch(e.target.value)}
             className="input-field max-w-xs"
           />
-          <Link href="/admin/schools/new" className="btn-primary !w-auto px-4 py-2 text-sm whitespace-nowrap">
+          <Link href="/admin/schools/new" className="btn-primary !w-auto px-4 py-2 text-sm whitespace-nowrap rounded-lg">
             + New School
           </Link>
         </div>
       </div>
 
-      <div className="glass-strong rounded-2xl overflow-hidden border border-white/10">
+      <div className="card-clean rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
@@ -86,28 +86,28 @@ export default function SchoolsPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-8 text-slate-400">Loading...</td>
+                  <td colSpan={8} className="text-center py-12 text-slate-400">Loading schools...</td>
                 </tr>
               ) : schools.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-8 text-slate-400">No schools found.</td>
+                  <td colSpan={8} className="text-center py-12 text-slate-400">No schools found.</td>
                 </tr>
               ) : (
                 schools.map((school) => (
                   <tr key={school.id}>
-                    <td className="font-medium text-white">{school.name}</td>
-                    <td>{school.udiseCode || '-'}</td>
+                    <td className="font-semibold text-slate-800">{school.name}</td>
+                    <td className="text-slate-500 font-mono text-xs">{school.udiseCode || '—'}</td>
                     <td><span className="badge badge-purple">Block {school.block.name}</span></td>
-                    <td>{school.headmaster?.name || <span className="text-slate-500 italic">Not Assigned</span>}</td>
-                    <td>{school._count.teachers}</td>
-                    <td>{school._count.students}</td>
+                    <td className="text-slate-700">{school.headmaster?.name || <span className="text-slate-400 italic">Not Assigned</span>}</td>
+                    <td className="text-slate-700 font-medium">{school._count.teachers}</td>
+                    <td className="text-slate-700 font-medium">{school._count.students}</td>
                     <td>
                       <span className={`badge ${school.isActive ? 'badge-green' : 'badge-red'}`}>
                         {school.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </td>
                     <td>
-                      <Link href={`/admin/schools/${school.id}`} className="text-indigo-400 hover:text-indigo-300 text-sm font-medium">
+                      <Link href={`/admin/schools/${school.id}`} className="text-teal-700 hover:text-teal-900 text-sm font-semibold">
                         View
                       </Link>
                     </td>
@@ -120,19 +120,19 @@ export default function SchoolsPage() {
         
         {/* Pagination */}
         {!loading && totalPages > 1 && (
-          <div className="flex items-center justify-between p-4 border-t border-white/5 bg-white/5">
+          <div className="flex items-center justify-between p-4 border-t border-slate-100 bg-slate-50/50">
             <button 
               onClick={() => handlePageChange(page - 1)} 
               disabled={page === 1}
-              className="px-3 py-1.5 rounded-lg border border-white/10 text-sm text-slate-300 disabled:opacity-50 hover:bg-white/5"
+              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40"
             >
               Previous
             </button>
-            <span className="text-sm text-slate-400">Page {page} of {totalPages}</span>
+            <span className="text-sm text-slate-500">Page {page} of {totalPages}</span>
             <button 
               onClick={() => handlePageChange(page + 1)} 
               disabled={page === totalPages}
-              className="px-3 py-1.5 rounded-lg border border-white/10 text-sm text-slate-300 disabled:opacity-50 hover:bg-white/5"
+              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40"
             >
               Next
             </button>

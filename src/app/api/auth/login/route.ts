@@ -53,33 +53,45 @@ export async function POST(request: NextRequest) {
 
     const token = signToken({ userId: user.id, email: user.email, role: user.role })
 
-    // Store session
-    await prisma.session.create({
-      data: {
-        userId: user.id,
-        token,
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        ipAddress: request.headers.get('x-forwarded-for') || '',
-        userAgent: request.headers.get('user-agent') || '',
-      },
-    })
+    // Store session (non-blocking)
+    try {
+      await prisma.session.create({
+        data: {
+          userId: user.id,
+          token,
+          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          ipAddress: request.headers.get('x-forwarded-for') || '',
+          userAgent: request.headers.get('user-agent') || '',
+        },
+      })
+    } catch (e) {
+      console.warn('Session creation non-critical error:', e)
+    }
 
-    // Update last login
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { lastLoginAt: new Date() },
-    })
+    // Update last login (non-blocking)
+    try {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { lastLoginAt: new Date() },
+      })
+    } catch (e) {
+      console.warn('User lastLoginAt update non-critical error:', e)
+    }
 
-    // Audit log
-    await prisma.auditLog.create({
-      data: {
-        userId: user.id,
-        action: 'LOGIN',
-        resourceType: 'User',
-        resourceId: user.id,
-        description: `User ${user.email} logged in`,
-      },
-    })
+    // Audit log (non-blocking)
+    try {
+      await prisma.auditLog.create({
+        data: {
+          userId: user.id,
+          action: 'LOGIN',
+          resourceType: 'User',
+          resourceId: user.id,
+          description: `User ${user.email} logged in`,
+        },
+      })
+    } catch (e) {
+      console.warn('AuditLog non-critical error:', e)
+    }
 
     const response = NextResponse.json({
       success: true,
@@ -96,8 +108,11 @@ export async function POST(request: NextRequest) {
     })
 
     return response
-  } catch (error) {
+  } catch (error: any) {
     console.error('Login error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return NextResponse.json({ 
+      error: error?.message || 'Internal server error',
+      code: error?.code || 'AUTH_ERROR'
+    }, { status: 500 })
   }
 }

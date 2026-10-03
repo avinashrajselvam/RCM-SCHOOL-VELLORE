@@ -1,0 +1,240 @@
+'use client'
+
+import { useEffect, useState, Suspense } from 'react'
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+
+interface School {
+  id: string
+  name: string
+  block: { name: string }
+}
+
+function NewTeacherForm() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const initialSchoolId = searchParams.get('schoolId') || ''
+
+  const [schools, setSchools] = useState<School[]>([])
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    employeeId: '',
+    phone: '',
+    gender: 'MALE',
+    designation: '',
+    qualification: '',
+    schoolId: initialSchoolId,
+    subjectSpecialization: '',
+  })
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    fetch('/api/admin/schools?limit=100')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.schools) setSchools(d.schools)
+      })
+      .catch(() => {})
+  }, [])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+
+    try {
+      const res = await fetch('/api/admin/teachers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      })
+      const data = await res.json()
+      if (res.ok && data.teacher) {
+        router.push(`/admin/teachers/${data.teacher.id}`)
+      } else {
+        setError(data.error || 'Failed to create teacher')
+      }
+    } catch {
+      setError('An unexpected error occurred')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6">
+      <div className="flex items-center gap-4">
+        <Link href="/admin/teachers" className="text-slate-400 hover:text-slate-600 transition-colors">
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+        </Link>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-800">Add New Teacher</h1>
+          <p className="text-slate-500 text-sm">Register a new teacher and create their login account</p>
+        </div>
+      </div>
+
+      {error && (
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+          {error}
+        </div>
+      )}
+
+      <div className="card-clean rounded-2xl p-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Full Name *</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Mrs. Mary Priya"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Employee ID *</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. TCH-2024-001"
+                value={formData.employeeId}
+                onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Email Address *</label>
+              <input
+                type="email"
+                required
+                placeholder="teacher@rcmschools.in"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Password *</label>
+              <input
+                type="password"
+                required
+                placeholder="Temporary login password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Phone Number *</label>
+              <input
+                type="text"
+                required
+                placeholder="10-digit mobile number"
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Gender</label>
+              <select
+                value={formData.gender}
+                onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+                className="input-field bg-white"
+              >
+                <option value="FEMALE">Female</option>
+                <option value="MALE">Male</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Designation</label>
+              <input
+                type="text"
+                placeholder="e.g. B.T. Assistant / Primary Teacher"
+                value={formData.designation}
+                onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Subject Specialization</label>
+              <input
+                type="text"
+                placeholder="e.g. Mathematics, Science, English"
+                value={formData.subjectSpecialization}
+                onChange={(e) => setFormData({ ...formData, subjectSpecialization: e.target.value })}
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Highest Qualification</label>
+              <input
+                type="text"
+                placeholder="e.g. M.Sc., B.Ed."
+                value={formData.qualification}
+                onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Assigned School</label>
+              <select
+                value={formData.schoolId}
+                onChange={(e) => setFormData({ ...formData, schoolId: e.target.value })}
+                className="input-field bg-white"
+              >
+                <option value="">Select School (Optional)</option>
+                {schools.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.block.name})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
+            <Link
+              href="/admin/teachers"
+              className="px-4 py-2 text-sm rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100"
+            >
+              Cancel
+            </Link>
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-primary !w-auto px-6 py-2 text-sm rounded-lg"
+            >
+              {loading ? 'Creating Teacher...' : 'Create Teacher'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+export default function NewTeacherPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-slate-500">Loading form...</div>}>
+      <NewTeacherForm />
+    </Suspense>
+  )
+}

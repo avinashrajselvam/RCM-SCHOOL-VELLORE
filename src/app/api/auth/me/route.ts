@@ -25,8 +25,29 @@ export async function GET(request: NextRequest) {
         isActive: true,
         twoFactorEnabled: true,
         lastLoginAt: true,
-        headmaster: { select: { id: true, name: true, schoolId: true } },
-        teacher: { select: { id: true, name: true } },
+        headmaster: {
+          select: {
+            id: true,
+            name: true,
+            schoolId: true,
+            school: { select: { id: true, name: true, latitude: true, longitude: true, attendanceRadius: true } },
+          },
+        },
+        teacher: {
+          select: {
+            id: true,
+            name: true,
+            employeeId: true,
+            designation: true,
+            phone: true,
+            assignments: {
+              where: { isCurrent: true },
+              select: {
+                school: { select: { id: true, name: true, latitude: true, longitude: true, attendanceRadius: true } },
+              },
+            },
+          },
+        },
       },
     })
 

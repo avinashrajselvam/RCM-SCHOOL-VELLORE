@@ -15,10 +15,11 @@ const updateSchema = z.object({
   isActive: z.boolean().optional(),
 })
 
-export async function GET(_: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const school = await prisma.school.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         block: true,
         headmaster: { include: { user: { select: { email: true } } } },
@@ -36,14 +37,15 @@ export async function GET(_: NextRequest, { params }: { params: { id: string } }
   }
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const body = await request.json()
     const parsed = updateSchema.safeParse(body)
     if (!parsed.success) return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
 
     const userId = request.headers.get('x-user-id')
-    const school = await prisma.school.update({ where: { id: params.id }, data: parsed.data })
+    const school = await prisma.school.update({ where: { id }, data: parsed.data })
 
     await prisma.auditLog.create({
       data: {
@@ -60,10 +62,11 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const userId = request.headers.get('x-user-id')
-    const school = await prisma.school.update({ where: { id: params.id }, data: { isActive: false } })
+    const school = await prisma.school.update({ where: { id }, data: { isActive: false } })
     await prisma.auditLog.create({
       data: {
         userId: userId || undefined,
