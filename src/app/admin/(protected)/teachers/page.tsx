@@ -8,24 +8,42 @@ interface Teacher {
   name: string
   employeeId: string
   phone: string
+  photoUrl?: string | null
+  gender?: string
+  qualification?: string | null
   designation: string | null
-  assignments: { school: { name: string, block: { name: string } } }[]
-  _count: { documents: number, attendances: number }
+  assignments: { school: { id?: string; name: string; block: { name: string } } }[]
+  _count: { documents: number; attendances: number }
   isActive: boolean
 }
 
 export default function TeachersPage() {
   const [teachers, setTeachers] = useState<Teacher[]>([])
+  const [schools, setSchools] = useState<Array<{ id: string; name: string; block: { name: string } }>>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
 
+  // Edit Teacher Modal State
+  const [editingTeacher, setEditingTeacher] = useState<Teacher | null>(null)
+  const [editForm, setEditForm] = useState({
+    name: '',
+    phone: '',
+    designation: '',
+    qualification: '',
+    photoUrl: '',
+    gender: 'MALE',
+    isActive: true,
+  })
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editError, setEditError] = useState('')
+
   const fetchTeachers = (p = 1, s = search) => {
     setLoading(true)
     fetch(`/api/admin/teachers?page=${p}&search=${s}`)
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         setTeachers(data.teachers || [])
         setTotalPages(data.totalPages || 1)
         setLoading(false)
@@ -34,10 +52,19 @@ export default function TeachersPage() {
   }
 
   useEffect(() => {
+    fetch('/api/admin/schools?limit=100')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.schools) setSchools(d.schools)
+      })
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
       fetchTeachers(1, search)
       setPage(1)
-    }, 500)
+    }, 400)
     return () => clearTimeout(delayDebounceFn)
   }, [search])
 
@@ -48,40 +75,95 @@ export default function TeachersPage() {
     }
   }
 
+  const openEditModal = (teacher: Teacher) => {
+    setEditingTeacher(teacher)
+    setEditForm({
+      name: teacher.name,
+      phone: teacher.phone,
+      designation: teacher.designation || '',
+      qualification: teacher.qualification || '',
+      photoUrl: teacher.photoUrl || '',
+      gender: teacher.gender || 'MALE',
+      isActive: teacher.isActive,
+    })
+    setEditError('')
+  }
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingTeacher) return
+    setSavingEdit(true)
+    setEditError('')
+
+    try {
+      const res = await fetch(`/api/admin/teachers/${editingTeacher.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editForm),
+      })
+
+      if (res.ok) {
+        setEditingTeacher(null)
+        fetchTeachers(page, search)
+      } else {
+        const data = await res.json()
+        setEditError(data.error || 'Failed to update teacher')
+      }
+    } catch {
+      setEditError('An unexpected error occurred')
+    } finally {
+      setSavingEdit(false)
+    }
+  }
+
+  const handleDeleteTeacher = async (teacher: Teacher) => {
+    if (!confirm(`Are you sure you want to remove/deactivate "${teacher.name}"?`)) return
+    try {
+      const res = await fetch(`/api/admin/teachers/${teacher.id}`, { method: 'DELETE' })
+      if (res.ok) {
+        fetchTeachers(page, search)
+      } else {
+        alert('Failed to remove teacher')
+      }
+    } catch {
+      alert('Error removing teacher')
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Teachers</h1>
-          <p className="text-slate-500 text-sm mt-1">Manage teaching staff across all blocks</p>
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Teachers Management</h1>
+          <p className="text-slate-500 text-xs sm:text-sm mt-0.5">Faculty profiles, bio-data records, documents and assignments</p>
         </div>
         <div className="flex items-center gap-3">
           <input
             type="text"
-            placeholder="Search name, ID..."
+            placeholder="Search name, ID, phone..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input-field max-w-xs"
+            className="input-field max-w-xs text-sm bg-white"
           />
-          <Link href="/admin/teachers/new" className="btn-primary !w-auto px-4 py-2 text-sm whitespace-nowrap rounded-lg">
+          <Link href="/admin/teachers/new" className="btn-primary !w-auto px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap rounded-xl shadow-sm font-semibold">
             + Add Teacher
           </Link>
         </div>
       </div>
 
-      <div className="card-clean rounded-2xl overflow-hidden">
+      <div className="card-clean rounded-2xl overflow-hidden border border-slate-200 shadow-xs">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Teacher</th>
+                <th>Profile & Teacher</th>
                 <th>Employee ID</th>
                 <th>Current School</th>
                 <th>Phone</th>
                 <th>Designation</th>
                 <th>Docs</th>
                 <th>Status</th>
-                <th>Actions</th>
+                <th className="text-right pr-4">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -95,28 +177,36 @@ export default function TeachersPage() {
                 </tr>
               ) : (
                 teachers.map((teacher) => (
-                  <tr key={teacher.id}>
+                  <tr key={teacher.id} className="hover:bg-slate-50/70 transition-colors">
                     <td>
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-teal-700/10 text-teal-800 flex items-center justify-center font-bold text-xs">
-                          {teacher.name.charAt(0)}
+                        {/* Profile Photo */}
+                        <div className="w-10 h-10 rounded-full bg-teal-100 border border-teal-200 text-teal-800 flex items-center justify-center font-bold text-sm overflow-hidden flex-shrink-0 shadow-2xs">
+                          {teacher.photoUrl ? (
+                            <img src={teacher.photoUrl} alt={teacher.name} className="w-full h-full object-cover" />
+                          ) : (
+                            teacher.name.charAt(0)
+                          )}
                         </div>
-                        <span className="font-semibold text-slate-800">{teacher.name}</span>
+                        <div>
+                          <span className="font-bold text-slate-900 block text-sm">{teacher.name}</span>
+                          <span className="text-[11px] text-slate-400">{teacher.qualification || 'Teaching Faculty'}</span>
+                        </div>
                       </div>
                     </td>
-                    <td className="text-slate-600 font-mono text-xs">{teacher.employeeId}</td>
+                    <td className="text-slate-600 font-mono text-xs font-semibold">{teacher.employeeId}</td>
                     <td>
                       {teacher.assignments[0] ? (
                         <div>
-                          <p className="text-slate-800 font-medium text-sm">{teacher.assignments[0].school.name}</p>
-                          <p className="text-xs text-slate-400">Block {teacher.assignments[0].school.block.name}</p>
+                          <p className="text-slate-900 font-semibold text-xs">{teacher.assignments[0].school.name}</p>
+                          <p className="text-[10px] text-slate-400 font-medium">Block {teacher.assignments[0].school.block.name}</p>
                         </div>
                       ) : (
-                        <span className="text-slate-400 italic">Unassigned</span>
+                        <span className="text-slate-400 italic text-xs">Unassigned</span>
                       )}
                     </td>
-                    <td className="text-slate-600">{teacher.phone}</td>
-                    <td className="text-slate-600">{teacher.designation || '—'}</td>
+                    <td className="text-slate-700 text-xs font-mono">{teacher.phone}</td>
+                    <td className="text-slate-700 text-xs font-medium">{teacher.designation || 'Teacher'}</td>
                     <td>
                       <span className="badge badge-blue">{teacher._count.documents} files</span>
                     </td>
@@ -125,10 +215,28 @@ export default function TeachersPage() {
                         {teacher.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </td>
-                    <td>
-                      <Link href={`/admin/teachers/${teacher.id}`} className="text-teal-700 hover:text-teal-900 text-sm font-semibold">
-                        Profile
-                      </Link>
+                    <td className="text-right pr-4">
+                      <div className="inline-flex items-center gap-2">
+                        <Link
+                          href={`/admin/teachers/${teacher.id}`}
+                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
+                        >
+                          Bio-Data
+                        </Link>
+                        <button
+                          onClick={() => openEditModal(teacher)}
+                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDeleteTeacher(teacher)}
+                          className="px-2 py-1 text-xs font-semibold rounded-lg text-red-600 hover:bg-red-50 transition-colors"
+                          title="Remove Teacher"
+                        >
+                          🗑️
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -143,21 +251,149 @@ export default function TeachersPage() {
             <button 
               onClick={() => handlePageChange(page - 1)} 
               disabled={page === 1}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40 hover:bg-white transition-colors"
             >
               Previous
             </button>
-            <span className="text-sm text-slate-500">Page {page} of {totalPages}</span>
+            <span className="text-xs font-semibold text-slate-500">Page {page} of {totalPages}</span>
             <button 
               onClick={() => handlePageChange(page + 1)} 
               disabled={page === totalPages}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40 hover:bg-white transition-colors"
             >
               Next
             </button>
           </div>
         )}
       </div>
+
+      {/* Edit Teacher Modal */}
+      {editingTeacher && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">Edit Teacher Details</h3>
+                <p className="text-xs text-slate-500">{editingTeacher.name} ({editingTeacher.employeeId})</p>
+              </div>
+              <button
+                onClick={() => setEditingTeacher(null)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            {editError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEdit} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Phone Number *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.phone}
+                    onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Gender</label>
+                  <select
+                    value={editForm.gender}
+                    onChange={(e) => setEditForm({ ...editForm, gender: e.target.value })}
+                    className="input-field bg-white"
+                  >
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                    <option value="OTHER">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Designation</label>
+                  <input
+                    type="text"
+                    value={editForm.designation}
+                    onChange={(e) => setEditForm({ ...editForm, designation: e.target.value })}
+                    className="input-field"
+                    placeholder="e.g. PG Teacher / BT Assistant"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Qualification</label>
+                  <input
+                    type="text"
+                    value={editForm.qualification}
+                    onChange={(e) => setEditForm({ ...editForm, qualification: e.target.value })}
+                    className="input-field"
+                    placeholder="e.g. M.Sc., B.Ed."
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">Profile Photo URL / Image</label>
+                <input
+                  type="text"
+                  value={editForm.photoUrl}
+                  onChange={(e) => setEditForm({ ...editForm, photoUrl: e.target.value })}
+                  placeholder="https://... or photo url"
+                  className="input-field"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <input
+                  type="checkbox"
+                  id="teacher-is-active"
+                  checked={editForm.isActive}
+                  onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })}
+                  className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
+                />
+                <label htmlFor="teacher-is-active" className="text-xs font-semibold text-slate-700 cursor-pointer">
+                  Teacher is Active in Service
+                </label>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingTeacher(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="btn-primary !w-auto px-6 py-2 rounded-xl font-semibold"
+                >
+                  {savingEdit ? 'Saving...' : 'Update Details'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

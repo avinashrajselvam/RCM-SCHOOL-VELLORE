@@ -240,3 +240,27 @@ body {
   background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
   background-size: 20px 20px;
 }
+
+/* Print Rules for Bio-Data Sheet */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-biodata, #printable-biodata * {
+    visibility: visible;
+  }
+  #printable-biodata {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    border: 2px solid #0f172a !important;
+    box-shadow: none !important;
+  }
+  aside, header, nav, button, .print\:hidden {
+    display: none !important;
+  }
+}
+

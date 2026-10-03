@@ -21,7 +21,7 @@ function NewHeadmasterForm() {
     name: '',
     email: '',
     password: '',
-    employeeId: '',
+    qualification: 'M.Ed., M.A.',
     phone: '',
     schoolId: initialSchoolId,
   })
@@ -64,27 +64,27 @@ function NewHeadmasterForm() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
-        <Link href="/admin/headmasters" className="text-slate-400 hover:text-slate-600 transition-colors">
+        <Link href="/admin/headmasters" className="text-slate-400 hover:text-slate-600 transition-colors p-1">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Add Headmaster</h1>
-          <p className="text-slate-500 text-sm">Assign a headmaster to a school</p>
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Add Headmaster</h1>
+          <p className="text-slate-500 text-xs sm:text-sm">Assign a headmaster to a school with login credentials</p>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
           {error}
         </div>
       )}
 
-      <div className="card-clean rounded-2xl p-6">
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="card-clean rounded-2xl p-6 border border-slate-200 shadow-xs">
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Headmaster Name *</label>
+            <label className="block font-semibold uppercase text-slate-600 mb-1">Headmaster Full Name *</label>
             <input
               type="text"
               required
@@ -96,7 +96,7 @@ function NewHeadmasterForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Assign to School *</label>
+            <label className="block font-semibold uppercase text-slate-600 mb-1">Assign to School *</label>
             <select
               required
               value={formData.schoolId}
@@ -114,63 +114,65 @@ function NewHeadmasterForm() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Email (Login ID) *</label>
-              <input
-                type="email"
-                required
-                placeholder="hm@rcmschools.in"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="input-field"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Password *</label>
-              <input
-                type="password"
-                required
-                placeholder="Min. 8 characters"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="input-field"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Employee ID</label>
+              <label className="block font-semibold uppercase text-slate-600 mb-1">Educational Qualification *</label>
               <input
                 type="text"
-                placeholder="e.g. HM-2024-001"
-                value={formData.employeeId}
-                onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
+                required
+                placeholder="e.g. M.Sc., M.Ed., M.Phil"
+                value={formData.qualification}
+                onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
                 className="input-field"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Phone Number</label>
+              <label className="block font-semibold uppercase text-slate-600 mb-1">Official Phone Number *</label>
               <input
                 type="text"
+                required
                 placeholder="10-digit mobile number"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 className="input-field"
               />
             </div>
+
+            <div>
+              <label className="block font-semibold uppercase text-slate-600 mb-1">Email (Login ID / User ID) *</label>
+              <input
+                type="email"
+                required
+                placeholder="hm.school@rcmschools.in"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                className="input-field font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block font-semibold uppercase text-slate-600 mb-1">Initial Password *</label>
+              <input
+                type="password"
+                required
+                placeholder="Min. 6 characters"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                className="input-field font-mono"
+              />
+            </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
             <Link
               href="/admin/headmasters"
-              className="px-4 py-2 text-sm rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100"
+              className="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary !w-auto px-6 py-2 text-sm rounded-lg"
+              className="btn-primary !w-auto px-6 py-2 text-xs font-semibold rounded-xl"
             >
               {loading ? 'Creating Headmaster...' : 'Create Headmaster'}
             </button>

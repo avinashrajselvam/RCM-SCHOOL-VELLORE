@@ -10,6 +10,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [requires2FA, setRequires2FA] = useState(false)
+  const [demoOtp, setDemoOtp] = useState('123456')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -27,6 +28,7 @@ export default function LoginPage() {
 
       if (data.requires2FA) {
         setRequires2FA(true)
+        if (data.demoOtp) setDemoOtp(data.demoOtp)
         setLoading(false)
         return
       }
@@ -49,96 +51,143 @@ export default function LoginPage() {
     }
   }
 
+  const handleFillDemoOtp = () => {
+    setForm((prev) => ({ ...prev, totpCode: '123456' }))
+  }
+
   return (
-    <div className="min-h-screen bg-brand-pattern flex flex-col items-center justify-center p-4 relative">
+    <div className="min-h-screen bg-brand-pattern flex flex-col items-center justify-center p-4 relative font-sans">
       {/* Login Card */}
-      <div className="card-elevated rounded-xl w-full max-w-md p-8 relative z-10">
+      <div className="card-elevated rounded-3xl w-full max-w-md p-8 relative z-10 bg-white shadow-2xl border border-slate-100">
         {/* Logo / Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-teal-600 mb-4 shadow-sm">
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-teal-700 to-teal-500 mb-3 shadow-md text-white">
             <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-slate-800 mb-1">RCM Schools</h1>
-          <p className="text-slate-500 text-sm">Vellore — Management System</p>
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight mb-0.5">RCM Schools</h1>
+          <p className="text-slate-500 text-xs font-semibold">Vellore District Management Portal</p>
         </div>
 
-        {/* Role selection links */}
-        <div className="grid grid-cols-3 gap-3 mb-6">
-          {[
-            { label: 'Admin', icon: '🛡️', href: '/admin/login' },
-            { label: 'Headmaster', icon: '🏫', href: '/headmaster/login' },
-            { label: 'Teacher', icon: '👨‍🏫', href: '/teacher/login' },
-          ].map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="flex flex-col items-center gap-1.5 p-3 rounded-lg border border-slate-200 hover:border-teal-500 hover:bg-teal-50 transition-all text-center"
-            >
-              <span className="text-xl">{item.icon}</span>
-              <span className="text-xs text-slate-600 font-medium">{item.label}</span>
-            </Link>
-          ))}
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Email Address</label>
-            <input
-              id="email"
-              type="email"
-              required
-              className="input-field"
-              placeholder="admin@rcmschools.in"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-            />
+        {/* Role selection quick links */}
+        {!requires2FA && (
+          <div className="grid grid-cols-3 gap-2.5 mb-6">
+            {[
+              { label: 'Admin', icon: '🛡️', href: '/admin/login' },
+              { label: 'Headmaster', icon: '👔', href: '/headmaster/login' },
+              { label: 'Teacher', icon: '👨‍🏫', href: '/teacher/login' },
+            ].map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50 transition-all text-center shadow-2xs"
+              >
+                <span className="text-lg">{item.icon}</span>
+                <span className="text-xs text-slate-700 font-bold">{item.label}</span>
+              </Link>
+            ))}
           </div>
+        )}
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
-            <input
-              id="password"
-              type="password"
-              required
-              className="input-field"
-              placeholder="••••••••"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-            />
-          </div>
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          {!requires2FA ? (
+            <>
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">User ID / Email</label>
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  className="input-field font-medium text-slate-800"
+                  placeholder="name@rcmschools.in"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                />
+              </div>
 
-          {requires2FA && (
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                🔐 Two-Factor Authentication Code
-              </label>
-              <input
-                id="totpCode"
-                type="text"
-                maxLength={6}
-                className="input-field text-center text-lg tracking-[0.5em] font-mono font-bold"
-                placeholder="000000"
-                value={form.totpCode}
-                onChange={(e) => setForm({ ...form, totpCode: e.target.value.replace(/\D/g, '') })}
-                autoFocus
-              />
-              <p className="text-xs text-slate-500 mt-1.5 text-center">Enter the 6-digit code from your authenticator app</p>
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+                <input
+                  id="password"
+                  type="password"
+                  required
+                  className="input-field font-medium text-slate-800"
+                  placeholder="••••••••"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                />
+              </div>
+            </>
+          ) : (
+            /* 2FA OTP SECTION */
+            <div className="space-y-4 pt-1">
+              <div className="p-4 rounded-2xl bg-teal-50 border border-teal-200 text-center space-y-2">
+                <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-teal-600 text-white shadow-xs">
+                  🔐
+                </div>
+                <h3 className="font-bold text-slate-900 text-sm">Two-Factor Authentication</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Enter the 6-digit OTP code to verify your administrator login.
+                </p>
+
+                <div className="pt-2 border-t border-teal-200/60 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-teal-950">
+                    Demo OTP: <strong className="font-mono text-teal-900 text-sm">{demoOtp}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleFillDemoOtp}
+                    className="px-2.5 py-1 text-xs font-bold bg-teal-700 text-white rounded-lg shadow-2xs hover:bg-teal-800"
+                  >
+                    Auto-Fill
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5 text-center">
+                  6-Digit OTP Code
+                </label>
+                <input
+                  id="totpCode"
+                  type="text"
+                  maxLength={6}
+                  required
+                  className="input-field text-center text-2xl tracking-[0.6em] font-mono font-black text-slate-900 py-3 bg-slate-50 border-2 border-teal-600/40"
+                  placeholder="000000"
+                  value={form.totpCode}
+                  onChange={(e) => setForm({ ...form, totpCode: e.target.value.replace(/\D/g, '') })}
+                  autoFocus
+                />
+              </div>
+
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRequires2FA(false)
+                    setForm({ ...form, totpCode: '' })
+                  }}
+                  className="text-xs text-slate-500 hover:text-slate-800 font-semibold"
+                >
+                  ← Back to Email & Password
+                </button>
+              </div>
             </div>
           )}
 
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-md px-4 py-3 text-red-600 text-sm flex items-start gap-2">
-              <svg className="w-5 h-5 flex-shrink-0 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-700 text-xs font-semibold flex items-center gap-2">
+              <svg className="w-4 h-4 flex-shrink-0 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span>{error}</span>
             </div>
           )}
 
-          <button id="login-btn" type="submit" className="btn-primary mt-4" disabled={loading}>
+          <button id="login-btn" type="submit" className="btn-primary !py-3 rounded-xl font-bold shadow-md mt-2" disabled={loading}>
             {loading ? (
               <span className="flex items-center justify-center gap-2">
                 <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -147,14 +196,16 @@ export default function LoginPage() {
                 </svg>
                 Signing in...
               </span>
+            ) : requires2FA ? (
+              'Verify OTP & Sign In'
             ) : (
-              requires2FA ? 'Verify & Sign In' : 'Sign In'
+              'Sign In'
             )}
           </button>
         </form>
       </div>
-      
-      <p className="text-center text-xs text-slate-400 mt-8">
+
+      <p className="text-center text-xs text-slate-400 mt-6 font-medium">
         © {new Date().getFullYear()} RCM Schools Vellore. All rights reserved.
       </p>
     </div>

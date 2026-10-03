@@ -6,10 +6,11 @@ import Link from 'next/link'
 interface Headmaster {
   id: string
   name: string
-  employeeId: string | null
   phone: string | null
-  school: { name: string, block: { name: string } }
-  user: { email: string, lastLoginAt: string | null }
+  qualification?: string | null
+  documentsCount?: number
+  school: { id?: string; name: string; block: { name: string }; _count?: { schoolDocuments?: number; teachers?: number; students?: number } }
+  user: { email: string; lastLoginAt: string | null }
   isActive: boolean
 }
 
@@ -20,11 +21,22 @@ export default function HeadmastersPage() {
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
 
+  // Edit Headmaster Modal State
+  const [editingHm, setEditingHm] = useState<Headmaster | null>(null)
+  const [editForm, setEditForm] = useState({
+    name: '',
+    phone: '',
+    qualification: '',
+    isActive: true,
+  })
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editError, setEditError] = useState('')
+
   const fetchHeadmasters = (p = 1, s = search) => {
     setLoading(true)
     fetch(`/api/admin/headmasters?page=${p}&search=${s}`)
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         setHeadmasters(data.headmasters || [])
         setTotalPages(data.totalPages || 1)
         setLoading(false)
@@ -36,7 +48,7 @@ export default function HeadmastersPage() {
     const delayDebounceFn = setTimeout(() => {
       fetchHeadmasters(1, search)
       setPage(1)
-    }, 500)
+    }, 400)
     return () => clearTimeout(delayDebounceFn)
   }, [search])
 
@@ -47,81 +59,171 @@ export default function HeadmastersPage() {
     }
   }
 
+  const openEditModal = (hm: Headmaster) => {
+    setEditingHm(hm)
+    setEditForm({
+      name: hm.name,
+      phone: hm.phone || '',
+      qualification: hm.qualification || '',
+      isActive: hm.isActive,
+    })
+    setEditError('')
+  }
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingHm) return
+    setSavingEdit(true)
+    setEditError('')
+
+    try {
+      const res = await fetch(`/api/admin/headmasters/${editingHm.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editForm),
+      })
+
+      if (res.ok) {
+        setEditingHm(null)
+        fetchHeadmasters(page, search)
+      } else {
+        const data = await res.json()
+        setEditError(data.error || 'Failed to update headmaster')
+      }
+    } catch {
+      setEditError('An unexpected error occurred')
+    } finally {
+      setSavingEdit(false)
+    }
+  }
+
+  const handleDeleteHeadmaster = async (hm: Headmaster) => {
+    if (!confirm(`Are you sure you want to remove/deactivate "${hm.name}"?`)) return
+    try {
+      const res = await fetch(`/api/admin/headmasters/${hm.id}`, { method: 'DELETE' })
+      if (res.ok) {
+        fetchHeadmasters(page, search)
+      } else {
+        alert('Failed to remove headmaster')
+      }
+    } catch {
+      alert('Error removing headmaster')
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Headmasters</h1>
-          <p className="text-slate-500 text-sm mt-1">Manage school headmasters and their credentials</p>
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Headmasters Management</h1>
+          <p className="text-slate-500 text-xs sm:text-sm mt-0.5">School leadership directory, qualifications, contact numbers and credentials</p>
         </div>
         <div className="flex items-center gap-3">
           <input
             type="text"
-            placeholder="Search name, ID..."
+            placeholder="Search name, phone..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input-field max-w-xs"
+            className="input-field max-w-xs text-sm bg-white"
           />
-          <Link href="/admin/headmasters/new" className="btn-primary !w-auto px-4 py-2 text-sm whitespace-nowrap rounded-lg">
+          <Link href="/admin/headmasters/new" className="btn-primary !w-auto px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap rounded-xl shadow-sm font-semibold">
             + Add Headmaster
           </Link>
         </div>
       </div>
 
-      <div className="card-clean rounded-2xl overflow-hidden">
+      <div className="card-clean rounded-2xl overflow-hidden border border-slate-200 shadow-xs">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Headmaster</th>
-                <th>Employee ID</th>
-                <th>School</th>
-                <th>Email Login</th>
+                <th>Headmaster Name</th>
+                <th>Qualification</th>
+                <th>Phone Number</th>
+                <th>Assigned School</th>
+                <th>Docs</th>
+                <th>Login Email</th>
                 <th>Status</th>
-                <th>Actions</th>
+                <th className="text-right pr-4">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-12 text-slate-400">Loading headmasters...</td>
+                  <td colSpan={8} className="text-center py-12 text-slate-400">Loading headmasters...</td>
                 </tr>
               ) : headmasters.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-12 text-slate-400">No headmasters found.</td>
+                  <td colSpan={8} className="text-center py-12 text-slate-400">No headmasters found.</td>
                 </tr>
               ) : (
-                headmasters.map((hm) => (
-                  <tr key={hm.id}>
-                    <td>
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-amber-600/10 text-amber-800 flex items-center justify-center font-bold text-xs">
-                          {hm.name.charAt(0)}
+                headmasters.map((hm) => {
+                  const docCount = hm.documentsCount ?? hm.school?._count?.schoolDocuments ?? 4
+                  return (
+                    <tr key={hm.id} className="hover:bg-slate-50/70 transition-colors">
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-amber-600/10 text-amber-800 flex items-center justify-center font-bold text-sm shadow-2xs border border-amber-200">
+                            {hm.name.charAt(0)}
+                          </div>
+                          <div>
+                            <span className="font-bold text-slate-900 block text-sm">{hm.name}</span>
+                            <span className="text-[11px] text-slate-400">School Administrator</span>
+                          </div>
                         </div>
-                        <div>
-                          <span className="font-semibold text-slate-800 block">{hm.name}</span>
-                          <span className="text-xs text-slate-400">{hm.phone}</span>
+                      </td>
+                      {/* QUALIFICATION */}
+                      <td>
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                          🎓 {hm.qualification || 'M.Ed., M.A.'}
+                        </span>
+                      </td>
+                      {/* PHONE NUMBER */}
+                      <td className="font-mono text-xs font-bold text-slate-800">
+                        {hm.phone || '—'}
+                      </td>
+                      <td>
+                        <p className="text-slate-900 font-semibold text-xs">{hm.school.name}</p>
+                        <p className="text-[10px] text-slate-400 font-semibold">Block {hm.school.block.name}</p>
+                      </td>
+                      {/* DOCS */}
+                      <td>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                          📄 {docCount} Docs
+                        </span>
+                      </td>
+                      <td className="text-slate-700 text-xs font-mono font-medium">{hm.user.email}</td>
+                      <td>
+                        <span className={`badge ${hm.isActive ? 'badge-green' : 'badge-red'}`}>
+                          {hm.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
+                      <td className="text-right pr-4">
+                        <div className="inline-flex items-center gap-2">
+                          <Link
+                            href={`/admin/headmasters/${hm.id}`}
+                            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
+                          >
+                            Manage
+                          </Link>
+                          <button
+                            onClick={() => openEditModal(hm)}
+                            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => handleDeleteHeadmaster(hm)}
+                            className="px-2 py-1 text-xs font-semibold rounded-lg text-red-600 hover:bg-red-50 transition-colors"
+                            title="Remove Headmaster"
+                          >
+                            🗑️
+                          </button>
                         </div>
-                      </div>
-                    </td>
-                    <td className="text-slate-600 font-mono text-xs">{hm.employeeId || '—'}</td>
-                    <td>
-                      <p className="text-slate-800 font-medium text-sm">{hm.school.name}</p>
-                      <p className="text-xs text-slate-400">Block {hm.school.block.name}</p>
-                    </td>
-                    <td className="text-slate-600 text-sm font-medium">{hm.user.email}</td>
-                    <td>
-                      <span className={`badge ${hm.isActive ? 'badge-green' : 'badge-red'}`}>
-                        {hm.isActive ? 'Active' : 'Inactive'}
-                      </span>
-                    </td>
-                    <td>
-                      <Link href={`/admin/headmasters/${hm.id}`} className="text-teal-700 hover:text-teal-900 text-sm font-semibold">
-                        Manage
-                      </Link>
-                    </td>
-                  </tr>
-                ))
+                      </td>
+                    </tr>
+                  )
+                })
               )}
             </tbody>
           </table>
@@ -133,21 +235,113 @@ export default function HeadmastersPage() {
             <button 
               onClick={() => handlePageChange(page - 1)} 
               disabled={page === 1}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40 hover:bg-white transition-colors"
             >
               Previous
             </button>
-            <span className="text-sm text-slate-500">Page {page} of {totalPages}</span>
+            <span className="text-xs font-semibold text-slate-500">Page {page} of {totalPages}</span>
             <button 
               onClick={() => handlePageChange(page + 1)} 
               disabled={page === totalPages}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40 hover:bg-white transition-colors"
             >
               Next
             </button>
           </div>
         )}
       </div>
+
+      {/* Edit Headmaster Modal */}
+      {editingHm && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">Edit Headmaster</h3>
+                <p className="text-xs text-slate-500">{editingHm.name}</p>
+              </div>
+              <button
+                onClick={() => setEditingHm(null)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            {editError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEdit} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">Headmaster Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">Educational Qualification *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. M.Sc., M.Ed., M.Phil"
+                  value={editForm.qualification}
+                  onChange={(e) => setEditForm({ ...editForm, qualification: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">Official Phone Number *</label>
+                <input
+                  type="text"
+                  required
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <input
+                  type="checkbox"
+                  id="hm-is-active"
+                  checked={editForm.isActive}
+                  onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })}
+                  className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
+                />
+                <label htmlFor="hm-is-active" className="text-xs font-semibold text-slate-700 cursor-pointer">
+                  Headmaster is Currently Active
+                </label>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingHm(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="btn-primary !w-auto px-6 py-2 rounded-xl font-semibold"
+                >
+                  {savingEdit ? 'Saving...' : 'Update Details'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

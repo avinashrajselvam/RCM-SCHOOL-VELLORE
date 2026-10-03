@@ -7,24 +7,48 @@ interface School {
   id: string
   name: string
   udiseCode: string | null
-  block: { name: string }
-  headmaster: { name: string } | null
-  _count: { teachers: number; students: number }
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  blockId?: string
+  block: { id?: string; name: string }
+  headmaster: { id?: string; name: string; phone?: string | null } | null
+  _count: { teachers: number; students: number; schoolDocuments?: number }
   isActive: boolean
 }
 
 export default function SchoolsPage() {
   const [schools, setSchools] = useState<School[]>([])
+  const [blocks, setBlocks] = useState<Array<{ id: string; name: string }>>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [selectedBlock, setSelectedBlock] = useState('')
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
 
-  const fetchSchools = (p = 1, s = search) => {
+  // Edit Modal State
+  const [editingSchool, setEditingSchool] = useState<School | null>(null)
+  const [editForm, setEditForm] = useState({
+    name: '',
+    udiseCode: '',
+    phone: '',
+    email: '',
+    address: '',
+    isActive: true,
+  })
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editError, setEditError] = useState('')
+
+  const fetchSchools = (p = 1, s = search, b = selectedBlock) => {
     setLoading(true)
-    fetch(`/api/admin/schools?page=${p}&search=${s}`)
-      .then(res => res.json())
-      .then(data => {
+    const params = new URLSearchParams()
+    params.set('page', p.toString())
+    if (s) params.set('search', s)
+    if (b) params.set('blockId', b)
+
+    fetch(`/api/admin/schools?${params.toString()}`)
+      .then((res) => res.json())
+      .then((data) => {
         setSchools(data.schools || [])
         setTotalPages(data.totalPages || 1)
         setLoading(false)
@@ -32,43 +56,119 @@ export default function SchoolsPage() {
       .catch(() => setLoading(false))
   }
 
+  // Fetch blocks for filters
+  useEffect(() => {
+    fetch('/api/admin/blocks')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.blocks) setBlocks(d.blocks)
+      })
+      .catch(() => {})
+  }, [])
+
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
-      fetchSchools(1, search)
+      fetchSchools(1, search, selectedBlock)
       setPage(1)
-    }, 500)
+    }, 400)
     return () => clearTimeout(delayDebounceFn)
-  }, [search])
+  }, [search, selectedBlock])
 
   const handlePageChange = (newPage: number) => {
     if (newPage > 0 && newPage <= totalPages) {
       setPage(newPage)
-      fetchSchools(newPage, search)
+      fetchSchools(newPage, search, selectedBlock)
+    }
+  }
+
+  const openEditModal = (school: School) => {
+    setEditingSchool(school)
+    setEditForm({
+      name: school.name,
+      udiseCode: school.udiseCode || '',
+      phone: school.phone || '',
+      email: school.email || '',
+      address: school.address || '',
+      isActive: school.isActive,
+    })
+    setEditError('')
+  }
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingSchool) return
+    setSavingEdit(true)
+    setEditError('')
+
+    try {
+      const res = await fetch(`/api/admin/schools/${editingSchool.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editForm),
+      })
+
+      if (res.ok) {
+        setEditingSchool(null)
+        fetchSchools(page, search, selectedBlock)
+      } else {
+        const data = await res.json()
+        setEditError(data.error || 'Failed to update school details')
+      }
+    } catch {
+      setEditError('An unexpected network error occurred')
+    } finally {
+      setSavingEdit(false)
+    }
+  }
+
+  const handleDeleteSchool = async (school: School) => {
+    if (!confirm(`Are you sure you want to deactivate "${school.name}"?`)) return
+    try {
+      const res = await fetch(`/api/admin/schools/${school.id}`, { method: 'DELETE' })
+      if (res.ok) {
+        fetchSchools(page, search, selectedBlock)
+      } else {
+        alert('Failed to deactivate school')
+      }
+    } catch {
+      alert('Error deactivating school')
     }
   }
 
   return (
     <div className="space-y-6">
+      {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Schools</h1>
-          <p className="text-slate-500 text-sm mt-1">Manage all schools in the district</p>
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Schools Directory</h1>
+          <p className="text-slate-500 text-xs sm:text-sm mt-0.5">Manage all registered institutions across administrative blocks</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <input
             type="text"
-            placeholder="Search schools..."
+            placeholder="Search school or UDISE..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input-field max-w-xs"
+            className="input-field max-w-xs text-sm bg-white"
           />
-          <Link href="/admin/schools/new" className="btn-primary !w-auto px-4 py-2 text-sm whitespace-nowrap rounded-lg">
+          <select
+            value={selectedBlock}
+            onChange={(e) => setSelectedBlock(e.target.value)}
+            className="input-field max-w-[140px] text-sm bg-white"
+          >
+            <option value="">All Blocks</option>
+            {blocks.map((b) => (
+              <option key={b.id} value={b.id}>Block {b.name}</option>
+            ))}
+          </select>
+          <Link href="/admin/schools/new" className="btn-primary !w-auto px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap rounded-xl shadow-sm">
             + New School
           </Link>
         </div>
       </div>
 
-      <div className="card-clean rounded-2xl overflow-hidden">
+      {/* Schools Table */}
+      <div className="card-clean rounded-2xl overflow-hidden shadow-xs border border-slate-200">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
@@ -79,37 +179,69 @@ export default function SchoolsPage() {
                 <th>Headmaster</th>
                 <th>Teachers</th>
                 <th>Students</th>
+                <th>Docs</th>
                 <th>Status</th>
-                <th>Actions</th>
+                <th className="text-right pr-4">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-slate-400">Loading schools...</td>
+                  <td colSpan={9} className="text-center py-12 text-slate-400">Loading schools...</td>
                 </tr>
               ) : schools.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-slate-400">No schools found.</td>
+                  <td colSpan={9} className="text-center py-12 text-slate-400">No schools found matching your search.</td>
                 </tr>
               ) : (
                 schools.map((school) => (
-                  <tr key={school.id}>
-                    <td className="font-semibold text-slate-800">{school.name}</td>
-                    <td className="text-slate-500 font-mono text-xs">{school.udiseCode || '—'}</td>
+                  <tr key={school.id} className="hover:bg-slate-50/70 transition-colors">
+                    <td>
+                      <div>
+                        <span className="font-bold text-slate-900 block text-sm">{school.name}</span>
+                        {school.address && <span className="text-[11px] text-slate-400 block truncate max-w-xs">{school.address}</span>}
+                      </div>
+                    </td>
+                    <td className="text-slate-600 font-mono text-xs">{school.udiseCode || '—'}</td>
                     <td><span className="badge badge-purple">Block {school.block.name}</span></td>
-                    <td className="text-slate-700">{school.headmaster?.name || <span className="text-slate-400 italic">Not Assigned</span>}</td>
-                    <td className="text-slate-700 font-medium">{school._count.teachers}</td>
-                    <td className="text-slate-700 font-medium">{school._count.students}</td>
+                    <td className="text-slate-700 font-medium text-xs">
+                      {school.headmaster?.name || <span className="text-slate-400 italic">Not Assigned</span>}
+                    </td>
+                    <td className="text-slate-800 font-semibold text-xs">{school._count.teachers}</td>
+                    <td className="text-slate-800 font-semibold text-xs">{school._count.students}</td>
+                    {/* DOC COLUMN BETWEEN STUDENT AND STATUS */}
+                    <td>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                        📄 {school._count.schoolDocuments ?? 0} Docs
+                      </span>
+                    </td>
                     <td>
                       <span className={`badge ${school.isActive ? 'badge-green' : 'badge-red'}`}>
                         {school.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </td>
-                    <td>
-                      <Link href={`/admin/schools/${school.id}`} className="text-teal-700 hover:text-teal-900 text-sm font-semibold">
-                        View
-                      </Link>
+                    <td className="text-right pr-4">
+                      <div className="inline-flex items-center gap-2">
+                        <Link
+                          href={`/admin/schools/${school.id}`}
+                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
+                        >
+                          View
+                        </Link>
+                        <button
+                          onClick={() => openEditModal(school)}
+                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDeleteSchool(school)}
+                          className="px-2 py-1 text-xs font-semibold rounded-lg text-red-600 hover:bg-red-50 transition-colors"
+                          title="Deactivate School"
+                        >
+                          🗑️
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -124,21 +256,131 @@ export default function SchoolsPage() {
             <button 
               onClick={() => handlePageChange(page - 1)} 
               disabled={page === 1}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40 hover:bg-white transition-colors"
             >
               Previous
             </button>
-            <span className="text-sm text-slate-500">Page {page} of {totalPages}</span>
+            <span className="text-xs font-semibold text-slate-500">Page {page} of {totalPages}</span>
             <button 
               onClick={() => handlePageChange(page + 1)} 
               disabled={page === totalPages}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 disabled:opacity-40 hover:bg-white transition-colors"
             >
               Next
             </button>
           </div>
         )}
       </div>
+
+      {/* Edit School Modal */}
+      {editingSchool && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">Edit School</h3>
+                <p className="text-xs text-slate-500">{editingSchool.name}</p>
+              </div>
+              <button
+                onClick={() => setEditingSchool(null)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            {editError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEdit} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">School Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">UDISE Code</label>
+                  <input
+                    type="text"
+                    value={editForm.udiseCode}
+                    onChange={(e) => setEditForm({ ...editForm, udiseCode: e.target.value })}
+                    className="input-field font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Phone Number</label>
+                  <input
+                    type="text"
+                    value={editForm.phone}
+                    onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">Official Email</label>
+                <input
+                  type="email"
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">Address</label>
+                <textarea
+                  rows={2}
+                  value={editForm.address}
+                  onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <input
+                  type="checkbox"
+                  id="school-is-active"
+                  checked={editForm.isActive}
+                  onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })}
+                  className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
+                />
+                <label htmlFor="school-is-active" className="text-xs font-semibold text-slate-700 cursor-pointer">
+                  School is currently Active in district operations
+                </label>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingSchool(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="btn-primary !w-auto px-6 py-2 rounded-xl font-semibold"
+                >
+                  {savingEdit ? 'Saving Changes...' : 'Save School'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
