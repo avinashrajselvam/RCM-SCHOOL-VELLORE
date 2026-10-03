@@ -133,14 +133,14 @@ export default function TeacherDashboard() {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Top Navbar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 px-6 py-4 flex items-center justify-between">
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          <div className="w-9 sm:w-10 h-9 sm:h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center font-bold text-base sm:text-lg shadow-sm">
             {teacher?.name.charAt(0)}
           </div>
           <div>
-            <h1 className="font-bold text-slate-800 text-base">{teacher?.name}</h1>
-            <p className="text-xs text-slate-500 font-mono">ID: {teacher?.employeeId}</p>
+            <h1 className="font-bold text-slate-800 text-sm sm:text-base">{teacher?.name}</h1>
+            <p className="text-[11px] sm:text-xs text-slate-500 font-mono">ID: {teacher?.employeeId}</p>
           </div>
         </div>
 
@@ -152,7 +152,7 @@ export default function TeacherDashboard() {
         </button>
       </header>
 
-      <main className="max-w-4xl mx-auto p-6 space-y-6">
+      <main className="w-full max-w-5xl 2xl:max-w-6xl mx-auto p-3.5 sm:p-6 space-y-6">
         {/* Banner Card with School Info */}
         <div className="rounded-2xl p-6 bg-gradient-to-r from-violet-700 via-indigo-700 to-indigo-800 text-white shadow-md">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

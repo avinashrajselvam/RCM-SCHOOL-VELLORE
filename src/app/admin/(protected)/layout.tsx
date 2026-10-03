@@ -244,8 +244,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* Scrollable Page Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50/80 custom-scrollbar">
-          {children}
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-6 bg-slate-50/80 custom-scrollbar">
+          <div className="w-full max-w-7xl 2xl:max-w-[1600px] mx-auto space-y-6">
+            {children}
+          </div>
         </div>
       </main>
     </div>

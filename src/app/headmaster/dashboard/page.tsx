@@ -289,14 +289,14 @@ export default function HeadmasterDashboard() {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Top Navbar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 px-6 py-4 flex items-center justify-between shadow-xs">
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          <div className="w-9 sm:w-10 h-9 sm:h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center font-bold text-base sm:text-lg shadow-sm">
             {headmaster.name.charAt(0)}
           </div>
           <div>
-            <h1 className="font-bold text-slate-800 text-base">{headmaster.name}</h1>
-            <p className="text-xs text-slate-500 font-medium">
+            <h1 className="font-bold text-slate-800 text-sm sm:text-base">{headmaster.name}</h1>
+            <p className="text-[11px] sm:text-xs text-slate-500 font-medium truncate max-w-[200px] sm:max-w-none">
               Headmaster • {school.name} (Block {school.blockName})
             </p>
           </div>
@@ -310,7 +310,7 @@ export default function HeadmasterDashboard() {
         </button>
       </header>
 
-      <main className="max-w-6xl mx-auto p-6 space-y-6">
+      <main className="w-full max-w-7xl 2xl:max-w-[1600px] mx-auto p-3.5 sm:p-6 space-y-6">
         {/* School Overview Hero Banner */}
         <div className="rounded-2xl p-6 bg-gradient-to-r from-blue-700 via-indigo-700 to-indigo-800 text-white shadow-md">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
