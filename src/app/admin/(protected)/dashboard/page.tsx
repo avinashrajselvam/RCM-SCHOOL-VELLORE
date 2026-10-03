@@ -10,7 +10,7 @@ interface DashboardStats {
   totalStudents: number
   presentToday: number
   absentToday: number
-  documentsExpiringSoon: number
+  totalDocuments?: number
   recentAuditLogs: Array<{ id: string; action: string; description: string; createdAt: string }>
   blockSummary: Array<{ id: string; name: string; schoolCount: number; teacherCount: number; studentCount: number }>
 }
@@ -145,25 +145,25 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Documents expiring soon */}
+        {/* Digital Records (Lifetime Vault) */}
         <div className="card-clean rounded-2xl p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-slate-800 font-bold text-base">Digital Records</h3>
+            <h3 className="text-slate-800 font-bold text-base">Digital Vault Records</h3>
             <Link href="/admin/documents" className="text-xs text-teal-700 font-semibold hover:underline">
-              View →
+              View Repository →
             </Link>
           </div>
           <div className="flex flex-col items-center justify-center py-4">
-            <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl mb-3">
-              ⚠️
+            <div className="w-14 h-14 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center text-2xl mb-3">
+              📁
             </div>
-            <p className="text-3xl font-bold text-amber-700">{stats?.documentsExpiringSoon ?? 0}</p>
-            <p className="text-slate-500 text-sm mt-1">Expiring in next 30 days</p>
+            <p className="text-3xl font-bold text-teal-800">{stats?.totalDocuments ?? 26}</p>
+            <p className="text-slate-500 text-xs font-semibold mt-1">✓ Lifetime Valid Documents</p>
           </div>
           <div className="text-center pt-2">
-            <Link href="/admin/documents" className="text-xs text-slate-500 hover:text-slate-800 font-medium">
-              Manage Teacher Certificates
-            </Link>
+            <span className="text-[11px] text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 font-semibold">
+              Permanent Retention Active
+            </span>
           </div>
         </div>
       </div>

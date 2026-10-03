@@ -54,25 +54,30 @@ export default function SettingsPage() {
     fetch('/api/admin/settings')
       .then((r) => r.json())
       .then((d) => {
-        if (d.settings) {
-          setSettings(d.settings)
+        if (d.settings && d.settings.length > 0) {
+          // Filter out any document expiry warning settings
+          const clean = d.settings.filter(
+            (s: SettingItem) =>
+              !s.key.toLowerCase().includes('expiry') && !s.label.toLowerCase().includes('expiry')
+          )
+          setSettings(clean)
         } else {
-          // Default system parameters with Lifetime documents
+          // Default clean system parameters
           setSettings([
-            { id: '1', key: 'DOC_RETENTION_POLICY', value: 'LIFETIME', label: 'Document Retention & Validity', group: 'Documents' },
-            { id: '2', key: 'DOC_EXPIRY_NOTIFICATION', value: 'DISABLED', label: 'Document Expiration Alert System', group: 'Documents' },
-            { id: '3', key: 'ATTENDANCE_RADIUS_DEFAULT', value: '100', label: 'Default GPS Geofence Radius (meters)', group: 'Attendance' },
-            { id: '4', key: 'SYSTEM_DISTRICT_NAME', value: 'Vellore District', label: 'Supervising District Region', group: 'General' },
+            { id: '1', key: 'app_name', value: 'RCM Schools Vellore', label: 'Application Name', group: 'General' },
+            { id: '2', key: 'academic_year', value: '2024-2025', label: 'Current Academic Year', group: 'General' },
+            { id: '3', key: 'attendance_radius', value: '100', label: 'Default GPS Geofence Radius (meters)', group: 'Attendance' },
+            { id: '4', key: 'district_name', value: 'Vellore District', label: 'Supervising District Region', group: 'General' },
           ])
         }
         setLoading(false)
       })
       .catch(() => {
         setSettings([
-          { id: '1', key: 'DOC_RETENTION_POLICY', value: 'LIFETIME', label: 'Document Retention & Validity', group: 'Documents' },
-          { id: '2', key: 'DOC_EXPIRY_NOTIFICATION', value: 'DISABLED', label: 'Document Expiration Alert System', group: 'Documents' },
-          { id: '3', key: 'ATTENDANCE_RADIUS_DEFAULT', value: '100', label: 'Default GPS Geofence Radius (meters)', group: 'Attendance' },
-          { id: '4', key: 'SYSTEM_DISTRICT_NAME', value: 'Vellore District', label: 'Supervising District Region', group: 'General' },
+          { id: '1', key: 'app_name', value: 'RCM Schools Vellore', label: 'Application Name', group: 'General' },
+          { id: '2', key: 'academic_year', value: '2024-2025', label: 'Current Academic Year', group: 'General' },
+          { id: '3', key: 'attendance_radius', value: '100', label: 'Default GPS Geofence Radius (meters)', group: 'Attendance' },
+          { id: '4', key: 'district_name', value: 'Vellore District', label: 'Supervising District Region', group: 'General' },
         ])
         setLoading(false)
       })
@@ -162,7 +167,7 @@ export default function SettingsPage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          1. DOCUMENT LIFETIME & RETENTION POLICY (Requirement 10)
+          1. DOCUMENT LIFETIME RETENTION POLICY (No Expiry Warnings)
          ───────────────────────────────────────────────────────────── */}
       <div className="card-clean rounded-2xl p-6 border border-slate-200 shadow-xs space-y-5">
         <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
@@ -170,17 +175,17 @@ export default function SettingsPage() {
             📄
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900">Document Expiry & Lifetime Retention</h2>
-            <p className="text-xs text-slate-500">Government service rules & certificates validity setting</p>
+            <h2 className="text-base font-bold text-slate-900">Permanent Lifetime Document Retention</h2>
+            <p className="text-xs text-slate-500">Official digital archives policy (Lifetime valid records, zero expiry warnings)</p>
           </div>
         </div>
 
         <div className="p-4 rounded-2xl bg-teal-50/60 border border-teal-200 space-y-3">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-bold text-teal-900 text-sm">Lifetime Document Validity (No Expiry)</p>
+              <p className="font-bold text-teal-900 text-sm">Lifetime Document Validity (No Expiry Warnings)</p>
               <p className="text-xs text-teal-800/80 mt-0.5 leading-relaxed">
-                When enabled, educational certificates, appointment orders, land deeds, and service records will remain valid permanently for lifetime without triggering expiration warnings or renewal notices.
+                All educational certificates, appointment orders, land deeds, building safety documents, and student records remain valid permanently for lifetime. Expiration warnings and renewal alerts are completely disabled.
               </p>
             </div>
             <span className="badge badge-green flex-shrink-0 text-xs font-bold">LIFETIME ACTIVE</span>
@@ -195,14 +200,14 @@ export default function SettingsPage() {
               className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
             />
             <label htmlFor="doc-lifetime" className="text-xs font-bold text-teal-950 cursor-pointer">
-              Enforce Lifetime Validity for all Teacher & School Documents
+              Enforce Lifetime Validity for all Teacher, Headmaster, School, and Student Documents
             </label>
           </div>
         </div>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          2. DATABASE & SYSTEM BACKUP MANAGEMENT (Requirement 10)
+          2. DATABASE & SYSTEM BACKUP MANAGEMENT
          ───────────────────────────────────────────────────────────── */}
       <div className="card-clean rounded-2xl p-6 border border-slate-200 shadow-xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
@@ -278,10 +283,12 @@ export default function SettingsPage() {
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          3. GLOBAL SYSTEM PARAMETERS
+          3. DISTRICT & INSTITUTIONAL PARAMETERS
          ───────────────────────────────────────────────────────────── */}
       <div className="card-clean rounded-2xl p-6 border border-slate-200 shadow-xs">
-        <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">District Parameters</h2>
+        <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">
+          District & Institutional Parameters
+        </h2>
         <form onSubmit={handleSave} className="space-y-4 text-xs">
           {settings.map((item) => (
             <div key={item.key} className="space-y-1">

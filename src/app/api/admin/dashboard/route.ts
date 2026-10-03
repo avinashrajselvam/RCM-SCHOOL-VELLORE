@@ -12,7 +12,7 @@ export async function GET(_request: NextRequest) {
 
     const [
       totalBlocks, totalSchools, totalTeachers, totalStudents,
-      presentToday, absentToday, teacherDocsExpiring, schoolDocsExpiring,
+      presentToday, absentToday, teacherDocsCount, schoolDocsCount, studentDocsCount,
       recentAuditLogs, blockSummary,
     ] = await Promise.all([
       prisma.block.count({ where: { isActive: true } }),
@@ -21,8 +21,9 @@ export async function GET(_request: NextRequest) {
       prisma.student.count({ where: { isActive: true } }),
       prisma.attendance.count({ where: { date: { gte: today, lt: tomorrow }, status: 'PRESENT' } }),
       prisma.attendance.count({ where: { date: { gte: today, lt: tomorrow }, status: 'ABSENT' } }),
-      prisma.teacherDocument.count({ where: { expiryDate: { gte: today, lte: in30Days } } }),
-      prisma.schoolDocument.count({ where: { expiryDate: { gte: today, lte: in30Days } } }),
+      prisma.teacherDocument.count(),
+      prisma.schoolDocument.count(),
+      prisma.studentDocument.count(),
       prisma.auditLog.findMany({ take: 10, orderBy: { createdAt: 'desc' }, select: { id: true, action: true, description: true, createdAt: true } }),
       prisma.block.findMany({
         where: { isActive: true }, orderBy: { name: 'asc' },
@@ -33,7 +34,7 @@ export async function GET(_request: NextRequest) {
     return NextResponse.json({
       totalBlocks, totalSchools, totalTeachers, totalStudents,
       presentToday, absentToday,
-      documentsExpiringSoon: teacherDocsExpiring + schoolDocsExpiring,
+      totalDocuments: teacherDocsCount + schoolDocsCount + studentDocsCount,
       recentAuditLogs,
       blockSummary: blockSummary.map((b) => ({
         id: b.id, name: b.name,

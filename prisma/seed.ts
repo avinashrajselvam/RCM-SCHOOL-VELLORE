@@ -284,7 +284,7 @@ async function main() {
   const settings = [
     { key: 'app_name', value: 'RCM Schools Vellore', label: 'Application Name', group: 'general' },
     { key: 'attendance_radius', value: '100', label: 'Default Attendance Radius (m)', group: 'attendance' },
-    { key: 'doc_expiry_warning_days', value: '30', label: 'Document Expiry Warning (days)', group: 'documents' },
+    { key: 'doc_retention_policy', value: 'LIFETIME', label: 'Document Retention Policy', group: 'documents' },
     { key: 'academic_year', value: '2024-2025', label: 'Current Academic Year', group: 'general' },
   ]
 
