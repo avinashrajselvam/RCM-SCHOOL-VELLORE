@@ -29,7 +29,7 @@ export default function NotificationsPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-800">System Notifications</h1>
-        <p className="text-slate-500 text-sm mt-1">Alerts, document expiries, and system messages</p>
+        <p className="text-slate-500 text-sm mt-1">Alerts, district compliance updates, and administrative announcements</p>
       </div>
 
       <div className="card-clean rounded-2xl p-6 space-y-3">

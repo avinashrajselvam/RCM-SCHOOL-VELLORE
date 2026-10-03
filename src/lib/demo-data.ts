@@ -338,7 +338,7 @@ export const DEMO_DASHBOARD = {
   totalStudents: 3240,
   presentToday: 161,
   absentToday: 12,
-  documentsExpiringSoon: 7,
+  totalDocuments: 26,
   recentAuditLogs: DEMO_AUDIT_LOGS,
   blockSummary: DEMO_BLOCKS.map(b => ({
     id: b.id,
