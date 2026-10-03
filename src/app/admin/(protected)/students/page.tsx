@@ -690,6 +690,38 @@ export default function StudentsPage() {
                 </div>
               </div>
 
+              {/* Attached Official Certificates & Documents */}
+              <div className="space-y-2 pt-2">
+                <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider border-b border-slate-200 pb-1 flex items-center justify-between">
+                  <span>Attached Documents & Certificates</span>
+                  <span className="text-[11px] text-emerald-700 font-semibold lowercase bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                    lifetime validity archive
+                  </span>
+                </h4>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                  <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 space-y-1">
+                    <span className="text-base block">📄</span>
+                    <p className="font-bold text-slate-800 text-[11px]">Birth Certificate</p>
+                    <span className="badge badge-green text-[9px]">Verified On File</span>
+                  </div>
+                  <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 space-y-1">
+                    <span className="text-base block">📜</span>
+                    <p className="font-bold text-slate-800 text-[11px]">Transfer Cert (TC)</p>
+                    <span className="badge badge-green text-[9px]">Verified On File</span>
+                  </div>
+                  <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 space-y-1">
+                    <span className="text-base block">🪪</span>
+                    <p className="font-bold text-slate-800 text-[11px]">Aadhaar Card</p>
+                    <span className="badge badge-green text-[9px]">Verified Copy</span>
+                  </div>
+                  <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 space-y-1">
+                    <span className="text-base block">📑</span>
+                    <p className="font-bold text-slate-800 text-[11px]">Community Cert</p>
+                    <span className="badge badge-green text-[9px]">Attached</span>
+                  </div>
+                </div>
+              </div>
+
               {/* 4. Verification Signatures */}
               <div className="pt-6 border-t-2 border-slate-800 grid grid-cols-3 gap-4 text-center text-xs">
                 <div className="space-y-8">

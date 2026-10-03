@@ -39,6 +39,16 @@ export default function SchoolsPage() {
   const [savingEdit, setSavingEdit] = useState(false)
   const [editError, setEditError] = useState('')
 
+  // Docs Modal State
+  const [viewDocsSchool, setViewDocsSchool] = useState<School | null>(null)
+  const [schoolDocs, setSchoolDocs] = useState<any[]>([])
+  const [loadingDocs, setLoadingDocs] = useState(false)
+  const [uploadDocTitle, setUploadDocTitle] = useState('')
+  const [uploadDocCategory, setUploadDocCategory] = useState('RECOGNITION_ORDER')
+  const [uploadDocFile, setUploadDocFile] = useState('')
+  const [uploadDocFileName, setUploadDocFileName] = useState('')
+  const [uploadingDoc, setUploadingDoc] = useState(false)
+
   const fetchSchools = (p = 1, s = search, b = selectedBlock) => {
     setLoading(true)
     const params = new URLSearchParams()
@@ -135,6 +145,71 @@ export default function SchoolsPage() {
     }
   }
 
+  const openSchoolDocs = (school: School) => {
+    setViewDocsSchool(school)
+    setLoadingDocs(true)
+    setUploadDocTitle('')
+    setUploadDocFile('')
+    setUploadDocFileName('')
+
+    fetch(`/api/admin/documents?type=SCHOOL&schoolId=${school.id}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.documents) setSchoolDocs(d.documents)
+        setLoadingDocs(false)
+      })
+      .catch(() => setLoadingDocs(false))
+  }
+
+  const handleDocFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setUploadDocFile(reader.result)
+        setUploadDocFileName(file.name)
+        if (!uploadDocTitle) setUploadDocTitle(file.name.replace(/\.[^/.]+$/, ''))
+      }
+    }
+    reader.readAsDataURL(file)
+  }
+
+  const handleUploadSchoolDoc = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!viewDocsSchool || !uploadDocFile) return
+    setUploadingDoc(true)
+
+    try {
+      const res = await fetch('/api/admin/documents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: uploadDocTitle,
+          type: 'SCHOOL',
+          category: uploadDocCategory,
+          entityId: viewDocsSchool.id,
+          fileUrl: uploadDocFile,
+          fileSize: 1024 * 600,
+          mimeType: 'application/pdf',
+        }),
+      })
+      if (res.ok) {
+        setUploadDocTitle('')
+        setUploadDocFile('')
+        setUploadDocFileName('')
+        openSchoolDocs(viewDocsSchool)
+        fetchSchools(page, search, selectedBlock)
+      } else {
+        alert('Failed to upload school document')
+      }
+    } catch {
+      alert('Error uploading document')
+    } finally {
+      setUploadingDoc(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Header & Controls */}
@@ -211,9 +286,13 @@ export default function SchoolsPage() {
                     <td className="text-slate-800 font-semibold text-xs">{school._count.students}</td>
                     {/* DOC COLUMN BETWEEN STUDENT AND STATUS */}
                     <td>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                      <button
+                        onClick={() => openSchoolDocs(school)}
+                        className="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 hover:scale-105 transition-all shadow-2xs"
+                        title="Click to view & upload school documents"
+                      >
                         📄 {school._count.schoolDocuments ?? 0} Docs
-                      </span>
+                      </button>
                     </td>
                     <td>
                       <span className={`badge ${school.isActive ? 'badge-green' : 'badge-red'}`}>
@@ -378,6 +457,155 @@ export default function SchoolsPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* School Documents Modal */}
+      {viewDocsSchool && (
+        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">🏫</span>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">{viewDocsSchool.name}</h3>
+                  <p className="text-xs text-slate-500">Official Institutional Documents & Compliance Records</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setViewDocsSchool(null)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Upload Document to this School Section */}
+            <form onSubmit={handleUploadSchoolDoc} className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+              <h4 className="text-xs font-bold uppercase text-slate-700 flex items-center gap-1.5">
+                <span>📤</span> Upload New School Document
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Document Title *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Fire Safety Certificate 2024"
+                    value={uploadDocTitle}
+                    onChange={(e) => setUploadDocTitle(e.target.value)}
+                    className="input-field bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Category</label>
+                  <select
+                    value={uploadDocCategory}
+                    onChange={(e) => setUploadDocCategory(e.target.value)}
+                    className="input-field bg-white"
+                  >
+                    <option value="RECOGNITION_ORDER">Recognition Order</option>
+                    <option value="NOC_FIRE">Fire Safety NOC</option>
+                    <option value="NOC_HEALTH">Health & Sanitation NOC</option>
+                    <option value="LAND_DOCUMENT">Land & Campus Document</option>
+                    <option value="AFFILIATION_CERTIFICATE">Affiliation Certificate</option>
+                    <option value="AUDIT_REPORT">Annual Audit Report</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="school-modal-doc-file"
+                    className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors shadow-2xs"
+                  >
+                    📁 Browse File...
+                  </label>
+                  <input
+                    id="school-modal-doc-file"
+                    type="file"
+                    accept=".pdf,image/*,.doc,.docx"
+                    className="hidden"
+                    onChange={handleDocFileUpload}
+                  />
+                  {uploadDocFileName && (
+                    <span className="text-xs text-slate-700 font-medium truncate max-w-[200px]">
+                      {uploadDocFileName}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={uploadingDoc || !uploadDocFile}
+                  className="btn-primary !w-auto px-4 py-1.5 text-xs font-bold rounded-lg disabled:opacity-50"
+                >
+                  {uploadingDoc ? 'Saving...' : '+ Upload Document'}
+                </button>
+              </div>
+            </form>
+
+            {/* List of Documents */}
+            <div className="space-y-2">
+              <h4 className="text-xs font-bold uppercase text-slate-600 tracking-wider">
+                Uploaded Records ({schoolDocs.length})
+              </h4>
+              {loadingDocs ? (
+                <div className="py-8 text-center text-slate-400 text-xs">Loading school documents...</div>
+              ) : schoolDocs.length === 0 ? (
+                <div className="p-6 text-center text-slate-400 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1">
+                  <p className="text-2xl">📄</p>
+                  <p className="font-semibold text-slate-700">No documents uploaded for this school yet</p>
+                  <p className="text-[11px]">Upload recognition orders, safety certificates, or land records above.</p>
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar">
+                  {schoolDocs.map((doc: any) => (
+                    <div
+                      key={doc.id}
+                      className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 flex items-center justify-between gap-3 transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-xl">📄</span>
+                        <div>
+                          <p className="text-xs font-bold text-slate-800">{doc.title}</p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <span className="badge badge-purple text-[10px]">{doc.category.replace(/_/g, ' ')}</span>
+                            <span className="text-[11px] text-slate-400">
+                              {new Date(doc.createdAt).toLocaleDateString('en-IN')}
+                            </span>
+                            <span className="text-[11px] text-emerald-700 font-semibold">✓ Lifetime Valid</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <a
+                          href={doc.fileUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          download={doc.title}
+                          className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-colors"
+                        >
+                          Download / View
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setViewDocsSchool(null)}
+                className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

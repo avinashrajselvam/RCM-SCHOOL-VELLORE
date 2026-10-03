@@ -32,6 +32,81 @@ export default function HeadmastersPage() {
   const [savingEdit, setSavingEdit] = useState(false)
   const [editError, setEditError] = useState('')
 
+  // Docs Modal State
+  const [viewDocsHm, setViewDocsHm] = useState<Headmaster | null>(null)
+  const [hmDocs, setHmDocs] = useState<any[]>([])
+  const [loadingDocs, setLoadingDocs] = useState(false)
+  const [uploadDocTitle, setUploadDocTitle] = useState('')
+  const [uploadDocCategory, setUploadDocCategory] = useState('APPOINTMENT_ORDER')
+  const [uploadDocFile, setUploadDocFile] = useState('')
+  const [uploadDocFileName, setUploadDocFileName] = useState('')
+  const [uploadingDoc, setUploadingDoc] = useState(false)
+
+  const openHmDocs = (hm: Headmaster) => {
+    setViewDocsHm(hm)
+    setLoadingDocs(true)
+    setUploadDocTitle('')
+    setUploadDocFile('')
+    setUploadDocFileName('')
+
+    fetch(`/api/admin/documents?type=HEADMASTER&entityId=${hm.id}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.documents) setHmDocs(d.documents)
+        setLoadingDocs(false)
+      })
+      .catch(() => setLoadingDocs(false))
+  }
+
+  const handleDocFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setUploadDocFile(reader.result)
+        setUploadDocFileName(file.name)
+        if (!uploadDocTitle) setUploadDocTitle(file.name.replace(/\.[^/.]+$/, ''))
+      }
+    }
+    reader.readAsDataURL(file)
+  }
+
+  const handleUploadHmDoc = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!viewDocsHm || !uploadDocFile) return
+    setUploadingDoc(true)
+
+    try {
+      const res = await fetch('/api/admin/documents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: uploadDocTitle,
+          type: 'HEADMASTER',
+          category: uploadDocCategory,
+          entityId: viewDocsHm.id,
+          fileUrl: uploadDocFile,
+          fileSize: 1024 * 500,
+          mimeType: 'application/pdf',
+        }),
+      })
+      if (res.ok) {
+        setUploadDocTitle('')
+        setUploadDocFile('')
+        setUploadDocFileName('')
+        openHmDocs(viewDocsHm)
+        fetchHeadmasters(page, search)
+      } else {
+        alert('Failed to upload document')
+      }
+    } catch {
+      alert('Error uploading document')
+    } finally {
+      setUploadingDoc(false)
+    }
+  }
+
   const fetchHeadmasters = (p = 1, s = search) => {
     setLoading(true)
     fetch(`/api/admin/headmasters?page=${p}&search=${s}`)
@@ -188,9 +263,13 @@ export default function HeadmastersPage() {
                       </td>
                       {/* DOCS */}
                       <td>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                        <button
+                          onClick={() => openHmDocs(hm)}
+                          className="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 hover:scale-105 transition-all shadow-2xs"
+                          title="Click to view & upload headmaster documents"
+                        >
                           📄 {docCount} Docs
-                        </span>
+                        </button>
                       </td>
                       <td className="text-slate-700 text-xs font-mono font-medium">{hm.user.email}</td>
                       <td>
@@ -339,6 +418,156 @@ export default function HeadmastersPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Headmaster Documents Modal */}
+      {viewDocsHm && (
+        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">👔</span>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">{viewDocsHm.name}</h3>
+                  <p className="text-xs text-slate-500">
+                    {viewDocsHm.school.name} • {viewDocsHm.qualification}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setViewDocsHm(null)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Upload Document to this Headmaster Section */}
+            <form onSubmit={handleUploadHmDoc} className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+              <h4 className="text-xs font-bold uppercase text-slate-700 flex items-center gap-1.5">
+                <span>📤</span> Upload Headmaster Document
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Document Title *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Gazetted HM Appointment Order"
+                    value={uploadDocTitle}
+                    onChange={(e) => setUploadDocTitle(e.target.value)}
+                    className="input-field bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Category</label>
+                  <select
+                    value={uploadDocCategory}
+                    onChange={(e) => setUploadDocCategory(e.target.value)}
+                    className="input-field bg-white"
+                  >
+                    <option value="APPOINTMENT_ORDER">HM Appointment Order</option>
+                    <option value="EDUCATIONAL_CERTIFICATE">Educational / Degree Certificate</option>
+                    <option value="EXPERIENCE_CERTIFICATE">Experience Certificate</option>
+                    <option value="PROMOTION_ORDER">Promotion Order</option>
+                    <option value="NOC">No Objection Certificate (NOC)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="hm-modal-doc-file"
+                    className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors shadow-2xs"
+                  >
+                    📁 Browse File...
+                  </label>
+                  <input
+                    id="hm-modal-doc-file"
+                    type="file"
+                    accept=".pdf,image/*,.doc,.docx"
+                    className="hidden"
+                    onChange={handleDocFileUpload}
+                  />
+                  {uploadDocFileName && (
+                    <span className="text-xs text-slate-700 font-medium truncate max-w-[200px]">
+                      {uploadDocFileName}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={uploadingDoc || !uploadDocFile}
+                  className="btn-primary !w-auto px-4 py-1.5 text-xs font-bold rounded-lg disabled:opacity-50"
+                >
+                  {uploadingDoc ? 'Saving...' : '+ Upload Document'}
+                </button>
+              </div>
+            </form>
+
+            {/* List of Documents */}
+            <div className="space-y-2">
+              <h4 className="text-xs font-bold uppercase text-slate-600 tracking-wider">
+                Verifiable Records & Service Docs ({hmDocs.length})
+              </h4>
+              {loadingDocs ? (
+                <div className="py-8 text-center text-slate-400 text-xs">Loading headmaster documents...</div>
+              ) : hmDocs.length === 0 ? (
+                <div className="p-6 text-center text-slate-400 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1">
+                  <p className="text-2xl">📄</p>
+                  <p className="font-semibold text-slate-700">No documents uploaded for this headmaster yet</p>
+                  <p className="text-[11px]">Upload appointment orders, degree certificates, or administrative authorizations above.</p>
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar">
+                  {hmDocs.map((doc: any) => (
+                    <div
+                      key={doc.id}
+                      className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 flex items-center justify-between gap-3 transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-xl">📄</span>
+                        <div>
+                          <p className="text-xs font-bold text-slate-800">{doc.title}</p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <span className="badge badge-purple text-[10px]">{doc.category.replace(/_/g, ' ')}</span>
+                            <span className="text-[11px] text-slate-400">
+                              {new Date(doc.createdAt).toLocaleDateString('en-IN')}
+                            </span>
+                            <span className="text-[11px] text-emerald-700 font-semibold">✓ Lifetime Valid</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <a
+                          href={doc.fileUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          download={doc.title}
+                          className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-colors"
+                        >
+                          Download / View
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setViewDocsHm(null)}
+                className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
