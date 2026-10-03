@@ -10,7 +10,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [requires2FA, setRequires2FA] = useState(false)
-  const [demoOtp, setDemoOtp] = useState('123456')
+  const [demoCode, setDemoCode] = useState('123456')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -28,7 +28,7 @@ export default function LoginPage() {
 
       if (data.requires2FA) {
         setRequires2FA(true)
-        if (data.demoOtp) setDemoOtp(data.demoOtp)
+        if (data.demoCode) setDemoCode(data.demoCode)
         setLoading(false)
         return
       }
@@ -51,8 +51,8 @@ export default function LoginPage() {
     }
   }
 
-  const handleFillDemoOtp = () => {
-    setForm((prev) => ({ ...prev, totpCode: '123456' }))
+  const handleFillDemoCode = () => {
+    setForm((prev) => ({ ...prev, totpCode: demoCode || '123456' }))
   }
 
   return (
@@ -121,24 +121,26 @@ export default function LoginPage() {
               </div>
             </>
           ) : (
-            /* 2FA OTP SECTION */
+            /* 2FA AUTHENTICATOR APP SECTION */
             <div className="space-y-4 pt-1">
               <div className="p-4 rounded-2xl bg-teal-50 border border-teal-200 text-center space-y-2">
                 <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-teal-600 text-white shadow-xs">
-                  🔐
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
                 </div>
-                <h3 className="font-bold text-slate-900 text-sm">Two-Factor Authentication</h3>
+                <h3 className="font-bold text-slate-900 text-sm">Authenticator App Verification</h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Enter the 6-digit OTP code to verify your administrator login.
+                  Enter the 6-digit code from Google Authenticator or Microsoft Authenticator.
                 </p>
 
                 <div className="pt-2 border-t border-teal-200/60 flex items-center justify-between">
                   <span className="text-xs font-semibold text-teal-950">
-                    Demo OTP: <strong className="font-mono text-teal-900 text-sm">{demoOtp}</strong>
+                    Sample Code: <strong className="font-mono text-teal-900 text-sm">{demoCode}</strong>
                   </span>
                   <button
                     type="button"
-                    onClick={handleFillDemoOtp}
+                    onClick={handleFillDemoCode}
                     className="px-2.5 py-1 text-xs font-bold bg-teal-700 text-white rounded-lg shadow-2xs hover:bg-teal-800"
                   >
                     Auto-Fill
@@ -148,7 +150,7 @@ export default function LoginPage() {
 
               <div>
                 <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5 text-center">
-                  6-Digit OTP Code
+                  6-Digit Authenticator Code
                 </label>
                 <input
                   id="totpCode"
@@ -197,7 +199,7 @@ export default function LoginPage() {
                 Signing in...
               </span>
             ) : requires2FA ? (
-              'Verify OTP & Sign In'
+              'Verify Authenticator Code & Sign In'
             ) : (
               'Sign In'
             )}

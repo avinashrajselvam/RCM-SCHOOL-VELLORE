@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
@@ -10,8 +10,23 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [requires2FA, setRequires2FA] = useState(false)
-  const [demoOtp, setDemoOtp] = useState('123456')
-  const [resendCountdown, setResendCountdown] = useState(0)
+  const [demoCode, setDemoCode] = useState('123456')
+  const [secretKey, setSecretKey] = useState('JBSWY3DPEHPK3PXP')
+  const [copiedKey, setCopiedKey] = useState(false)
+  const [totpSecondsRemaining, setTotpSecondsRemaining] = useState(30)
+
+  // Live 30-second TOTP token cycle ticker
+  useEffect(() => {
+    if (!requires2FA) return
+    const updateCountdown = () => {
+      const now = Math.floor(Date.now() / 1000)
+      const remaining = 30 - (now % 30)
+      setTotpSecondsRemaining(remaining)
+    }
+    updateCountdown()
+    const interval = setInterval(updateCountdown, 1000)
+    return () => clearInterval(interval)
+  }, [requires2FA])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -28,7 +43,8 @@ export default function AdminLoginPage() {
 
       if (data.requires2FA) {
         setRequires2FA(true)
-        if (data.demoOtp) setDemoOtp(data.demoOtp)
+        if (data.demoCode) setDemoCode(data.demoCode)
+        if (data.secretKey) setSecretKey(data.secretKey)
         setLoading(false)
         return
       }
@@ -52,22 +68,14 @@ export default function AdminLoginPage() {
     }
   }
 
-  const handleFillDemoOtp = () => {
-    setForm((prev) => ({ ...prev, totpCode: '123456' }))
+  const handleFillDemoCode = () => {
+    setForm((prev) => ({ ...prev, totpCode: demoCode || '123456' }))
   }
 
-  const handleResendOtp = () => {
-    setResendCountdown(30)
-    setError('')
-    const interval = setInterval(() => {
-      setResendCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval)
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
+  const handleCopyKey = () => {
+    navigator.clipboard.writeText(secretKey)
+    setCopiedKey(true)
+    setTimeout(() => setCopiedKey(false), 2000)
   }
 
   return (
@@ -129,36 +137,75 @@ export default function AdminLoginPage() {
               </div>
             </>
           ) : (
-            /* STEP 2: TWO FACTOR AUTHENTICATION (OTP) */
+            /* STEP 2: TWO FACTOR AUTHENTICATOR APP (TOTP) */
             <div className="space-y-4 pt-1">
-              <div className="p-4 rounded-2xl bg-teal-50 border border-teal-200 text-center space-y-2">
-                <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-teal-600 text-white shadow-xs">
-                  🔐
+              {/* Authenticator Card Header */}
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-teal-50 to-slate-50 border border-teal-200 text-center space-y-3 shadow-xs">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-teal-700 text-white shadow-sm ring-4 ring-teal-100">
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
                 </div>
-                <h3 className="font-bold text-slate-900 text-sm">Two-Factor Authentication</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  A one-time verification code (OTP) has been dispatched for administrator authentication.
-                </p>
+                <div>
+                  <h3 className="font-extrabold text-slate-900 text-sm">Authenticator App Verification</h3>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Open your <strong>Google Authenticator</strong>, <strong>Microsoft Authenticator</strong>, or TOTP app to obtain the 6-digit code.
+                  </p>
+                </div>
 
-                {/* Sample Demo OTP Helper Badge */}
-                <div className="pt-2 border-t border-teal-200/60 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-teal-950">
-                    Sample Demo OTP: <strong className="font-mono text-teal-900 text-sm">{demoOtp}</strong>
+                {/* Supported Authenticator Badges */}
+                <div className="flex items-center justify-center gap-2 pt-1">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 shadow-2xs">
+                    <span className="w-2 h-2 rounded-full bg-blue-500"></span> Google Auth
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleFillDemoOtp}
-                    className="px-2.5 py-1 text-xs font-bold bg-teal-700 text-white rounded-lg shadow-2xs hover:bg-teal-800"
-                  >
-                    Auto-Fill OTP
-                  </button>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 shadow-2xs">
+                    <span className="w-2 h-2 rounded-full bg-teal-600"></span> Microsoft Auth
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 shadow-2xs">
+                    <span className="w-2 h-2 rounded-full bg-red-500"></span> 2FA TOTP
+                  </span>
+                </div>
+
+                {/* Sample Demo Code & Manual Key */}
+                <div className="pt-2.5 border-t border-teal-200/70 space-y-2">
+                  <div className="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-teal-100 shadow-2xs">
+                    <div className="text-left">
+                      <div className="text-[10px] uppercase font-bold text-slate-400">Sample Demo Code</div>
+                      <div className="font-mono font-black text-teal-900 text-sm tracking-wider">{demoCode}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleFillDemoCode}
+                      className="px-2.5 py-1 text-xs font-bold bg-teal-700 text-white rounded-lg shadow-2xs hover:bg-teal-800 transition-colors"
+                    >
+                      Auto-Fill Code
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">
+                    <span>Manual Setup Key: <code className="font-mono text-slate-700 font-bold">{secretKey}</code></span>
+                    <button
+                      type="button"
+                      onClick={handleCopyKey}
+                      className="text-teal-700 hover:underline font-bold"
+                    >
+                      {copiedKey ? '✓ Copied' : 'Copy'}
+                    </button>
+                  </div>
                 </div>
               </div>
 
+              {/* Code Input */}
               <div>
-                <label className="block text-xs font-bold uppercase text-slate-600 mb-1.5 text-center">
-                  Enter 6-Digit OTP Code
-                </label>
+                <div className="flex items-center justify-between mb-1.5 px-1">
+                  <label className="text-xs font-bold uppercase text-slate-700">
+                    Enter 6-Digit Authenticator Code
+                  </label>
+                  <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1">
+                    <span className="inline-block w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+                    Refreshes in {totpSecondsRemaining}s
+                  </span>
+                </div>
                 <input
                   id="admin-totp"
                   type="text"
@@ -172,6 +219,7 @@ export default function AdminLoginPage() {
                 />
               </div>
 
+              {/* Back action */}
               <div className="flex items-center justify-between text-xs pt-1">
                 <button
                   type="button"
@@ -179,18 +227,11 @@ export default function AdminLoginPage() {
                     setRequires2FA(false)
                     setForm({ ...form, totpCode: '' })
                   }}
-                  className="text-slate-500 hover:text-slate-700 font-medium"
+                  className="text-slate-500 hover:text-slate-800 font-medium"
                 >
-                  ← Back
+                  ← Back to Login Credentials
                 </button>
-                <button
-                  type="button"
-                  disabled={resendCountdown > 0}
-                  onClick={handleResendOtp}
-                  className="font-bold text-teal-700 hover:underline disabled:opacity-50"
-                >
-                  {resendCountdown > 0 ? `Resend OTP in ${resendCountdown}s` : 'Resend Code'}
-                </button>
+                <span className="text-slate-400 text-[11px]">30s TOTP RFC 6238</span>
               </div>
             </div>
           )}
@@ -211,12 +252,12 @@ export default function AdminLoginPage() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                Verifying...
+                Verifying Authenticator Code...
               </span>
             ) : requires2FA ? (
-              'Verify OTP & Enter Admin Dashboard'
+              'Verify Authenticator Code & Enter Dashboard'
             ) : (
-              'Proceed to Two-Factor Verification'
+              'Proceed to Authenticator Verification'
             )}
           </button>
         </form>

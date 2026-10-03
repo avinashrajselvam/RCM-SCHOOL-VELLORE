@@ -32,12 +32,14 @@ export async function POST(request: NextRequest) {
           if (!totpCode) {
             return NextResponse.json({
               requires2FA: true,
-              message: 'Two-Factor Authentication OTP required for Admin login',
-              demoOtp: '123456',
+              authType: 'AUTHENTICATOR',
+              message: 'Authenticator App 6-digit verification code required for Admin login',
+              demoCode: '123456',
+              secretKey: 'JBSWY3DPEHPK3PXP',
             }, { status: 200 })
           }
           if (totpCode !== '123456') {
-            return NextResponse.json({ error: 'Invalid OTP code. For demo, use 123456' }, { status: 401 })
+            return NextResponse.json({ error: 'Invalid Authenticator code. For demo, use 123456' }, { status: 401 })
           }
 
           const token = signToken({ userId: 'demo-admin-id', email: 'admin@rcmschools.in', role: 'ADMIN' })
@@ -64,20 +66,22 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 })
       }
 
-      // Two-Factor Authentication for Admin
+      // Two-Factor Authentication via Authenticator App for Admin
       if (user.role === 'ADMIN') {
         if (!totpCode) {
           return NextResponse.json({
             requires2FA: true,
-            message: 'Two-Factor Authentication (OTP) required for Admin access',
-            demoOtp: '123456',
+            authType: 'AUTHENTICATOR',
+            message: 'Authenticator App verification code required for Admin access',
+            demoCode: '123456',
+            secretKey: user.twoFactorSecret || 'JBSWY3DPEHPK3PXP',
           }, { status: 200 })
         }
 
-        // Validate OTP (Sample Demo OTP '123456' OR real speakeasy TOTP)
+        // Validate Authenticator Code (Sample Demo Code '123456' OR real speakeasy TOTP)
         let isOtpValid = totpCode === '123456'
 
-        if (!isOtpValid && user.twoFactorEnabled && user.twoFactorSecret) {
+        if (!isOtpValid && user.twoFactorSecret) {
           try {
             const speakeasy = await import('speakeasy')
             isOtpValid = speakeasy.default.totp.verify({
@@ -92,7 +96,7 @@ export async function POST(request: NextRequest) {
         }
 
         if (!isOtpValid) {
-          return NextResponse.json({ error: 'Invalid 2FA OTP code. Enter sample demo OTP: 123456' }, { status: 401 })
+          return NextResponse.json({ error: 'Invalid Authenticator code. Enter sample demo code: 123456' }, { status: 401 })
         }
       }
 
@@ -127,7 +131,7 @@ export async function POST(request: NextRequest) {
             action: 'LOGIN',
             resourceType: 'User',
             resourceId: user.id,
-            description: `Admin ${user.email} verified 2FA OTP and logged in`,
+            description: `Admin ${user.email} verified Authenticator app code and logged in`,
           },
         })
       } catch {}
@@ -152,13 +156,15 @@ export async function POST(request: NextRequest) {
       if (!totpCode && (email.includes('admin') || email === 'admin@rcmschools.in')) {
         return NextResponse.json({
           requires2FA: true,
-          message: 'Two-Factor Authentication (OTP) required for Admin access',
-          demoOtp: '123456',
+          authType: 'AUTHENTICATOR',
+          message: 'Authenticator App verification code required for Admin access',
+          demoCode: '123456',
+          secretKey: 'JBSWY3DPEHPK3PXP',
         }, { status: 200 })
       }
 
       if (totpCode && totpCode !== '123456') {
-        return NextResponse.json({ error: 'Invalid OTP code. Enter sample demo OTP: 123456' }, { status: 401 })
+        return NextResponse.json({ error: 'Invalid Authenticator code. Enter sample demo code: 123456' }, { status: 401 })
       }
 
       const role = email.includes('hm') ? 'HEADMASTER' : email.includes('teach') ? 'TEACHER' : 'ADMIN'
