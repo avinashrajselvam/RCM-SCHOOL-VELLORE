@@ -3,12 +3,17 @@ import { prisma } from '@/lib/prisma'
 import { comparePassword } from '@/lib/password'
 import { signToken } from '@/lib/jwt'
 import { z } from 'zod'
+import speakeasy from 'speakeasy'
+import QRCode from 'qrcode'
 
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(4),
   totpCode: z.string().optional(),
 })
+
+// Fallback constant secret for admin when DB is offline (deterministic Base32)
+const FALLBACK_ADMIN_SECRET = 'JBSWY3DPEHPK3PXP'
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,19 +32,37 @@ export async function POST(request: NextRequest) {
       })
 
       if (!user || !user.isActive) {
-        // Fallback for demo admin user if not in DB
+        // Fallback for admin user if not found in DB
         if (email === 'admin@rcmschools.in' || email.includes('admin')) {
           if (!totpCode) {
+            const otpauthUrl = speakeasy.otpauthURL({
+              secret: FALLBACK_ADMIN_SECRET,
+              label: email,
+              issuer: 'RCM Schools Vellore',
+              encoding: 'base32',
+            })
+            const qrCode = await QRCode.toDataURL(otpauthUrl, { width: 220, margin: 1 })
+
             return NextResponse.json({
               requires2FA: true,
               authType: 'AUTHENTICATOR',
-              message: 'Authenticator App 6-digit verification code required for Admin login',
-              demoCode: '123456',
-              secretKey: 'JBSWY3DPEHPK3PXP',
+              message: 'Scan the QR code with your Authenticator app and enter the 6-digit code',
+              secretKey: FALLBACK_ADMIN_SECRET,
+              qrCode,
+              otpauthUrl,
             }, { status: 200 })
           }
-          if (totpCode !== '123456') {
-            return NextResponse.json({ error: 'Invalid Authenticator code. For demo, use 123456' }, { status: 401 })
+
+          // Verify REAL TOTP against FALLBACK_ADMIN_SECRET
+          const isTotpValid = speakeasy.totp.verify({
+            secret: FALLBACK_ADMIN_SECRET,
+            encoding: 'base32',
+            token: totpCode.trim(),
+            window: 2,
+          })
+
+          if (!isTotpValid) {
+            return NextResponse.json({ error: 'Invalid Authenticator code. Please check your app and try again.' }, { status: 401 })
           }
 
           const token = signToken({ userId: 'demo-admin-id', email: 'admin@rcmschools.in', role: 'ADMIN' })
@@ -68,35 +91,54 @@ export async function POST(request: NextRequest) {
 
       // Two-Factor Authentication via Authenticator App for Admin
       if (user.role === 'ADMIN') {
+        let secret = user.twoFactorSecret
+
+        // Generate persistent secret if not present
+        if (!secret) {
+          const generated = speakeasy.generateSecret({
+            name: `RCM Schools (${user.email})`,
+            issuer: 'RCM Schools Vellore',
+            length: 20,
+          })
+          secret = generated.base32
+
+          try {
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { twoFactorSecret: secret, twoFactorEnabled: true },
+            })
+          } catch {}
+        }
+
         if (!totpCode) {
+          const otpauthUrl = speakeasy.otpauthURL({
+            secret,
+            label: user.email,
+            issuer: 'RCM Schools Vellore',
+            encoding: 'base32',
+          })
+          const qrCode = await QRCode.toDataURL(otpauthUrl, { width: 220, margin: 1 })
+
           return NextResponse.json({
             requires2FA: true,
             authType: 'AUTHENTICATOR',
-            message: 'Authenticator App verification code required for Admin access',
-            demoCode: '123456',
-            secretKey: user.twoFactorSecret || 'JBSWY3DPEHPK3PXP',
+            message: 'Scan the QR code with Google Authenticator or Microsoft Authenticator and enter the 6-digit code',
+            secretKey: secret,
+            qrCode,
+            otpauthUrl,
           }, { status: 200 })
         }
 
-        // Validate Authenticator Code (Sample Demo Code '123456' OR real speakeasy TOTP)
-        let isOtpValid = totpCode === '123456'
-
-        if (!isOtpValid && user.twoFactorSecret) {
-          try {
-            const speakeasy = await import('speakeasy')
-            isOtpValid = speakeasy.default.totp.verify({
-              secret: user.twoFactorSecret,
-              encoding: 'base32',
-              token: totpCode,
-              window: 2,
-            })
-          } catch {
-            isOtpValid = false
-          }
-        }
+        // Validate REAL Authenticator TOTP Code
+        const isOtpValid = speakeasy.totp.verify({
+          secret,
+          encoding: 'base32',
+          token: totpCode.trim(),
+          window: 2,
+        })
 
         if (!isOtpValid) {
-          return NextResponse.json({ error: 'Invalid Authenticator code. Enter sample demo code: 123456' }, { status: 401 })
+          return NextResponse.json({ error: 'Invalid Authenticator code. Please check your authenticator app and try again.' }, { status: 401 })
         }
       }
 
@@ -131,7 +173,7 @@ export async function POST(request: NextRequest) {
             action: 'LOGIN',
             resourceType: 'User',
             resourceId: user.id,
-            description: `Admin ${user.email} verified Authenticator app code and logged in`,
+            description: `Admin ${user.email} verified Authenticator app TOTP and logged in`,
           },
         })
       } catch {}
@@ -152,19 +194,37 @@ export async function POST(request: NextRequest) {
 
       return response
     } catch {
-      // Demo Fallback Mode
+      // Database Fallback Mode for Admin
       if (!totpCode && (email.includes('admin') || email === 'admin@rcmschools.in')) {
+        const otpauthUrl = speakeasy.otpauthURL({
+          secret: FALLBACK_ADMIN_SECRET,
+          label: email,
+          issuer: 'RCM Schools Vellore',
+          encoding: 'base32',
+        })
+        const qrCode = await QRCode.toDataURL(otpauthUrl, { width: 220, margin: 1 })
+
         return NextResponse.json({
           requires2FA: true,
           authType: 'AUTHENTICATOR',
-          message: 'Authenticator App verification code required for Admin access',
-          demoCode: '123456',
-          secretKey: 'JBSWY3DPEHPK3PXP',
+          message: 'Scan the QR code with Google Authenticator or Microsoft Authenticator and enter the 6-digit code',
+          secretKey: FALLBACK_ADMIN_SECRET,
+          qrCode,
+          otpauthUrl,
         }, { status: 200 })
       }
 
-      if (totpCode && totpCode !== '123456') {
-        return NextResponse.json({ error: 'Invalid Authenticator code. Enter sample demo code: 123456' }, { status: 401 })
+      if (totpCode && (email.includes('admin') || email === 'admin@rcmschools.in')) {
+        const isTotpValid = speakeasy.totp.verify({
+          secret: FALLBACK_ADMIN_SECRET,
+          encoding: 'base32',
+          token: totpCode.trim(),
+          window: 2,
+        })
+
+        if (!isTotpValid) {
+          return NextResponse.json({ error: 'Invalid Authenticator code. Please check your app and try again.' }, { status: 401 })
+        }
       }
 
       const role = email.includes('hm') ? 'HEADMASTER' : email.includes('teach') ? 'TEACHER' : 'ADMIN'

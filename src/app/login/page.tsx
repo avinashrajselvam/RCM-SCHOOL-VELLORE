@@ -11,7 +11,10 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [requires2FA, setRequires2FA] = useState(false)
-  const [demoCode, setDemoCode] = useState('123456')
+  const [qrCode, setQrCode] = useState('')
+  const [secretKey, setSecretKey] = useState('')
+  const [showManualKey, setShowManualKey] = useState(false)
+  const [copiedKey, setCopiedKey] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,7 +32,8 @@ export default function LoginPage() {
 
       if (data.requires2FA) {
         setRequires2FA(true)
-        if (data.demoCode) setDemoCode(data.demoCode)
+        if (data.qrCode) setQrCode(data.qrCode)
+        if (data.secretKey) setSecretKey(data.secretKey)
         setLoading(false)
         return
       }
@@ -52,8 +56,11 @@ export default function LoginPage() {
     }
   }
 
-  const handleFillDemoCode = () => {
-    setForm((prev) => ({ ...prev, totpCode: demoCode || '123456' }))
+  const handleCopyKey = () => {
+    if (!secretKey) return
+    navigator.clipboard.writeText(secretKey)
+    setCopiedKey(true)
+    setTimeout(() => setCopiedKey(false), 2000)
   }
 
   return (
@@ -142,7 +149,7 @@ export default function LoginPage() {
               </div>
             </>
           ) : (
-            /* 2FA AUTHENTICATOR APP SECTION */
+            /* 2FA REAL AUTHENTICATOR APP SECTION */
             <div className="space-y-4 pt-1">
               <div className="p-4 rounded-2xl bg-teal-50 border border-teal-200 text-center space-y-2">
                 <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-teal-600 text-white shadow-xs">
@@ -150,22 +157,38 @@ export default function LoginPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                   </svg>
                 </div>
-                <h3 className="font-bold text-slate-900 text-sm">Authenticator App Verification</h3>
+                <h3 className="font-bold text-slate-900 text-sm">Scan Authenticator QR Code</h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Enter the 6-digit code from Google Authenticator or Microsoft Authenticator.
+                  Scan this code with Google Authenticator or Microsoft Authenticator, then enter the 6-digit code.
                 </p>
 
-                <div className="pt-2 border-t border-teal-200/60 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-teal-950">
-                    Sample Code: <strong className="font-mono text-teal-900 text-sm">{demoCode}</strong>
-                  </span>
+                {qrCode && (
+                  <div className="bg-white p-2.5 rounded-2xl border border-teal-200 inline-block mx-auto">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={qrCode} alt="TOTP QR Code" className="w-36 h-36 mx-auto rounded-lg" />
+                  </div>
+                )}
+
+                <div className="pt-1">
                   <button
                     type="button"
-                    onClick={handleFillDemoCode}
-                    className="px-2.5 py-1 text-xs font-bold bg-teal-700 text-white rounded-lg shadow-2xs hover:bg-teal-800"
+                    onClick={() => setShowManualKey(!showManualKey)}
+                    className="text-[11px] font-bold text-teal-800 hover:text-teal-900 underline"
                   >
-                    Auto-Fill
+                    {showManualKey ? 'Hide Key' : 'Manual Setup Key'}
                   </button>
+                  {showManualKey && secretKey && (
+                    <div className="mt-2 p-2 bg-white rounded-lg border border-teal-200 flex items-center justify-between gap-1 text-left">
+                      <code className="font-mono text-[10px] text-teal-900 font-bold break-all">{secretKey}</code>
+                      <button
+                        type="button"
+                        onClick={handleCopyKey}
+                        className="px-2 py-0.5 text-[10px] font-bold bg-teal-700 text-white rounded hover:bg-teal-800"
+                      >
+                        {copiedKey ? '✓' : 'Copy'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 

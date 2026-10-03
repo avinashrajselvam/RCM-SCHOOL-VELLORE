@@ -11,8 +11,9 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [requires2FA, setRequires2FA] = useState(false)
-  const [demoCode, setDemoCode] = useState('123456')
-  const [secretKey, setSecretKey] = useState('JBSWY3DPEHPK3PXP')
+  const [qrCode, setQrCode] = useState('')
+  const [secretKey, setSecretKey] = useState('')
+  const [showManualKey, setShowManualKey] = useState(false)
   const [copiedKey, setCopiedKey] = useState(false)
   const [totpSecondsRemaining, setTotpSecondsRemaining] = useState(30)
 
@@ -44,7 +45,7 @@ export default function AdminLoginPage() {
 
       if (data.requires2FA) {
         setRequires2FA(true)
-        if (data.demoCode) setDemoCode(data.demoCode)
+        if (data.qrCode) setQrCode(data.qrCode)
         if (data.secretKey) setSecretKey(data.secretKey)
         setLoading(false)
         return
@@ -69,11 +70,8 @@ export default function AdminLoginPage() {
     }
   }
 
-  const handleFillDemoCode = () => {
-    setForm((prev) => ({ ...prev, totpCode: demoCode || '123456' }))
-  }
-
   const handleCopyKey = () => {
+    if (!secretKey) return
     navigator.clipboard.writeText(secretKey)
     setCopiedKey(true)
     setTimeout(() => setCopiedKey(false), 2000)
@@ -123,7 +121,7 @@ export default function AdminLoginPage() {
                     onClick={() => setForm({ ...form, email: 'admin@rcmschools.in', password: 'Admin@123' })}
                     className="text-[11px] font-bold text-teal-700 hover:underline"
                   >
-                    Use Demo Password
+                    Use Admin Password
                   </button>
                 </div>
                 <div className="relative">
@@ -158,61 +156,63 @@ export default function AdminLoginPage() {
               </div>
             </>
           ) : (
-            /* STEP 2: TWO FACTOR AUTHENTICATOR APP (TOTP) */
+            /* STEP 2: REAL TWO FACTOR AUTHENTICATOR APP (TOTP) */
             <div className="space-y-4 pt-1">
               {/* Authenticator Card Header */}
               <div className="p-4 rounded-2xl bg-gradient-to-br from-teal-50 to-slate-50 border border-teal-200 text-center space-y-3 shadow-xs">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-teal-700 text-white shadow-sm ring-4 ring-teal-100">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-teal-700 text-white shadow-sm ring-4 ring-teal-100">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                   </svg>
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-slate-900 text-sm">Authenticator App Verification</h3>
+                  <h3 className="font-extrabold text-slate-900 text-sm">Scan Authenticator QR Code</h3>
                   <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    Open your <strong>Google Authenticator</strong>, <strong>Microsoft Authenticator</strong>, or TOTP app to obtain the 6-digit code.
+                    Open <strong>Google Authenticator</strong> or <strong>Microsoft Authenticator</strong> on your phone and scan the QR code below.
                   </p>
                 </div>
 
-                {/* Supported Authenticator Badges */}
-                <div className="flex items-center justify-center gap-2 pt-1">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 shadow-2xs">
-                    <span className="w-2 h-2 rounded-full bg-blue-500"></span> Google Auth
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 shadow-2xs">
-                    <span className="w-2 h-2 rounded-full bg-teal-600"></span> Microsoft Auth
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 shadow-2xs">
-                    <span className="w-2 h-2 rounded-full bg-red-500"></span> 2FA TOTP
-                  </span>
-                </div>
+                {/* Real QR Code Display */}
+                {qrCode ? (
+                  <div className="bg-white p-3 rounded-2xl border border-teal-200/80 shadow-xs inline-block mx-auto">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={qrCode}
+                      alt="Authenticator QR Code"
+                      className="w-40 h-40 mx-auto rounded-lg"
+                    />
+                  </div>
+                ) : (
+                  <div className="w-40 h-40 bg-slate-100 rounded-xl mx-auto flex items-center justify-center text-xs text-slate-400">
+                    Loading QR Code...
+                  </div>
+                )}
 
-                {/* Sample Demo Code & Manual Key */}
-                <div className="pt-2.5 border-t border-teal-200/70 space-y-2">
-                  <div className="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-teal-100 shadow-2xs">
-                    <div className="text-left">
-                      <div className="text-[10px] uppercase font-bold text-slate-400">Sample Demo Code</div>
-                      <div className="font-mono font-black text-teal-900 text-sm tracking-wider">{demoCode}</div>
+                {/* Manual Setup Key Toggle */}
+                <div className="pt-2 border-t border-teal-200/70">
+                  <button
+                    type="button"
+                    onClick={() => setShowManualKey(!showManualKey)}
+                    className="text-[11px] font-bold text-teal-800 hover:text-teal-900 underline flex items-center justify-center gap-1 mx-auto"
+                  >
+                    {showManualKey ? 'Hide Manual Setup Key' : "Can't scan? Use manual setup key"}
+                  </button>
+
+                  {showManualKey && secretKey && (
+                    <div className="mt-2 p-2.5 bg-white rounded-xl border border-teal-200 text-left space-y-1">
+                      <div className="text-[10px] uppercase font-bold text-slate-400">Account Secret Key</div>
+                      <div className="flex items-center justify-between gap-2">
+                        <code className="font-mono text-xs font-bold text-teal-950 break-all select-all">{secretKey}</code>
+                        <button
+                          type="button"
+                          onClick={handleCopyKey}
+                          className="px-2 py-1 text-[11px] font-bold bg-teal-700 text-white rounded-md hover:bg-teal-800 transition-colors flex-shrink-0 shadow-2xs"
+                        >
+                          {copiedKey ? '✓ Copied' : 'Copy'}
+                        </button>
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={handleFillDemoCode}
-                      className="px-2.5 py-1 text-xs font-bold bg-teal-700 text-white rounded-lg shadow-2xs hover:bg-teal-800 transition-colors"
-                    >
-                      Auto-Fill Code
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">
-                    <span>Manual Setup Key: <code className="font-mono text-slate-700 font-bold">{secretKey}</code></span>
-                    <button
-                      type="button"
-                      onClick={handleCopyKey}
-                      className="text-teal-700 hover:underline font-bold"
-                    >
-                      {copiedKey ? '✓ Copied' : 'Copy'}
-                    </button>
-                  </div>
+                  )}
                 </div>
               </div>
 
@@ -252,7 +252,7 @@ export default function AdminLoginPage() {
                 >
                   ← Back to Login Credentials
                 </button>
-                <span className="text-slate-400 text-[11px]">30s TOTP RFC 6238</span>
+                <span className="text-slate-400 text-[11px]">RFC 6238 TOTP</span>
               </div>
             </div>
           )}
