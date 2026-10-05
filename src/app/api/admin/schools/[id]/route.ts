@@ -22,12 +22,52 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
       where: { id },
       include: {
         block: true,
-        headmaster: { include: { user: { select: { email: true } } } },
+        headmaster: {
+          include: {
+            user: { select: { email: true } },
+          },
+        },
         teachers: {
           where: { isCurrent: true },
-          include: { teacher: { select: { id: true, name: true, designation: true, phone: true } } },
+          include: {
+            teacher: {
+              select: {
+                id: true,
+                name: true,
+                employeeId: true,
+                designation: true,
+                subjectSpecialization: true,
+                phone: true,
+                gender: true,
+                user: { select: { email: true } },
+              },
+            },
+          },
+          orderBy: { assignedAt: 'desc' },
         },
-        _count: { select: { students: true, schoolDocuments: true } },
+        students: {
+          select: {
+            id: true,
+            admissionNo: true,
+            name: true,
+            class: true,
+            section: true,
+            rollNo: true,
+            gender: true,
+            emis: true,
+            parentPhone: true,
+            fatherName: true,
+            motherName: true,
+            aadharNumber: true,
+            isActive: true,
+          },
+          orderBy: [
+            { class: 'asc' },
+            { section: 'asc' },
+            { name: 'asc' },
+          ],
+        },
+        _count: { select: { students: true, schoolDocuments: true, teachers: true } },
       },
     })
     if (!school) return NextResponse.json({ error: 'School not found' }, { status: 404 })
@@ -66,18 +106,31 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   try {
     const { id } = await params
     const userId = request.headers.get('x-user-id')
-    const school = await prisma.school.update({ where: { id }, data: { isActive: false } })
+    const school = await prisma.school.findUnique({ where: { id } })
+    if (!school) return NextResponse.json({ error: 'School not found' }, { status: 404 })
+
+    await prisma.$transaction([
+      prisma.attendance.deleteMany({ where: { schoolId: id } }),
+      prisma.teacherAssignment.deleteMany({ where: { schoolId: id } }),
+      prisma.studentDocument.deleteMany({ where: { student: { schoolId: id } } }),
+      prisma.student.deleteMany({ where: { schoolId: id } }),
+      prisma.schoolDocument.deleteMany({ where: { schoolId: id } }),
+      prisma.headmaster.deleteMany({ where: { schoolId: id } }),
+      prisma.school.delete({ where: { id } }),
+    ])
+
     await prisma.auditLog.create({
       data: {
         userId: userId || undefined,
         action: 'DELETE',
         resourceType: 'School',
-        resourceId: school.id,
-        description: `Deactivated school "${school.name}"`,
+        resourceId: id,
+        description: `Deleted school "${school.name}"`,
       },
     })
     return NextResponse.json({ success: true })
-  } catch {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  } catch (err: any) {
+    console.error('Delete school error:', err)
+    return NextResponse.json({ error: err?.message || 'Failed to delete school' }, { status: 500 })
   }
 }

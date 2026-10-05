@@ -132,16 +132,17 @@ export default function SchoolsPage() {
   }
 
   const handleDeleteSchool = async (school: School) => {
-    if (!confirm(`Are you sure you want to deactivate "${school.name}"?`)) return
+    if (!confirm(`Are you sure you want to permanently delete "${school.name}"? This will remove all associated teachers assignments, students, and documents.`)) return
     try {
       const res = await fetch(`/api/admin/schools/${school.id}`, { method: 'DELETE' })
       if (res.ok) {
         fetchSchools(page, search, selectedBlock)
       } else {
-        alert('Failed to deactivate school')
+        const data = await res.json()
+        alert(data.error || 'Failed to delete school')
       }
     } catch {
-      alert('Error deactivating school')
+      alert('Error deleting school')
     }
   }
 
@@ -316,7 +317,7 @@ export default function SchoolsPage() {
                         <button
                           onClick={() => handleDeleteSchool(school)}
                           className="px-2 py-1 text-xs font-semibold rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-                          title="Deactivate School"
+                          title="Delete School"
                         >
                           🗑️
                         </button>
@@ -425,19 +426,6 @@ export default function SchoolsPage() {
                   onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
                   className="input-field"
                 />
-              </div>
-
-              <div className="flex items-center gap-2 pt-1">
-                <input
-                  type="checkbox"
-                  id="school-is-active"
-                  checked={editForm.isActive}
-                  onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })}
-                  className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
-                />
-                <label htmlFor="school-is-active" className="text-xs font-semibold text-slate-700 cursor-pointer">
-                  School is currently Active in district operations
-                </label>
               </div>
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">

@@ -158,15 +158,17 @@ export default function TeacherProfilePage() {
     fetchTeacher()
   }, [params.id])
 
-  const handleDeactivate = async () => {
-    if (!confirm('Are you sure you want to deactivate this teacher?')) return
+  const handleDeleteTeacher = async () => {
+    if (!confirm('Are you sure you want to permanently delete this teacher? This action cannot be undone.')) return
     try {
       const res = await fetch(`/api/admin/teachers/${params.id}`, { method: 'DELETE' })
       if (res.ok) {
         router.push('/admin/teachers')
+      } else {
+        alert('Failed to delete teacher')
       }
     } catch {
-      alert('Failed to deactivate teacher')
+      alert('Failed to delete teacher')
     }
   }
 
@@ -251,10 +253,10 @@ export default function TeacherProfilePage() {
             ✏️ Edit Bio-Data
           </button>
           <button
-            onClick={handleDeactivate}
+            onClick={handleDeleteTeacher}
             className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-red-200 text-red-600 hover:bg-red-50 transition-all"
           >
-            Deactivate Teacher
+            Delete Teacher
           </button>
         </div>
       </div>

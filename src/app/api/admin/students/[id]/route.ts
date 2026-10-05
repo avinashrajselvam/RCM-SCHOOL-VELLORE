@@ -79,12 +79,15 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params
-    await prisma.student.update({
-      where: { id },
-      data: { isActive: false },
-    })
+    const student = await prisma.student.findUnique({ where: { id } })
+    if (!student) return NextResponse.json({ error: 'Student not found' }, { status: 404 })
+
+    await prisma.studentDocument.deleteMany({ where: { studentId: id } })
+    await prisma.student.delete({ where: { id } })
+
     return NextResponse.json({ success: true })
-  } catch {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  } catch (err: any) {
+    console.error('Delete student error:', err)
+    return NextResponse.json({ error: err?.message || 'Failed to delete student' }, { status: 500 })
   }
 }

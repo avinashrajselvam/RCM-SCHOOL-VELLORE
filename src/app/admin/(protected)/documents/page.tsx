@@ -13,6 +13,7 @@ interface DocumentItem {
   subInfo: string
   schoolId: string
   schoolName: string
+  blockId?: string
   blockName: string
   fileUrl: string
   fileSize: number | null
@@ -22,11 +23,39 @@ interface DocumentItem {
   createdAt: string
 }
 
+interface BlockOption {
+  id: string
+  name: string
+  _count?: { schools: number }
+}
+
+interface SchoolOption {
+  id: string
+  name: string
+  udiseCode?: string | null
+  blockId?: string
+  block?: { id?: string; name: string }
+}
+
+interface TeacherOption {
+  id: string
+  name: string
+  employeeId?: string
+  assignments?: Array<{ school?: { id: string; name: string; block?: { id?: string; name: string } } }>
+}
+
+interface StudentOption {
+  id: string
+  name: string
+  admissionNo?: string
+  class?: string
+  school?: { id: string; name: string; block?: { id?: string; name: string } }
+}
+
 const TYPE_TABS = [
   { key: 'ALL', label: 'All Records', icon: '📁' },
   { key: 'TEACHER', label: 'Teacher Docs', icon: '👨‍🏫' },
   { key: 'SCHOOL', label: 'School Docs', icon: '🏫' },
-  { key: 'HEADMASTER', label: 'Headmaster Docs', icon: '👔' },
   { key: 'STUDENT', label: 'Student Docs', icon: '🎓' },
 ]
 
@@ -34,15 +63,23 @@ export default function DocumentsPage() {
   const [documents, setDocuments] = useState<DocumentItem[]>([])
   const [typeCounts, setTypeCounts] = useState<Record<string, number>>({})
   const [activeTab, setActiveTab] = useState<string>('ALL')
+  const [selectedBlock, setSelectedBlock] = useState<string>('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
+
+  // Selection entities for upload and filters
+  const [blocksList, setBlocksList] = useState<BlockOption[]>([])
+  const [schoolsList, setSchoolsList] = useState<SchoolOption[]>([])
+  const [teachersList, setTeachersList] = useState<TeacherOption[]>([])
+  const [studentsList, setStudentsList] = useState<StudentOption[]>([])
 
   // Preview Modal State
   const [previewDoc, setPreviewDoc] = useState<DocumentItem | null>(null)
 
   // Upload Modal State
   const [showUploadModal, setShowUploadModal] = useState(false)
+  const [uploadBlock, setUploadBlock] = useState<string>('') // Selected block in modal
   const [uploadForm, setUploadForm] = useState({
     title: '',
     type: 'TEACHER',
@@ -61,15 +98,11 @@ export default function DocumentsPage() {
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
 
-  // Entities for upload dropdown
-  const [teachersList, setTeachersList] = useState<Array<{ id: string; name: string; school?: { name: string } }>>([])
-  const [schoolsList, setSchoolsList] = useState<Array<{ id: string; name: string }>>([])
-  const [studentsList, setStudentsList] = useState<Array<{ id: string; name: string; school?: { name: string } }>>([])
-
   const fetchDocs = () => {
     setLoading(true)
     const params = new URLSearchParams()
     if (activeTab !== 'ALL') params.set('type', activeTab)
+    if (selectedBlock) params.set('blockName', selectedBlock)
     if (selectedCategory) params.set('category', selectedCategory)
     if (search) params.set('search', search)
 
@@ -83,23 +116,30 @@ export default function DocumentsPage() {
       .catch(() => setLoading(false))
   }
 
-  // Load selection options for upload modal
+  // Load selection options for upload modal & block filters
   useEffect(() => {
-    fetch('/api/admin/teachers?limit=50')
+    fetch('/api/admin/blocks')
       .then((r) => r.json())
       .then((d) => {
-        if (d.teachers) setTeachersList(d.teachers)
+        if (d.blocks) setBlocksList(d.blocks)
       })
       .catch(() => {})
 
-    fetch('/api/admin/schools?limit=50')
+    fetch('/api/admin/schools?limit=200')
       .then((r) => r.json())
       .then((d) => {
         if (d.schools) setSchoolsList(d.schools)
       })
       .catch(() => {})
 
-    fetch('/api/admin/students?limit=50')
+    fetch('/api/admin/teachers?limit=200')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.teachers) setTeachersList(d.teachers)
+      })
+      .catch(() => {})
+
+    fetch('/api/admin/students?limit=200')
       .then((r) => r.json())
       .then((d) => {
         if (d.students) setStudentsList(d.students)
@@ -109,7 +149,7 @@ export default function DocumentsPage() {
 
   useEffect(() => {
     fetchDocs()
-  }, [activeTab, selectedCategory])
+  }, [activeTab, selectedBlock, selectedCategory])
 
   useEffect(() => {
     const timer = setTimeout(() => fetchDocs(), 350)
@@ -197,7 +237,7 @@ export default function DocumentsPage() {
   }
 
   const handleDeleteDoc = async (doc: DocumentItem) => {
-    if (!confirm(`Are you sure you want to remove "${doc.title}"?`)) return
+    if (!confirm(`Are you sure you want to permanently delete document "${doc.title}"?`)) return
 
     try {
       const res = await fetch(`/api/admin/documents?id=${doc.id}&type=${doc.type}`, {
@@ -220,6 +260,25 @@ export default function DocumentsPage() {
     return `${Math.round(bytes / 1024)} KB`
   }
 
+  // Filter entities in the modal by the selected uploadBlock
+  const modalSchools = uploadBlock
+    ? schoolsList.filter((s) => s.block?.name === uploadBlock || s.blockId === uploadBlock)
+    : schoolsList
+
+  const modalTeachers = uploadBlock
+    ? teachersList.filter((t) => {
+        const sc = t.assignments?.[0]?.school
+        return sc?.block?.name === uploadBlock || sc?.block?.id === uploadBlock
+      })
+    : teachersList
+
+  const modalStudents = uploadBlock
+    ? studentsList.filter((st) => {
+        const sc = st.school
+        return sc?.block?.name === uploadBlock || sc?.block?.id === uploadBlock
+      })
+    : studentsList
+
   return (
     <div className="space-y-6">
       {/* Top Banner & Action */}
@@ -229,12 +288,13 @@ export default function DocumentsPage() {
             <span>📁</span> Digital Document Repository
           </h1>
           <p className="text-slate-500 text-xs sm:text-sm mt-1">
-            Centralized digital vault for teacher service books, school recognition orders, student certificates & compliance files
+            Centralized digital vault for teacher certificates, school recognition orders, student credentials & institutional records
           </p>
         </div>
         <button
           onClick={() => {
             setUploadError('')
+            setUploadBlock('')
             setShowUploadModal(true)
           }}
           className="btn-primary !w-auto px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl shadow-sm inline-flex items-center gap-2 shrink-0"
@@ -251,24 +311,18 @@ export default function DocumentsPage() {
           return (
             <button
               key={tab.key}
-              onClick={() => {
-                setActiveTab(tab.key)
-                setSelectedCategory('')
-              }}
-              className={`
-                flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap border-b-2
-                ${
-                  isActive
-                    ? 'border-teal-700 text-teal-800 bg-white shadow-xs'
-                    : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60'
-                }
-              `}
+              onClick={() => setActiveTab(tab.key)}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all ${
+                isActive
+                  ? 'bg-teal-700 text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
             >
               <span>{tab.icon}</span>
               <span>{tab.label}</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                  isActive ? 'bg-teal-100 text-teal-800' : 'bg-slate-200 text-slate-600'
+                className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                  isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
                 }`}
               >
                 {count}
@@ -278,98 +332,110 @@ export default function DocumentsPage() {
         })}
       </div>
 
-      {/* Search & Filter Controls */}
-      <div className="card-clean rounded-2xl p-4 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-        <div className="flex-1 flex items-center gap-3">
-          <input
-            type="text"
-            placeholder="Search document title, faculty, student, school, or ID..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="input-field text-sm bg-white"
-          />
+      {/* SEPARATE BLOCK FILTER BUTTONS */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+            <span>🗺️</span> Filter Records by Administrative Block:
+          </span>
+          {selectedBlock && (
+            <button
+              onClick={() => setSelectedBlock('')}
+              className="text-xs text-teal-700 font-bold hover:underline"
+            >
+              Reset to All Blocks ✕
+            </button>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 custom-scrollbar">
           <button
-            onClick={() => setSelectedCategory('')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              selectedCategory === ''
-                ? 'bg-teal-700 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            onClick={() => setSelectedBlock('')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+              selectedBlock === ''
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
             }`}
           >
-            All Categories
+            All Blocks
           </button>
-          {activeTab === 'SCHOOL' ? (
-            <>
-              {['RECOGNITION_ORDER', 'NOC_FIRE', 'NOC_HEALTH', 'LAND_DOCUMENT'].map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    selectedCategory === cat
-                      ? 'bg-teal-700 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-                >
-                  {cat.replace(/_/g, ' ')}
-                </button>
-              ))}
-            </>
-          ) : (
-            <>
-              {['APPOINTMENT_ORDER', 'EDUCATIONAL_CERTIFICATE', 'PROMOTION_ORDER', 'RELIEVING_ORDER'].map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    selectedCategory === cat
-                      ? 'bg-teal-700 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-                >
-                  {cat.replace(/_/g, ' ')}
-                </button>
-              ))}
-            </>
-          )}
+          {blocksList.map((b) => {
+            const isSelected = selectedBlock === b.name
+            return (
+              <button
+                key={b.id}
+                onClick={() => setSelectedBlock(b.name)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                  isSelected
+                    ? 'bg-teal-700 text-white shadow-xs'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300'
+                }`}
+              >
+                <span>Block {b.name}</span>
+                {b._count && <span className="text-[10px] opacity-80">({b._count.schools})</span>}
+              </button>
+            )
+          })}
         </div>
       </div>
 
-      {/* Documents Table */}
-      <div className="card-clean rounded-2xl overflow-hidden shadow-xs border border-slate-200">
+      {/* Search & Category Filter Controls */}
+      <div className="card-clean rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border border-slate-200 shadow-2xs">
+        <div className="relative flex-1 w-full">
+          <span className="absolute left-3.5 top-2.5 text-slate-400 text-sm">🔍</span>
+          <input
+            type="text"
+            placeholder="Search documents by title, person name, employee ID, or school..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="input-field !pl-9 text-xs"
+          />
+        </div>
+
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="input-field text-xs bg-white !w-full sm:!w-48"
+          >
+            <option value="">All Categories</option>
+            <option value="APPOINTMENT_ORDER">Appointment Orders</option>
+            <option value="EDUCATIONAL_CERTIFICATE">Educational Certificates</option>
+            <option value="EXPERIENCE_CERTIFICATE">Experience Certificates</option>
+            <option value="RECOGNITION_ORDER">Recognition Orders</option>
+            <option value="NOC_FIRE">Fire Safety NOC</option>
+            <option value="NOC_HEALTH">Health NOC</option>
+            <option value="LAND_DOCUMENT">Land Documents</option>
+            <option value="TRANSFER_ORDER">Transfer Orders</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Documents Table List */}
+      <div className="card-clean rounded-2xl overflow-hidden border border-slate-200 shadow-2xs">
         <div className="overflow-x-auto">
           <table className="data-table">
             <thead>
               <tr>
                 <th>Document Details</th>
                 <th>Category</th>
-                <th>Assigned Entity</th>
+                <th>Target Person / Entity</th>
                 <th>School & Block</th>
                 <th>Validity</th>
-                <th>Size</th>
                 <th className="text-right pr-4">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-12 text-slate-400">
-                    <div className="inline-flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
-                      <span>Loading digital documents...</span>
-                    </div>
+                  <td colSpan={6} className="text-center py-12 text-slate-400 text-xs">
+                    Loading digital documents...
                   </td>
                 </tr>
               ) : documents.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-12 text-slate-400">
-                    <div className="space-y-1">
-                      <p className="text-2xl">📄</p>
-                      <p className="font-semibold text-slate-700">No documents found matching your filter</p>
-                      <p className="text-xs text-slate-400">Try changing the category, scope tab, or search query.</p>
-                    </div>
+                  <td colSpan={6} className="text-center py-12 text-slate-400 text-xs">
+                    No documents found matching the selected filters.
                   </td>
                 </tr>
               ) : (
@@ -377,66 +443,48 @@ export default function DocumentsPage() {
                   <tr key={doc.id} className="hover:bg-slate-50/70 transition-colors">
                     <td>
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-lg shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 flex items-center justify-center text-lg flex-shrink-0 shadow-2xs">
                           {doc.type === 'SCHOOL' ? '🏫' : doc.type === 'STUDENT' ? '🎓' : '📄'}
                         </div>
                         <div>
-                          <p className="font-bold text-slate-900 text-sm">{doc.title}</p>
-                          <p className="text-[11px] text-slate-400">
-                            Uploaded on {new Date(doc.createdAt).toLocaleDateString('en-IN')}
-                          </p>
+                          <span className="font-bold text-slate-900 block text-xs sm:text-sm">{doc.title}</span>
+                          <span className="text-[11px] text-slate-400 font-mono">
+                            {formatFileSize(doc.fileSize)} • {doc.mimeType?.split('/')[1]?.toUpperCase() || 'PDF'}
+                          </span>
                         </div>
                       </div>
                     </td>
-
                     <td>
-                      <span className="badge badge-purple font-medium text-[11px]">
-                        {doc.category.replace(/_/g, ' ')}
+                      <span className="badge badge-blue text-[10px]">
+                        {doc.category?.replace(/_/g, ' ') || 'General Document'}
                       </span>
                     </td>
-
                     <td>
-                      <div>
-                        <p className="font-semibold text-slate-800 text-xs sm:text-sm">{doc.entityName}</p>
-                        <p className="text-[11px] text-slate-400 font-mono">{doc.subInfo}</p>
-                      </div>
+                      <p className="font-bold text-slate-900 text-xs">{doc.entityName}</p>
+                      <p className="text-[11px] text-slate-500">{doc.subInfo}</p>
                     </td>
-
                     <td>
-                      <p className="text-slate-700 text-xs sm:text-sm font-medium">{doc.schoolName}</p>
-                      <p className="text-[11px] text-slate-400">Block {doc.blockName}</p>
+                      <p className="font-medium text-slate-800 text-xs">{doc.schoolName}</p>
+                      <span className="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200">
+                        Block {doc.blockName}
+                      </span>
                     </td>
-
                     <td>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                         ✓ {doc.expiryDate || 'Lifetime Valid'}
                       </span>
                     </td>
-
-                    <td className="text-slate-500 text-xs font-mono">
-                      {formatFileSize(doc.fileSize)}
-                    </td>
-
                     <td className="text-right pr-4">
-                      <div className="inline-flex items-center gap-1.5">
+                      <div className="inline-flex items-center gap-2">
                         <button
                           onClick={() => setPreviewDoc(doc)}
-                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-colors inline-flex items-center gap-1"
+                          className="px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
                         >
-                          <span>👁️</span> View
+                          👁️ View
                         </button>
-                        <a
-                          href={doc.fileUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          download={doc.title}
-                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors inline-flex items-center gap-1"
-                        >
-                          <span>⬇️</span> Get
-                        </a>
                         <button
                           onClick={() => handleDeleteDoc(doc)}
-                          className="px-2 py-1 text-xs font-semibold rounded-lg text-rose-600 hover:bg-rose-50 transition-colors"
+                          className="px-2 py-1 text-xs font-semibold rounded-lg text-red-600 hover:bg-red-50 transition-colors"
                           title="Delete Document"
                         >
                           🗑️
@@ -451,19 +499,14 @@ export default function DocumentsPage() {
         </div>
       </div>
 
-      {/* Document Quick Preview Modal */}
+      {/* Preview Modal */}
       {previewDoc && (
         <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">📄</span>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900">{previewDoc.title}</h3>
-                  <p className="text-xs text-slate-500">
-                    {previewDoc.category.replace(/_/g, ' ')} • {previewDoc.entityName} ({previewDoc.schoolName})
-                  </p>
-                </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">{previewDoc.title}</h3>
+                <p className="text-xs text-slate-500">Block {previewDoc.blockName} • {previewDoc.schoolName}</p>
               </div>
               <button
                 onClick={() => setPreviewDoc(null)}
@@ -473,30 +516,13 @@ export default function DocumentsPage() {
               </button>
             </div>
 
-            {/* Document Preview Frame */}
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col items-center justify-center min-h-[260px] max-h-[420px] overflow-hidden">
-              {previewDoc.fileUrl.startsWith('data:image') || previewDoc.fileUrl.includes('images.unsplash.com') ? (
-                <img
-                  src={previewDoc.fileUrl}
-                  alt={previewDoc.title}
-                  className="max-h-80 w-auto rounded-xl shadow-xs object-contain border border-slate-200"
-                />
-              ) : (
-                <div className="text-center p-8 space-y-3">
-                  <span className="text-6xl">📑</span>
-                  <p className="text-sm font-bold text-slate-800">{previewDoc.title}</p>
-                  <p className="text-xs text-slate-500">PDF / Verified Document Record</p>
-                  <p className="text-xs text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full inline-block border border-emerald-200 font-semibold">
-                    ✓ Validated Digital Archive (Lifetime Stored)
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Document Metadata Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs grid grid-cols-2 gap-3">
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Assigned To</span>
+                <span className="text-slate-400 block text-[10px] uppercase font-bold">Document Type</span>
+                <span className="font-semibold text-slate-800">{previewDoc.type} Document</span>
+              </div>
+              <div>
+                <span className="text-slate-400 block text-[10px] uppercase font-bold">Target Person / School</span>
                 <span className="font-semibold text-slate-800">{previewDoc.entityName}</span>
               </div>
               <div>
@@ -504,16 +530,21 @@ export default function DocumentsPage() {
                 <span className="font-semibold text-slate-800">{previewDoc.schoolName}</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Block</span>
-                <span className="font-semibold text-slate-800">Block {previewDoc.blockName}</span>
+                <span className="text-slate-400 block text-[10px] uppercase font-bold">Administrative Block</span>
+                <span className="font-semibold text-teal-800">Block {previewDoc.blockName}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[10px] uppercase font-bold">Validity</span>
-                <span className="font-semibold text-emerald-700">{previewDoc.expiryDate || 'Lifetime'}</span>
+                <span className="font-semibold text-emerald-700">{previewDoc.expiryDate || 'Lifetime Valid'}</span>
+              </div>
+              <div>
+                <span className="text-slate-400 block text-[10px] uppercase font-bold">Uploaded Date</span>
+                <span className="font-semibold text-slate-800">
+                  {new Date(previewDoc.createdAt).toLocaleDateString()}
+                </span>
               </div>
             </div>
 
-            {/* Actions */}
             <div className="flex justify-between items-center pt-2 border-t border-slate-100">
               <button
                 type="button"
@@ -545,14 +576,14 @@ export default function DocumentsPage() {
         </div>
       )}
 
-      {/* Upload New Document Modal */}
+      {/* UPLOAD DOCUMENT MODAL WITH BLOCK SELECTION */}
       {showUploadModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">Upload Digital Document</h3>
-                <p className="text-xs text-slate-500">Store verifiable certificates, orders, or institutional documents</p>
+                <p className="text-xs text-slate-500">Store verifiable certificates, orders, or institutional records</p>
               </div>
               <button
                 onClick={() => setShowUploadModal(false)}
@@ -563,14 +594,17 @@ export default function DocumentsPage() {
             </div>
 
             {uploadError && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
                 {uploadError}
               </div>
             )}
 
-            <form onSubmit={handleCreateDocument} className="space-y-3.5 text-xs">
+            <form onSubmit={handleCreateDocument} className="space-y-4 text-xs">
+              {/* STEP 1: TARGET SCOPE / ENTITY */}
               <div>
-                <label className="block font-semibold uppercase text-slate-600 mb-1">Target Scope / Entity *</label>
+                <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px]">
+                  Step 1: Choose Target Scope / Entity *
+                </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { key: 'TEACHER', label: 'Teacher', icon: '👨‍🏫' },
@@ -588,21 +622,73 @@ export default function DocumentsPage() {
                           category: s.key === 'SCHOOL' ? 'RECOGNITION_ORDER' : 'EDUCATIONAL_CERTIFICATE',
                         })
                       }}
-                      className={`p-2 rounded-xl border text-center font-bold transition-colors ${
+                      className={`p-2.5 rounded-xl border text-center font-bold transition-all ${
                         uploadForm.type === s.key
-                          ? 'bg-teal-700 text-white border-teal-700'
+                          ? 'bg-teal-700 text-white border-teal-700 shadow-xs'
                           : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
                       <span className="block text-base">{s.icon}</span>
-                      <span>{s.label}</span>
+                      <span className="text-xs">{s.label}</span>
                     </button>
                   ))}
                 </div>
               </div>
 
+              {/* STEP 2: SELECT ADMINISTRATIVE BLOCK (SEPARATE BLOCK BUTTONS) */}
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block font-bold uppercase text-slate-700 text-[10px]">
+                    Step 2: Select Administrative Block
+                  </label>
+                  {uploadBlock && (
+                    <span className="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
+                      Active: Block {uploadBlock}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUploadBlock('')
+                      setUploadForm({ ...uploadForm, entityId: '' })
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                      uploadBlock === ''
+                        ? 'bg-slate-900 text-white shadow-2xs'
+                        : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    All Blocks
+                  </button>
+                  {blocksList.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => {
+                        setUploadBlock(b.name)
+                        setUploadForm({ ...uploadForm, entityId: '' })
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                        uploadBlock === b.name
+                          ? 'bg-teal-700 text-white shadow-2xs'
+                          : 'bg-white border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300'
+                      }`}
+                    >
+                      Block {b.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* STEP 3: SELECT SPECIFIC INSTITUTION / PERSON (FILTERED BY BLOCK) */}
               <div>
-                <label className="block font-semibold uppercase text-slate-600 mb-1">Select Specific Institution / Person *</label>
+                <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px]">
+                  Step 3: Select Specific {uploadForm.type === 'SCHOOL' ? 'Institution' : uploadForm.type === 'STUDENT' ? 'Student' : 'Faculty / Teacher'} *
+                  {uploadBlock && <span className="text-teal-700 font-bold ml-1">(Block {uploadBlock})</span>}
+                </label>
+
                 {uploadForm.type === 'SCHOOL' ? (
                   <select
                     required
@@ -610,10 +696,14 @@ export default function DocumentsPage() {
                     onChange={(e) => setUploadForm({ ...uploadForm, entityId: e.target.value })}
                     className="input-field bg-white"
                   >
-                    <option value="">Select School...</option>
-                    {schoolsList.map((s) => (
+                    <option value="">
+                      {modalSchools.length === 0
+                        ? `No schools in Block ${uploadBlock}`
+                        : `Select School ${uploadBlock ? `in Block ${uploadBlock}` : ''}...`}
+                    </option>
+                    {modalSchools.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.name}
+                        {s.name} {s.block ? `(Block ${s.block.name})` : ''}
                       </option>
                     ))}
                   </select>
@@ -624,10 +714,14 @@ export default function DocumentsPage() {
                     onChange={(e) => setUploadForm({ ...uploadForm, entityId: e.target.value })}
                     className="input-field bg-white"
                   >
-                    <option value="">Select Student...</option>
-                    {studentsList.map((st) => (
+                    <option value="">
+                      {modalStudents.length === 0
+                        ? `No students found in Block ${uploadBlock}`
+                        : `Select Student ${uploadBlock ? `in Block ${uploadBlock}` : ''}...`}
+                    </option>
+                    {modalStudents.map((st) => (
                       <option key={st.id} value={st.id}>
-                        {st.name} {st.school ? `(${st.school.name})` : ''}
+                        {st.name} {st.admissionNo ? `(${st.admissionNo})` : ''} — {st.school?.name || 'School'} {st.school?.block ? `[Block ${st.school.block.name}]` : ''}
                       </option>
                     ))}
                   </select>
@@ -638,19 +732,27 @@ export default function DocumentsPage() {
                     onChange={(e) => setUploadForm({ ...uploadForm, entityId: e.target.value })}
                     className="input-field bg-white"
                   >
-                    <option value="">Select Teacher / Faculty...</option>
-                    {teachersList.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name} {t.school ? `(${t.school.name})` : ''}
-                      </option>
-                    ))}
+                    <option value="">
+                      {modalTeachers.length === 0
+                        ? `No teachers found in Block ${uploadBlock}`
+                        : `Select Teacher ${uploadBlock ? `in Block ${uploadBlock}` : ''}...`}
+                    </option>
+                    {modalTeachers.map((t) => {
+                      const sc = t.assignments?.[0]?.school
+                      return (
+                        <option key={t.id} value={t.id}>
+                          {t.name} {t.employeeId ? `(ID: ${t.employeeId})` : ''} — {sc?.name || 'Unassigned'} {sc?.block ? `[Block ${sc.block.name}]` : ''}
+                        </option>
+                      )
+                    })}
                   </select>
                 )}
               </div>
 
+              {/* STEP 4: DOCUMENT TITLE & CATEGORY */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Document Title *</label>
+                  <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Document Title *</label>
                   <input
                     type="text"
                     required
@@ -661,7 +763,7 @@ export default function DocumentsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Category</label>
+                  <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Category</label>
                   <select
                     value={uploadForm.category}
                     onChange={(e) => setUploadForm({ ...uploadForm, category: e.target.value })}
@@ -693,9 +795,9 @@ export default function DocumentsPage() {
                 </div>
               </div>
 
-              {/* Document File Format Upload */}
+              {/* STEP 5: FILE UPLOADER */}
               <div>
-                <label className="block font-semibold uppercase text-slate-600 mb-1">Document File Format *</label>
+                <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Document File *</label>
                 <div className="p-4 border-2 border-dashed border-slate-300 hover:border-teal-600 rounded-2xl bg-slate-50 transition-colors text-center space-y-2">
                   {uploadForm.fileName ? (
                     <div className="space-y-1">
@@ -715,7 +817,7 @@ export default function DocumentsPage() {
                             mimeType: '',
                           }))
                         }
-                        className="text-rose-600 text-xs font-semibold hover:underline"
+                        className="text-red-600 text-xs font-semibold hover:underline"
                       >
                         Remove & Choose Another File
                       </button>
@@ -752,10 +854,23 @@ export default function DocumentsPage() {
                   onChange={(e) => setUploadForm({ ...uploadForm, isLifetime: e.target.checked })}
                   className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
                 />
-                <label htmlFor="doc-is-lifetime" className="font-semibold text-slate-700 cursor-pointer">
+                <label htmlFor="doc-is-lifetime" className="text-xs font-semibold text-slate-700 cursor-pointer">
                   Lifetime Valid Document (No Expiry Date required)
                 </label>
               </div>
+
+              {!uploadForm.isLifetime && (
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1 text-[10px]">Validity Expiry Date *</label>
+                  <input
+                    type="date"
+                    required
+                    value={uploadForm.expiryDate}
+                    onChange={(e) => setUploadForm({ ...uploadForm, expiryDate: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+              )}
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
                 <button
@@ -768,9 +883,9 @@ export default function DocumentsPage() {
                 <button
                   type="submit"
                   disabled={uploading}
-                  className="btn-primary !w-auto px-6 py-2 rounded-xl font-bold"
+                  className="btn-primary !w-auto px-6 py-2 rounded-xl text-xs font-bold shadow-xs"
                 >
-                  {uploading ? 'Uploading Document...' : 'Upload & Save'}
+                  {uploading ? 'Uploading...' : 'Upload & Save'}
                 </button>
               </div>
             </form>

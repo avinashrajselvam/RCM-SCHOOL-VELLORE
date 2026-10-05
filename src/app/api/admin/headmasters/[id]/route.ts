@@ -63,22 +63,27 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   try {
     const { id } = await params
     const userId = request.headers.get('x-user-id')
-    const headmaster = await prisma.headmaster.update({
-      where: { id },
-      data: { isActive: false },
-    })
+    const headmaster = await prisma.headmaster.findUnique({ where: { id } })
+    if (!headmaster) return NextResponse.json({ error: 'Headmaster not found' }, { status: 404 })
+
+    if (headmaster.userId) {
+      await prisma.user.delete({ where: { id: headmaster.userId } })
+    } else {
+      await prisma.headmaster.delete({ where: { id } })
+    }
 
     await prisma.auditLog.create({
       data: {
         userId: userId || undefined,
         action: 'DELETE',
         resourceType: 'Headmaster',
-        resourceId: headmaster.id,
-        description: `Deactivated headmaster "${headmaster.name}"`,
+        resourceId: id,
+        description: `Deleted headmaster "${headmaster.name}"`,
       },
     })
     return NextResponse.json({ success: true })
-  } catch {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  } catch (err: any) {
+    console.error('Delete headmaster error:', err)
+    return NextResponse.json({ error: err?.message || 'Failed to delete headmaster' }, { status: 500 })
   }
 }

@@ -22,7 +22,7 @@ export default function BlocksPage() {
 
   // Edit Block Modal State
   const [editingBlock, setEditingBlock] = useState<Block | null>(null)
-  const [editForm, setEditForm] = useState({ name: '', description: '', isActive: true })
+  const [editForm, setEditForm] = useState({ name: '', description: '' })
   const [savingEdit, setSavingEdit] = useState(false)
   const [editError, setEditError] = useState('')
 
@@ -62,12 +62,12 @@ export default function BlocksPage() {
     fetchBlocks()
   }
 
-  const openEditModal = (block: Block) => {
+  const openEditModal = (block: Block, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation()
     setEditingBlock(block)
     setEditForm({
       name: block.name,
       description: block.description || '',
-      isActive: block.isActive,
     })
     setEditError('')
   }
@@ -98,13 +98,22 @@ export default function BlocksPage() {
     }
   }
 
-  const handleToggle = async (id: string, isActive: boolean) => {
-    await fetch(`/api/admin/blocks/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ isActive: !isActive }),
-    })
-    fetchBlocks()
+  const handleDeleteBlock = async (id: string, name: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation()
+    if (!confirm(`Are you sure you want to permanently delete Block ${name}? This will remove the block and all schools within it.`)) return
+    try {
+      const res = await fetch(`/api/admin/blocks/${id}`, {
+        method: 'DELETE',
+      })
+      if (res.ok) {
+        fetchBlocks()
+      } else {
+        const data = await res.json()
+        alert(data.error || 'Failed to delete block')
+      }
+    } catch {
+      alert('Network error while deleting block')
+    }
   }
 
   return (
@@ -211,19 +220,6 @@ export default function BlocksPage() {
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-1">
-                <input
-                  type="checkbox"
-                  id="block-is-active"
-                  checked={editForm.isActive}
-                  onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })}
-                  className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
-                />
-                <label htmlFor="block-is-active" className="text-xs font-semibold text-slate-700 cursor-pointer">
-                  Block is Currently Active
-                </label>
-              </div>
-
               {editError && <p className="text-red-600 text-xs font-semibold">{editError}</p>}
               <div className="flex gap-3 pt-3 border-t border-slate-100">
                 <button
@@ -248,20 +244,28 @@ export default function BlocksPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {blocks.map((block) => (
-            <div key={block.id} className="card-clean rounded-2xl p-5 flex flex-col justify-between hover:border-teal-400 transition-all border border-slate-200 shadow-2xs">
-              <div>
+            <div
+              key={block.id}
+              className="card-clean rounded-2xl p-5 flex flex-col justify-between hover:border-teal-500 hover:shadow-md transition-all border border-slate-200 shadow-2xs group relative"
+            >
+              <Link href={`/admin/blocks/${block.id}`} className="block">
                 <div className="flex items-start justify-between mb-3">
-                  <div className="w-12 h-12 rounded-xl bg-teal-700 flex items-center justify-center text-white font-black text-xl shadow-sm">
+                  <div className="w-12 h-12 rounded-xl bg-teal-700 flex items-center justify-center text-white font-black text-xl shadow-sm group-hover:scale-105 transition-transform">
                     {block.name}
                   </div>
-                  <span className={`badge ${block.isActive ? 'badge-green' : 'badge-red'}`}>
-                    {block.isActive ? 'Active' : 'Inactive'}
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                    {block._count?.schools ?? 0} {block._count?.schools === 1 ? 'School' : 'Schools'}
                   </span>
                 </div>
-                <h3 className="text-slate-900 font-bold text-base">Block {block.name}</h3>
-                {block.description && <p className="text-slate-500 text-xs mt-1 leading-relaxed">{block.description}</p>}
-                <p className="text-teal-700 text-xs mt-2.5 font-bold">🏫 {block._count?.schools ?? 4} Schools</p>
-              </div>
+                <h3 className="text-slate-900 font-bold text-base group-hover:text-teal-700 transition-colors">Block {block.name}</h3>
+                <p className="text-slate-500 text-xs mt-1 leading-relaxed line-clamp-2">
+                  {block.description || `Block ${block.name} - Vellore District`}
+                </p>
+                <div className="flex items-center gap-1.5 text-teal-700 text-xs mt-3 font-semibold">
+                  <span>View Schools</span>
+                  <span className="group-hover:translate-x-1 transition-transform">→</span>
+                </div>
+              </Link>
 
               <div className="flex gap-2 mt-4 pt-4 border-t border-slate-100">
                 <Link
@@ -271,21 +275,17 @@ export default function BlocksPage() {
                   View
                 </Link>
                 <button
-                  onClick={() => openEditModal(block)}
+                  onClick={(e) => openEditModal(block, e)}
                   className="flex-1 text-center text-xs py-2 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 transition-colors"
                 >
                   Edit
                 </button>
                 <button
-                  onClick={() => handleToggle(block.id, block.isActive)}
-                  className={`text-xs px-2.5 py-2 font-bold rounded-xl transition-colors ${
-                    block.isActive
-                      ? 'bg-red-50 text-red-600 hover:bg-red-100'
-                      : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                  }`}
-                  title={block.isActive ? 'Deactivate Block' : 'Activate Block'}
+                  onClick={(e) => handleDeleteBlock(block.id, block.name, e)}
+                  className="text-xs px-3 py-2 font-bold rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+                  title="Delete Block"
                 >
-                  {block.isActive ? 'Deactivate' : 'Activate'}
+                  Delete
                 </button>
               </div>
             </div>

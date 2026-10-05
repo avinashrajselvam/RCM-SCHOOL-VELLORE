@@ -95,18 +95,31 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   try {
     const { id } = await params
     const userId = request.headers.get('x-user-id')
-    const teacher = await prisma.teacher.update({ where: { id }, data: { isActive: false } })
+    const teacher = await prisma.teacher.findUnique({ where: { id } })
+    if (!teacher) return NextResponse.json({ error: 'Teacher not found' }, { status: 404 })
+
+    await prisma.attendance.deleteMany({ where: { teacherId: id } })
+    await prisma.teacherAssignment.deleteMany({ where: { teacherId: id } })
+    await prisma.teacherDocument.deleteMany({ where: { teacherId: id } })
+
+    if (teacher.userId) {
+      await prisma.user.delete({ where: { id: teacher.userId } })
+    } else {
+      await prisma.teacher.delete({ where: { id } })
+    }
+
     await prisma.auditLog.create({
       data: {
         userId: userId || undefined,
         action: 'DELETE',
         resourceType: 'Teacher',
-        resourceId: teacher.id,
-        description: `Deactivated teacher "${teacher.name}"`,
+        resourceId: id,
+        description: `Deleted teacher "${teacher.name}"`,
       },
     })
     return NextResponse.json({ success: true })
-  } catch {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  } catch (err: any) {
+    console.error('Delete teacher error:', err)
+    return NextResponse.json({ error: err?.message || 'Failed to delete teacher' }, { status: 500 })
   }
 }

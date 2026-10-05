@@ -173,16 +173,16 @@ export default function HeadmastersPage() {
   }
 
   const handleDeleteHeadmaster = async (hm: Headmaster) => {
-    if (!confirm(`Are you sure you want to remove/deactivate "${hm.name}"?`)) return
+    if (!confirm(`Are you sure you want to permanently delete Headmaster "${hm.name}"? This action cannot be undone.`)) return
     try {
       const res = await fetch(`/api/admin/headmasters/${hm.id}`, { method: 'DELETE' })
       if (res.ok) {
         fetchHeadmasters(page, search)
       } else {
-        alert('Failed to remove headmaster')
+        alert('Failed to delete headmaster')
       }
     } catch {
-      alert('Error removing headmaster')
+      alert('Error deleting headmaster')
     }
   }
 
@@ -294,7 +294,7 @@ export default function HeadmastersPage() {
                           <button
                             onClick={() => handleDeleteHeadmaster(hm)}
                             className="px-2 py-1 text-xs font-semibold rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-                            title="Remove Headmaster"
+                            title="Delete Headmaster"
                           >
                             🗑️
                           </button>

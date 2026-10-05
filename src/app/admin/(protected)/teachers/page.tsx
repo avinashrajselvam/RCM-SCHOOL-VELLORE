@@ -133,16 +133,16 @@ export default function TeachersPage() {
   }
 
   const handleDeleteTeacher = async (teacher: Teacher) => {
-    if (!confirm(`Are you sure you want to remove/deactivate "${teacher.name}"?`)) return
+    if (!confirm(`Are you sure you want to permanently delete teacher "${teacher.name}"? This action cannot be undone.`)) return
     try {
       const res = await fetch(`/api/admin/teachers/${teacher.id}`, { method: 'DELETE' })
       if (res.ok) {
         fetchTeachers(page, search)
       } else {
-        alert('Failed to remove teacher')
+        alert('Failed to delete teacher')
       }
     } catch {
-      alert('Error removing teacher')
+      alert('Error deleting teacher')
     }
   }
 
@@ -248,7 +248,7 @@ export default function TeachersPage() {
                         <button
                           onClick={() => handleDeleteTeacher(teacher)}
                           className="px-2 py-1 text-xs font-semibold rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-                          title="Remove Teacher"
+                          title="Delete Teacher"
                         >
                           🗑️
                         </button>

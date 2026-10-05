@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { DEMO_DOCUMENTS, isDemoMode } from '@/lib/demo-data'
+import { DEMO_DOCUMENTS } from '@/lib/demo-data'
 
 export async function GET(request: NextRequest) {
   try {
@@ -10,6 +10,8 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get('search')?.toLowerCase() || ''
     const schoolId = searchParams.get('schoolId') || ''
     const entityId = searchParams.get('entityId') || ''
+    const blockName = searchParams.get('blockName') || ''
+    const blockId = searchParams.get('blockId') || ''
 
     let allDocs: any[] = []
 
@@ -20,6 +22,21 @@ export async function GET(request: NextRequest) {
           where: {
             ...(category ? { category: category as any } : {}),
             ...(entityId ? { teacherId: entityId } : {}),
+            ...(blockId || blockName
+              ? {
+                  teacher: {
+                    assignments: {
+                      some: {
+                        isCurrent: true,
+                        school: {
+                          ...(blockId ? { blockId } : {}),
+                          ...(blockName ? { block: { name: blockName } } : {}),
+                        },
+                      },
+                    },
+                  },
+                }
+              : {}),
             ...(search
               ? {
                   OR: [
@@ -39,7 +56,7 @@ export async function GET(request: NextRequest) {
                 designation: true,
                 assignments: {
                   where: { isCurrent: true },
-                  select: { school: { select: { id: true, name: true, block: { select: { name: true } } } } },
+                  select: { school: { select: { id: true, name: true, block: { select: { id: true, name: true } } } } },
                 },
               },
             },
@@ -57,7 +74,8 @@ export async function GET(request: NextRequest) {
           subInfo: `${d.teacher.employeeId || 'EMP'} • ${d.teacher.designation || 'Teacher'}`,
           schoolId: d.teacher.assignments[0]?.school.id || '',
           schoolName: d.teacher.assignments[0]?.school.name || 'Unassigned',
-          blockName: d.teacher.assignments[0]?.school.block.name || '—',
+          blockId: d.teacher.assignments[0]?.school.block?.id || '',
+          blockName: d.teacher.assignments[0]?.school.block?.name || '—',
           fileUrl: d.fileUrl,
           fileSize: d.fileSize || 1024 * 500,
           mimeType: d.mimeType || 'application/pdf',
@@ -76,6 +94,14 @@ export async function GET(request: NextRequest) {
             ...(schoolId ? { schoolId } : {}),
             ...(entityId ? { schoolId: entityId } : {}),
             ...(category ? { category: category as any } : {}),
+            ...(blockId || blockName
+              ? {
+                  school: {
+                    ...(blockId ? { blockId } : {}),
+                    ...(blockName ? { block: { name: blockName } } : {}),
+                  },
+                }
+              : {}),
             ...(search
               ? {
                   OR: [
@@ -91,7 +117,7 @@ export async function GET(request: NextRequest) {
                 id: true,
                 name: true,
                 udiseCode: true,
-                block: { select: { name: true } },
+                block: { select: { id: true, name: true } },
               },
             },
           },
@@ -108,7 +134,8 @@ export async function GET(request: NextRequest) {
           subInfo: `UDISE: ${d.school.udiseCode || 'N/A'}`,
           schoolId: d.school.id,
           schoolName: d.school.name,
-          blockName: d.school.block.name || '—',
+          blockId: d.school.block?.id || '',
+          blockName: d.school.block?.name || '—',
           fileUrl: d.fileUrl,
           fileSize: d.fileSize || 1024 * 800,
           mimeType: d.mimeType || 'application/pdf',
@@ -125,6 +152,16 @@ export async function GET(request: NextRequest) {
         const studentDocs = await prisma.studentDocument.findMany({
           where: {
             ...(entityId ? { studentId: entityId } : {}),
+            ...(blockId || blockName
+              ? {
+                  student: {
+                    school: {
+                      ...(blockId ? { blockId } : {}),
+                      ...(blockName ? { block: { name: blockName } } : {}),
+                    },
+                  },
+                }
+              : {}),
             ...(search
               ? {
                   OR: [
@@ -143,7 +180,7 @@ export async function GET(request: NextRequest) {
                 class: true,
                 section: true,
                 school: {
-                  select: { id: true, name: true, block: { select: { name: true } } },
+                  select: { id: true, name: true, block: { select: { id: true, name: true } } },
                 },
               },
             },
@@ -161,7 +198,8 @@ export async function GET(request: NextRequest) {
           subInfo: `${d.student.admissionNo} • Class ${d.student.class}-${d.student.section || 'A'}`,
           schoolId: d.student.school.id,
           schoolName: d.student.school.name,
-          blockName: d.student.school.block.name || '—',
+          blockId: d.student.school.block?.id || '',
+          blockName: d.student.school.block?.name || '—',
           fileUrl: d.fileUrl,
           fileSize: d.fileSize || 1024 * 350,
           mimeType: d.mimeType || 'image/jpeg',
@@ -190,6 +228,9 @@ export async function GET(request: NextRequest) {
       }
       if (entityId) {
         filtered = filtered.filter((d) => d.entityId === entityId)
+      }
+      if (blockName) {
+        filtered = filtered.filter((d) => d.blockName === blockName)
       }
       if (search) {
         filtered = filtered.filter(

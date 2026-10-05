@@ -65,13 +65,14 @@ export default function HeadmasterDetailPage() {
     fetchHm()
   }, [params.id])
 
-  const handleDeactivate = async () => {
-    if (!confirm('Are you sure you want to deactivate this Headmaster?')) return
+  const handleDeleteHeadmaster = async () => {
+    if (!confirm('Are you sure you want to permanently delete this Headmaster? This action cannot be undone.')) return
     try {
       const res = await fetch(`/api/admin/headmasters/${params.id}`, { method: 'DELETE' })
       if (res.ok) router.push('/admin/headmasters')
+      else alert('Failed to delete headmaster')
     } catch {
-      alert('Failed to deactivate headmaster')
+      alert('Failed to delete headmaster')
     }
   }
 
@@ -130,9 +131,6 @@ export default function HeadmasterDetailPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-extrabold text-slate-900">{hm.name}</h1>
-              <span className={`badge ${hm.isActive ? 'badge-green' : 'badge-red'}`}>
-                {hm.isActive ? 'Active' : 'Inactive'}
-              </span>
             </div>
             <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
               Headmaster • {hm.school.name} (Block {hm.school.block.name})
@@ -148,10 +146,10 @@ export default function HeadmasterDetailPage() {
             ✏️ Edit Headmaster
           </button>
           <button
-            onClick={handleDeactivate}
+            onClick={handleDeleteHeadmaster}
             className="px-4 py-2 text-xs font-semibold rounded-xl border border-red-200 text-red-600 hover:bg-red-50 transition-all"
           >
-            Deactivate
+            Delete Headmaster
           </button>
         </div>
       </div>

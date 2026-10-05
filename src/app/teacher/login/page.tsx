@@ -33,27 +33,34 @@ export default function TeacherLoginPage() {
 
   return (
     <div className="min-h-screen bg-brand-pattern flex flex-col items-center justify-center p-4">
-      <div className="card-elevated rounded-xl w-full max-w-md p-8">
+      <div className="card-elevated rounded-2xl w-full max-w-md p-8 border border-slate-200 shadow-xl bg-white">
         <div className="flex items-center gap-4 mb-8 pb-6 border-b border-slate-100">
-          <div className="w-12 h-12 rounded-lg bg-violet-600 flex items-center justify-center flex-shrink-0 shadow-sm">
+          <div className="w-12 h-12 rounded-xl bg-teal-700 flex items-center justify-center flex-shrink-0 shadow-sm">
             <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-800">Teacher Login</h1>
-            <p className="text-slate-500 text-sm">RCM Schools Vellore</p>
+            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">Teacher Login</h1>
+            <p className="text-slate-500 text-xs sm:text-sm">RCM Schools Vellore</p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Email Address</label>
-            <input id="teacher-email" type="email" required className="input-field" placeholder="teacher@school.in"
-              value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5 uppercase">Email Address</label>
+            <input
+              id="teacher-email"
+              type="email"
+              required
+              className="input-field"
+              placeholder="teacher@school.in"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5 uppercase">Password</label>
             <div className="relative">
               <input
                 id="teacher-password"
@@ -85,15 +92,14 @@ export default function TeacherLoginPage() {
             </div>
           </div>
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-md px-4 py-3 text-red-600 text-sm flex items-start gap-2">
-              <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-600 text-xs font-semibold flex items-start gap-2">
+              <svg className="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span>{error}</span>
             </div>
           )}
-          <button id="teacher-login-btn" type="submit" className="btn-primary mt-2" disabled={loading}
-            style={{ background: loading ? undefined : '#7c3aed' }}>
+          <button id="teacher-login-btn" type="submit" className="btn-primary mt-2 font-bold !py-2.5 rounded-xl shadow-xs" disabled={loading}>
             {loading ? (
               <span className="flex items-center justify-center gap-2">
                 <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -102,12 +108,14 @@ export default function TeacherLoginPage() {
                 </svg>
                 Signing in...
               </span>
-            ) : 'Sign In as Teacher'}
+            ) : (
+              'Sign In as Teacher'
+            )}
           </button>
         </form>
 
         <div className="mt-6 text-center">
-          <Link href="/login" className="text-sm text-violet-600 hover:text-violet-700 font-medium">
+          <Link href="/login" className="text-xs text-teal-700 hover:text-teal-800 font-bold hover:underline">
             ← Back to main login
           </Link>
         </div>
