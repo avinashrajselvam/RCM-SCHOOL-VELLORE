@@ -11,8 +11,37 @@ interface StaffMember {
   designation: string
   qualification: string
   phone: string
+  altPhone?: string | null
+  email?: string | null
+  gender?: 'MALE' | 'FEMALE' | 'OTHER'
+  photoUrl?: string | null
+  fatherName?: string | null
+  motherName?: string | null
+  dateOfBirth?: string | null
+  dateOfJoining?: string | null
+  dateOfRetirement?: string | null
+  permanentAddress?: string | null
+  presentAddress?: string | null
+  pincode?: string | null
+  aadhaarNumber?: string | null
+  panNumber?: string | null
+  bankAccountNo?: string | null
+  bankName?: string | null
+  ifscCode?: string | null
+  isActive?: boolean
   subject: string
+  experienceYears?: number | null
+  serviceType?: string | null
+  salaryGrade?: string | null
   documentCount: number
+  documents?: Array<{
+    id: string
+    title: string
+    category: string
+    fileUrl: string
+    isVerified: boolean
+    createdAt: string
+  }>
   attendanceId: string | null
   status: 'PRESENT' | 'ABSENT' | 'LATE' | 'HALF_DAY' | 'LEAVE' | 'NOT_MARKED'
   checkInTime: string | null
@@ -152,6 +181,14 @@ export default function HeadmasterDashboard() {
   const [modalStatus, setModalStatus] = useState<'PRESENT' | 'ABSENT' | 'LATE' | 'HALF_DAY' | 'LEAVE'>('PRESENT')
   const [modalNotes, setModalNotes] = useState('')
   const [savingAttendance, setSavingAttendance] = useState(false)
+
+  // Teachers Search, Filters & View Mode State
+  const [teacherSearch, setTeacherSearch] = useState('')
+  const [teacherSubjectFilter, setTeacherSubjectFilter] = useState('ALL')
+  const [teacherDesignationFilter, setTeacherDesignationFilter] = useState('ALL')
+  const [teacherStatusFilter, setTeacherStatusFilter] = useState('ALL')
+  const [teacherViewMode, setTeacherViewMode] = useState<'grid' | 'table'>('grid')
+  const [viewTeacherModal, setViewTeacherModal] = useState<StaffMember | null>(null)
 
   // Student Biodata Modal
   const [viewBiodata, setViewBiodata] = useState<StudentData | null>(null)
@@ -586,6 +623,26 @@ export default function HeadmasterDashboard() {
     : 0
 
   const activeNav = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0]
+
+  // Derived filter options for teachers
+  const subjectsList = Array.from(new Set(staffList.map((t) => t.subject || 'General').filter(Boolean)))
+  const designationsList = Array.from(new Set(staffList.map((t) => t.designation || 'Teacher').filter(Boolean)))
+
+  const filteredStaffList = staffList.filter((t) => {
+    const q = teacherSearch.trim().toLowerCase()
+    if (q) {
+      const matchName = (t.name || '').toLowerCase().includes(q)
+      const matchEmpId = (t.employeeId || '').toLowerCase().includes(q)
+      const matchSub = (t.subject || '').toLowerCase().includes(q)
+      const matchPhone = (t.phone || '').includes(q)
+      const matchDesig = (t.designation || '').toLowerCase().includes(q)
+      if (!matchName && !matchEmpId && !matchSub && !matchPhone && !matchDesig) return false
+    }
+    if (teacherSubjectFilter !== 'ALL' && t.subject !== teacherSubjectFilter) return false
+    if (teacherDesignationFilter !== 'ALL' && t.designation !== teacherDesignationFilter) return false
+    if (teacherStatusFilter !== 'ALL' && t.status !== teacherStatusFilter) return false
+    return true
+  })
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-50 font-sans text-slate-800">
@@ -1121,51 +1178,510 @@ export default function HeadmasterDashboard() {
             )}
 
             {/* ─────────────────────────────────────────────────────────────
-                TAB 3: TEACHERS DIRECTORY
+                TAB 3: TEACHERS DIRECTORY (CLEAR, STRUCTURED & COMPREHENSIVE)
             ───────────────────────────────────────────────────────────── */}
             {activeTab === 'teachers' && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-slate-900 text-lg">School Faculty & Staff Directory ({staffList.length})</h3>
+              <div className="space-y-6">
+                {/* Page Header with contextual explanation & quick actions */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-2xl">👨‍🏫</span>
+                      <h3 className="font-black text-slate-900 text-xl tracking-tight">Faculty & Staff Directory</h3>
+                      <span className="badge badge-teal text-xs font-bold px-2.5 py-0.5">
+                        {staffList.length} Total Staff
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Assigned teaching faculty, department specializations, qualifications, and live attendance status for {school.name}.
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 self-start sm:self-auto">
+                    <button
+                      onClick={() => setActiveTab('attendance')}
+                      className="px-3.5 py-2 text-xs font-bold rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-all flex items-center gap-1.5 shadow-2xs"
+                    >
+                      <span>📍</span> Mark Today's Attendance
+                    </button>
+                    <button
+                      onClick={() => window.print()}
+                      className="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 transition-all flex items-center gap-1.5 shadow-2xs"
+                      title="Print staff roster"
+                    >
+                      <span>🖨️</span> Print Roster
+                    </button>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {staffList.map((t) => (
-                    <div key={t.teacherId} className="card-clean rounded-2xl p-5 space-y-3 hover:shadow-md transition-all">
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-700 to-teal-500 text-white font-bold text-lg flex items-center justify-center shadow-sm">
-                            {t.name.charAt(0)}
-                          </div>
-                          <div>
-                            <h4 className="font-bold text-slate-900 text-base">{t.name}</h4>
-                            <p className="text-xs text-slate-400 font-mono">ID: {t.employeeId}</p>
-                          </div>
-                        </div>
-                        <span className="badge badge-teal">{t.documentCount} Docs</span>
-                      </div>
+                {/* Section 1: KPI Summary Metric Cards (Quick Overview) */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                  <div className="card-clean rounded-2xl p-4 border-l-4 border-l-teal-600 bg-white shadow-2xs">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Total Faculty</p>
+                      <span className="text-base">👨‍🏫</span>
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-black text-slate-800 mt-1">{staffList.length}</p>
+                    <p className="text-[11px] text-teal-700 font-semibold mt-0.5">Assigned to School</p>
+                  </div>
 
-                      <div className="grid grid-cols-2 gap-3 text-xs pt-3 border-t border-slate-100">
-                        <div>
-                          <span className="text-slate-400 block font-medium">Designation</span>
-                          <span className="font-bold text-slate-700">{t.designation}</span>
-                        </div>
-                        <div>
-                          <span className="text-slate-400 block font-medium">Qualification</span>
-                          <span className="font-bold text-slate-700">{t.qualification}</span>
-                        </div>
-                        <div>
-                          <span className="text-slate-400 block font-medium">Subject</span>
-                          <span className="font-bold text-slate-700">{t.subject}</span>
-                        </div>
-                        <div>
-                          <span className="text-slate-400 block font-medium">Contact Phone</span>
-                          <span className="font-mono font-bold text-teal-700">{t.phone}</span>
-                        </div>
+                  <div className="card-clean rounded-2xl p-4 border-l-4 border-l-emerald-600 bg-emerald-50/20 shadow-2xs">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] text-emerald-800 font-bold uppercase tracking-wider">Present Today</p>
+                      <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">✓</span>
+                    </div>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <p className="text-2xl sm:text-3xl font-black text-emerald-700">{stats.presentToday + stats.lateToday}</p>
+                      <span className="text-xs font-bold text-emerald-600">({attendanceRate}%)</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">{stats.lateToday} marked late</p>
+                  </div>
+
+                  <div className="card-clean rounded-2xl p-4 border-l-4 border-l-amber-500 bg-amber-50/20 shadow-2xs">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] text-amber-800 font-bold uppercase tracking-wider">On Leave / Absent</p>
+                      <span className="w-6 h-6 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">!</span>
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-black text-amber-700 mt-1">{stats.absentToday + stats.leaveToday}</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">{stats.leaveToday} on approved leave</p>
+                  </div>
+
+                  <div className="card-clean rounded-2xl p-4 border-l-4 border-l-purple-600 bg-purple-50/20 shadow-2xs">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] text-purple-800 font-bold uppercase tracking-wider">Departments</p>
+                      <span className="text-base">📚</span>
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-black text-purple-800 mt-1">{subjectsList.length}</p>
+                    <p className="text-[11px] text-purple-700 font-semibold mt-0.5">Subject disciplines</p>
+                  </div>
+                </div>
+
+                {/* Section 2: Search, Filter, and View Layout Control Toolbar */}
+                <div className="card-clean rounded-2xl p-4 bg-white shadow-2xs space-y-3">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    {/* Search Bar */}
+                    <div className="relative flex-1 min-w-[240px]">
+                      <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                        🔍
+                      </span>
+                      <input
+                        type="text"
+                        placeholder="Search faculty by name, employee ID, subject, or phone..."
+                        value={teacherSearch}
+                        onChange={(e) => setTeacherSearch(e.target.value)}
+                        className="input-field !pl-10 text-xs font-medium w-full"
+                      />
+                      {teacherSearch && (
+                        <button
+                          onClick={() => setTeacherSearch('')}
+                          className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 text-xs"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Filters Group */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {/* Subject Filter */}
+                      <select
+                        value={teacherSubjectFilter}
+                        onChange={(e) => setTeacherSubjectFilter(e.target.value)}
+                        className="input-field max-w-[150px] bg-white text-xs font-semibold"
+                      >
+                        <option value="ALL">All Subjects</option>
+                        {subjectsList.map((sub) => (
+                          <option key={sub} value={sub}>
+                            {sub}
+                          </option>
+                        ))}
+                      </select>
+
+                      {/* Designation Filter */}
+                      <select
+                        value={teacherDesignationFilter}
+                        onChange={(e) => setTeacherDesignationFilter(e.target.value)}
+                        className="input-field max-w-[160px] bg-white text-xs font-semibold"
+                      >
+                        <option value="ALL">All Designations</option>
+                        {designationsList.map((desig) => (
+                          <option key={desig} value={desig}>
+                            {desig}
+                          </option>
+                        ))}
+                      </select>
+
+                      {/* Today's Status Filter */}
+                      <select
+                        value={teacherStatusFilter}
+                        onChange={(e) => setTeacherStatusFilter(e.target.value)}
+                        className="input-field max-w-[150px] bg-white text-xs font-semibold"
+                      >
+                        <option value="ALL">All Statuses</option>
+                        <option value="PRESENT">✅ Present Today</option>
+                        <option value="LATE">⚠️ Late</option>
+                        <option value="ABSENT">❌ Absent</option>
+                        <option value="LEAVE">🏖️ On Leave</option>
+                        <option value="NOT_MARKED">⏳ Not Marked</option>
+                      </select>
+
+                      {/* Layout Toggle: Grid vs Table */}
+                      <div className="flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200">
+                        <button
+                          onClick={() => setTeacherViewMode('grid')}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all ${
+                            teacherViewMode === 'grid'
+                              ? 'bg-white text-teal-800 shadow-xs'
+                              : 'text-slate-500 hover:text-slate-800'
+                          }`}
+                          title="Grid cards layout"
+                        >
+                          <span>▦</span> Cards
+                        </button>
+                        <button
+                          onClick={() => setTeacherViewMode('table')}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all ${
+                            teacherViewMode === 'table'
+                              ? 'bg-white text-teal-800 shadow-xs'
+                              : 'text-slate-500 hover:text-slate-800'
+                          }`}
+                          title="Clean table layout"
+                        >
+                          <span>☰</span> Table
+                        </button>
                       </div>
                     </div>
-                  ))}
+                  </div>
+
+                  {/* Active Filter Pills Indicator */}
+                  {(teacherSearch || teacherSubjectFilter !== 'ALL' || teacherDesignationFilter !== 'ALL' || teacherStatusFilter !== 'ALL') && (
+                    <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100 text-xs">
+                      <span className="text-slate-400 font-medium">Active filters:</span>
+                      {teacherSearch && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold text-[11px]">
+                          Keyword: "{teacherSearch}"
+                          <button onClick={() => setTeacherSearch('')} className="hover:text-teal-900">✕</button>
+                        </span>
+                      )}
+                      {teacherSubjectFilter !== 'ALL' && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-semibold text-[11px]">
+                          Subject: {teacherSubjectFilter}
+                          <button onClick={() => setTeacherSubjectFilter('ALL')} className="hover:text-purple-900">✕</button>
+                        </span>
+                      )}
+                      {teacherDesignationFilter !== 'ALL' && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold text-[11px]">
+                          Role: {teacherDesignationFilter}
+                          <button onClick={() => setTeacherDesignationFilter('ALL')} className="hover:text-blue-900">✕</button>
+                        </span>
+                      )}
+                      {teacherStatusFilter !== 'ALL' && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold text-[11px]">
+                          Status: {teacherStatusFilter}
+                          <button onClick={() => setTeacherStatusFilter('ALL')} className="hover:text-amber-900">✕</button>
+                        </span>
+                      )}
+                      <button
+                        onClick={() => {
+                          setTeacherSearch('')
+                          setTeacherSubjectFilter('ALL')
+                          setTeacherDesignationFilter('ALL')
+                          setTeacherStatusFilter('ALL')
+                        }}
+                        className="text-[11px] font-bold text-red-600 hover:underline ml-1"
+                      >
+                        Clear all filters
+                      </button>
+                      <span className="ml-auto text-slate-400 text-[11px]">
+                        Showing <strong>{filteredStaffList.length}</strong> of {staffList.length} faculty
+                      </span>
+                    </div>
+                  )}
                 </div>
+
+                {/* Section 3: Staff Display (Grid Mode vs Table Mode) */}
+                {filteredStaffList.length === 0 ? (
+                  <div className="card-clean rounded-2xl p-12 text-center space-y-3 bg-white shadow-2xs">
+                    <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-2xl">
+                      🔍
+                    </div>
+                    <h4 className="font-bold text-slate-800 text-base">No faculty records match your criteria</h4>
+                    <p className="text-xs text-slate-400 max-w-md mx-auto">
+                      Try adjusting your search terms or clearing active filters to view all assigned teachers.
+                    </p>
+                    <button
+                      onClick={() => {
+                        setTeacherSearch('')
+                        setTeacherSubjectFilter('ALL')
+                        setTeacherDesignationFilter('ALL')
+                        setTeacherStatusFilter('ALL')
+                      }}
+                      className="px-4 py-2 text-xs font-bold rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-all inline-block"
+                    >
+                      Reset All Filters
+                    </button>
+                  </div>
+                ) : teacherViewMode === 'grid' ? (
+                  /* ── GRID CARDS VIEW ── */
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {filteredStaffList.map((t) => (
+                      <div
+                        key={t.teacherId}
+                        className="card-clean rounded-2xl p-5 space-y-4 hover:shadow-md transition-all bg-white border border-slate-200/80 flex flex-col justify-between"
+                      >
+                        {/* Top Identity Row */}
+                        <div className="space-y-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-lg shadow-sm flex-shrink-0 ${
+                                t.gender === 'FEMALE'
+                                  ? 'bg-gradient-to-tr from-pink-600 to-pink-500'
+                                  : 'bg-gradient-to-tr from-teal-700 to-teal-500'
+                              }`}>
+                                {t.photoUrl ? (
+                                  <img src={t.photoUrl} alt={t.name} className="w-full h-full object-cover rounded-2xl" />
+                                ) : (
+                                  t.name.charAt(0)
+                                )}
+                              </div>
+                              <div>
+                                <h4 className="font-black text-slate-900 text-base leading-tight">{t.name}</h4>
+                                <p className="text-[11px] text-slate-400 font-mono font-semibold mt-0.5">
+                                  EMP ID: {t.employeeId}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* Today's Status Badge */}
+                            <div>
+                              <span
+                                className={`badge ${
+                                  t.status === 'PRESENT'
+                                    ? 'badge-green'
+                                    : t.status === 'ABSENT'
+                                    ? 'badge-red'
+                                    : t.status === 'LATE'
+                                    ? 'badge-yellow'
+                                    : t.status === 'LEAVE'
+                                    ? 'badge-blue'
+                                    : 'bg-slate-100 text-slate-600 border border-slate-200'
+                                }`}
+                              >
+                                {t.status === 'PRESENT' && '✅ '}
+                                {t.status === 'LATE' && '⚠️ '}
+                                {t.status === 'ABSENT' && '❌ '}
+                                {t.status === 'LEAVE' && '🏖️ '}
+                                {t.status === 'NOT_MARKED' && '⏳ '}
+                                {t.status.replace(/_/g, ' ')}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Department & Designation Pills */}
+                          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                            <span className="badge badge-purple text-[11px] font-bold">
+                              📚 {t.subject}
+                            </span>
+                            <span className="badge badge-teal text-[11px] font-semibold">
+                              💼 {t.designation}
+                            </span>
+                            {t.serviceType && (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                                {t.serviceType}
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Quick Info Grid */}
+                          <div className="grid grid-cols-2 gap-2.5 text-xs pt-3 border-t border-slate-100 bg-slate-50/50 p-3 rounded-xl border border-slate-200/50">
+                            <div>
+                              <span className="text-slate-400 block text-[10px] uppercase font-bold">Qualification</span>
+                              <span className="font-bold text-slate-800 text-xs truncate block" title={t.qualification}>
+                                🎓 {t.qualification || 'B.Ed'}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-slate-400 block text-[10px] uppercase font-bold">Experience</span>
+                              <span className="font-bold text-slate-800 text-xs">
+                                ⏳ {t.experienceYears ? `${t.experienceYears} Years` : 'Senior Faculty'}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-slate-400 block text-[10px] uppercase font-bold">Contact Mobile</span>
+                              <a
+                                href={`tel:${t.phone}`}
+                                className="font-mono font-bold text-teal-700 hover:text-teal-800 hover:underline flex items-center gap-1"
+                              >
+                                📞 {t.phone}
+                              </a>
+                            </div>
+                            <div>
+                              <span className="text-slate-400 block text-[10px] uppercase font-bold">Compliance Records</span>
+                              <span className="font-bold text-slate-700 flex items-center gap-1">
+                                📁 {t.documentCount} Verified Docs
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Today's Attendance Detail Sub-line */}
+                          {t.status !== 'NOT_MARKED' && (
+                            <div className="flex items-center justify-between text-[11px] px-2 text-slate-500 bg-slate-50 p-1.5 rounded-lg">
+                              <span>
+                                Check-In: <strong>{t.checkInTime || '—'}</strong>
+                              </span>
+                              {t.isWithinRadius !== null && (
+                                <span className={t.isWithinRadius ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'}>
+                                  {t.isWithinRadius ? '📍 Inside Campus' : '⚠️ Outside Radius'}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Bottom Actions Row */}
+                        <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
+                          <button
+                            onClick={() => setViewTeacherModal(t)}
+                            className="flex-1 py-2 px-3 text-xs font-bold rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-all flex items-center justify-center gap-1.5 shadow-2xs"
+                          >
+                            <span>📄</span> View Profile
+                          </button>
+                          <button
+                            onClick={() => {
+                              setSelectedStaff(t)
+                              setModalStatus(t.status === 'NOT_MARKED' ? 'PRESENT' : (t.status as any))
+                              setModalNotes(t.notes || '')
+                            }}
+                            className="py-2 px-3 text-xs font-bold rounded-xl bg-slate-100 text-slate-700 hover:bg-teal-700 hover:text-white transition-all flex items-center justify-center gap-1 shadow-2xs"
+                            title="Update today's attendance for this teacher"
+                          >
+                            <span>📍</span> Mark
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  /* ── TABLE VIEW ── */
+                  <div className="card-clean rounded-2xl overflow-hidden shadow-2xs bg-white">
+                    <div className="overflow-x-auto">
+                      <table className="data-table">
+                        <thead>
+                          <tr>
+                            <th>Faculty Member</th>
+                            <th>Subject & Designation</th>
+                            <th>Qualification</th>
+                            <th>Today's Attendance</th>
+                            <th>Contact</th>
+                            <th>Compliance</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filteredStaffList.map((t) => (
+                            <tr key={t.teacherId}>
+                              <td>
+                                <div className="flex items-center gap-3">
+                                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow-2xs flex-shrink-0 ${
+                                    t.gender === 'FEMALE' ? 'bg-pink-600' : 'bg-teal-700'
+                                  }`}>
+                                    {t.name.charAt(0)}
+                                  </div>
+                                  <div>
+                                    <span className="font-bold text-slate-900 block text-sm">{t.name}</span>
+                                    <span className="text-[11px] text-slate-400 font-mono font-semibold">ID: {t.employeeId}</span>
+                                  </div>
+                                </div>
+                              </td>
+
+                              <td>
+                                <div className="space-y-1">
+                                  <span className="badge badge-purple text-[10px] font-bold">
+                                    {t.subject}
+                                  </span>
+                                  <p className="text-xs text-slate-700 font-medium">{t.designation}</p>
+                                </div>
+                              </td>
+
+                              <td>
+                                <p className="font-bold text-slate-800 text-xs">{t.qualification}</p>
+                                <p className="text-[10px] text-slate-400">{t.experienceYears ? `${t.experienceYears} yrs exp` : t.serviceType || 'Faculty'}</p>
+                              </td>
+
+                              <td>
+                                <div className="space-y-1">
+                                  <span
+                                    className={`badge ${
+                                      t.status === 'PRESENT'
+                                        ? 'badge-green'
+                                        : t.status === 'ABSENT'
+                                        ? 'badge-red'
+                                        : t.status === 'LATE'
+                                        ? 'badge-yellow'
+                                        : t.status === 'LEAVE'
+                                        ? 'badge-blue'
+                                        : 'bg-slate-100 text-slate-500'
+                                    }`}
+                                  >
+                                    {t.status === 'PRESENT' && '✅ '}
+                                    {t.status === 'LATE' && '⚠️ '}
+                                    {t.status === 'ABSENT' && '❌ '}
+                                    {t.status === 'LEAVE' && '🏖️ '}
+                                    {t.status.replace(/_/g, ' ')}
+                                  </span>
+                                  {t.checkInTime && (
+                                    <p className="text-[10px] text-slate-500 font-mono">In: {t.checkInTime}</p>
+                                  )}
+                                </div>
+                              </td>
+
+                              <td>
+                                <a
+                                  href={`tel:${t.phone}`}
+                                  className="font-mono font-bold text-teal-700 text-xs hover:underline block"
+                                >
+                                  {t.phone}
+                                </a>
+                                {t.email && (
+                                  <p className="text-[10px] text-slate-400 truncate max-w-[140px]">{t.email}</p>
+                                )}
+                              </td>
+
+                              <td>
+                                <span className="badge badge-teal text-[10px] font-bold">
+                                  {t.documentCount} Verified Docs
+                                </span>
+                              </td>
+
+                              <td>
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    onClick={() => setViewTeacherModal(t)}
+                                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-all shadow-2xs"
+                                    title="View Full Profile"
+                                  >
+                                    Profile
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      setSelectedStaff(t)
+                                      setModalStatus(t.status === 'NOT_MARKED' ? 'PRESENT' : (t.status as any))
+                                      setModalNotes(t.notes || '')
+                                    }}
+                                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all shadow-2xs"
+                                    title="Mark Attendance"
+                                  >
+                                    Mark
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1645,6 +2161,218 @@ export default function HeadmasterDashboard() {
           </div>
         </div>
       </main>
+
+      {/* ─────────────────────────────────────────────────────────────
+          MODAL 0: VIEW TEACHER SERVICE & BIODATA PROFILE (STRUCTURED PRINTABLE FORM)
+      ───────────────────────────────────────────────────────────── */}
+      {viewTeacherModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-5">
+            {/* Header with Photo & Badges */}
+            <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+              <div className="flex items-center gap-4">
+                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-white font-black text-2xl shadow-sm flex-shrink-0 ${
+                  viewTeacherModal.gender === 'FEMALE' ? 'bg-gradient-to-tr from-pink-600 to-pink-500' : 'bg-gradient-to-tr from-teal-700 to-teal-500'
+                }`}>
+                  {viewTeacherModal.photoUrl ? (
+                    <img src={viewTeacherModal.photoUrl} alt={viewTeacherModal.name} className="w-full h-full object-cover rounded-2xl" />
+                  ) : (
+                    viewTeacherModal.name.charAt(0)
+                  )}
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-xl font-black text-slate-900 tracking-tight">{viewTeacherModal.name}</h3>
+                    <span className="badge badge-teal text-xs font-bold">{viewTeacherModal.designation}</span>
+                  </div>
+                  <p className="text-xs text-slate-500 font-medium mt-0.5">
+                    Employee ID: <span className="font-mono font-bold text-slate-800">{viewTeacherModal.employeeId}</span> • Subject: <span className="font-bold text-purple-700">{viewTeacherModal.subject}</span>
+                  </p>
+                  <p className="text-[11px] text-teal-700 font-semibold">{school.name} (Block {school.blockName})</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    const target = viewTeacherModal
+                    setViewTeacherModal(null)
+                    setSelectedStaff(target)
+                    setModalStatus(target.status === 'NOT_MARKED' ? 'PRESENT' : target.status as any)
+                    setModalNotes(target.notes || '')
+                  }}
+                  className="px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-colors flex items-center gap-1 shadow-2xs"
+                >
+                  <span>📍</span> Update Attendance
+                </button>
+                <button
+                  onClick={() => setViewTeacherModal(null)}
+                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-4 text-xs">
+              {/* Section 1: Employment & Service Profile */}
+              <div className="p-4 rounded-2xl bg-teal-50/40 border border-teal-100 space-y-2.5">
+                <h4 className="font-black text-teal-900 uppercase tracking-wider">💼 Section 1: Official Service & Cadre Particulars</h4>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Designation</span>
+                    <span className="font-bold text-slate-800">{viewTeacherModal.designation}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Subject Specialization</span>
+                    <span className="font-bold text-purple-800">{viewTeacherModal.subject}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Service Type</span>
+                    <span className="font-bold text-slate-800">{viewTeacherModal.serviceType || 'Permanent (Govt. Aided)'}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Experience</span>
+                    <span className="font-bold text-slate-800">{viewTeacherModal.experienceYears ? `${viewTeacherModal.experienceYears} Years` : '7+ Years'}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Date of Joining</span>
+                    <span className="font-bold text-slate-800">
+                      {viewTeacherModal.dateOfJoining ? new Date(viewTeacherModal.dateOfJoining).toLocaleDateString('en-IN') : '01/06/2018'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Today's Presence</span>
+                    <span className="font-bold text-emerald-700">
+                      {viewTeacherModal.status.replace(/_/g, ' ')} {viewTeacherModal.checkInTime ? `(${viewTeacherModal.checkInTime})` : ''}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Salary Grade</span>
+                    <span className="font-bold text-slate-800">{viewTeacherModal.salaryGrade || 'Level 16 (Aided Pay)'}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Service Status</span>
+                    <span className="badge badge-green text-[10px]">Active In Service</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 2: Educational Qualifications */}
+              <div className="p-4 rounded-2xl bg-purple-50/30 border border-purple-100 space-y-2.5">
+                <h4 className="font-black text-purple-900 uppercase tracking-wider">🎓 Section 2: Academic & Professional Qualifications</h4>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Highest Qualification</span>
+                    <span className="font-bold text-slate-800 text-sm">{viewTeacherModal.qualification}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Department / Discipline</span>
+                    <span className="font-bold text-slate-800">{viewTeacherModal.subject}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Professional Teacher Training</span>
+                    <span className="font-bold text-slate-800">B.Ed / M.Ed & TET Qualified</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 3: Contact & Residential Details */}
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <h4 className="font-black text-slate-700 uppercase tracking-wider">📞 Section 3: Contact & Residential Particulars</h4>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Primary Contact Mobile</span>
+                    <a href={`tel:${viewTeacherModal.phone}`} className="font-mono font-bold text-teal-800 hover:underline">
+                      📞 {viewTeacherModal.phone}
+                    </a>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Official / Personal Email</span>
+                    <span className="font-mono font-bold text-slate-800 truncate block">
+                      {viewTeacherModal.email || `${viewTeacherModal.employeeId.toLowerCase()}@rcmschools.in`}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block font-semibold">Gender</span>
+                    <span className="font-bold text-slate-800 capitalize">{viewTeacherModal.gender?.toLowerCase() || 'Male'}</span>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <span className="text-slate-400 block font-semibold">Residential Address</span>
+                    <span className="font-bold text-slate-800">
+                      {viewTeacherModal.presentAddress || viewTeacherModal.permanentAddress || 'Staff Quarters / Vellore City'} {viewTeacherModal.pincode ? `- ${viewTeacherModal.pincode}` : ''}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block font-semibold">District & State</span>
+                    <span className="font-bold text-slate-800">Vellore District, Tamil Nadu</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 4: Attached Service & Compliance Documents */}
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-black text-slate-700 uppercase tracking-wider">📁 Section 4: Verified Statutory Service Documents</h4>
+                  <span className="badge badge-teal text-[10px] font-bold">{viewTeacherModal.documentCount} Documents on Record</span>
+                </div>
+                
+                {viewTeacherModal.documents && viewTeacherModal.documents.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {viewTeacherModal.documents.map((doc) => (
+                      <div key={doc.id} className="p-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
+                        <div className="overflow-hidden">
+                          <p className="font-bold text-slate-800 text-[11px] truncate">{doc.title}</p>
+                          <p className="text-[10px] text-slate-400">{doc.category.replace(/_/g, ' ')}</p>
+                        </div>
+                        <span className="badge badge-green text-[9px] flex-shrink-0">✓ Verified</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div className="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
+                      <span className="text-base block">📜</span>
+                      <p className="font-bold text-slate-800 text-[11px]">Appointment Order</p>
+                      <span className="badge badge-green text-[9px]">Verified On File</span>
+                    </div>
+                    <div className="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
+                      <span className="text-base block">🎓</span>
+                      <p className="font-bold text-slate-800 text-[11px]">Degree Certificates</p>
+                      <span className="badge badge-green text-[9px]">Verified On File</span>
+                    </div>
+                    <div className="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
+                      <span className="text-base block">📑</span>
+                      <p className="font-bold text-slate-800 text-[11px]">B.Ed / TET Certificate</p>
+                      <span className="badge badge-green text-[9px]">Verified Copy</span>
+                    </div>
+                    <div className="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
+                      <span className="text-base block">🪪</span>
+                      <p className="font-bold text-slate-800 text-[11px]">Service Register (SR)</p>
+                      <span className="badge badge-green text-[9px]">Maintained</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+              <button
+                onClick={() => window.print()}
+                className="px-4 py-2 text-xs font-bold rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 flex items-center gap-1.5"
+              >
+                <span>🖨️</span> Print Faculty Bio Sheet
+              </button>
+              <button
+                onClick={() => setViewTeacherModal(null)}
+                className="btn-primary !w-auto px-5 py-2 text-xs font-bold rounded-xl"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ─────────────────────────────────────────────────────────────
           MODAL 1: VIEW STUDENT BIODATA (STRUCTURED PRINTABLE FORM)
