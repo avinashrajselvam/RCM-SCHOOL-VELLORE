@@ -7,16 +7,25 @@ import { useRouter, useSearchParams } from 'next/navigation'
 interface SchoolOption {
   id: string
   name: string
-  block?: { name: string }
+  blockId?: string
+  block?: { id?: string; name: string }
+}
+
+interface BlockOption {
+  id: string
+  name: string
 }
 
 function NewStudentForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const initialSchoolId = searchParams.get('schoolId') || ''
+  const initialBlockId = searchParams.get('blockId') || ''
   const initialClass = searchParams.get('class') || '10'
 
   const [schools, setSchools] = useState<SchoolOption[]>([])
+  const [blocks, setBlocks] = useState<BlockOption[]>([])
+  const [selectedBlock, setSelectedBlock] = useState(initialBlockId)
   const [formData, setFormData] = useState({
     schoolId: initialSchoolId,
     firstName: '',
@@ -51,19 +60,31 @@ function NewStudentForm() {
   const [error, setError] = useState('')
 
   useEffect(() => {
+    fetch('/api/admin/blocks')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.blocks) setBlocks(d.blocks)
+      })
+      .catch(() => {})
+
     fetch('/api/admin/schools?limit=200')
       .then((r) => r.json())
       .then((d) => {
         if (d.schools) {
           setSchools(d.schools)
-          if (!formData.schoolId && d.schools.length > 0) {
+          if (initialSchoolId) {
+            const found = d.schools.find((s: SchoolOption) => s.id === initialSchoolId)
+            if (found && (found.blockId || found.block?.id)) {
+              setSelectedBlock(found.blockId || found.block?.id || '')
+            }
+          } else if (!formData.schoolId && d.schools.length > 0) {
             setFormData((prev) => ({ ...prev, schoolId: d.schools[0].id }))
           }
         }
       })
       .catch(() => {})
       .finally(() => setFetchingSchools(false))
-  }, [])
+  }, [initialSchoolId])
 
   const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -164,22 +185,60 @@ function NewStudentForm() {
           </div>
 
           <div className="space-y-4 text-xs">
-            <div>
-              <label className="block font-semibold uppercase text-slate-600 mb-1.5">Select School Institution *</label>
-              <select
-                required
-                value={formData.schoolId}
-                onChange={(e) => setFormData({ ...formData, schoolId: e.target.value })}
-                className="input-field bg-white"
-                disabled={fetchingSchools}
-              >
-                <option value="">{fetchingSchools ? 'Loading institutions...' : 'Choose Institution'}</option>
-                {schools.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} {s.block ? `(Block ${s.block.name})` : ''}
-                  </option>
-                ))}
-              </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1.5 flex items-center justify-between">
+                  <span>Administrative Block</span>
+                  <span className="text-[10px] text-teal-700 font-bold lowercase">filters schools</span>
+                </label>
+                <select
+                  value={selectedBlock}
+                  onChange={(e) => {
+                    const bId = e.target.value
+                    setSelectedBlock(bId)
+                    if (bId) {
+                      const match = schools.find((s) => s.blockId === bId || s.block?.id === bId)
+                      if (match) setFormData((prev) => ({ ...prev, schoolId: match.id }))
+                    }
+                  }}
+                  className="input-field bg-white font-semibold"
+                >
+                  <option value="">All Blocks (Show all institutions)</option>
+                  {blocks.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      Block {b.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1.5">Select School Institution *</label>
+                <select
+                  required
+                  value={formData.schoolId}
+                  onChange={(e) => {
+                    const scId = e.target.value
+                    setFormData({ ...formData, schoolId: scId })
+                    const chosen = schools.find((s) => s.id === scId)
+                    if (chosen && (chosen.blockId || chosen.block?.id)) {
+                      setSelectedBlock(chosen.blockId || chosen.block?.id || '')
+                    }
+                  }}
+                  className="input-field bg-white"
+                  disabled={fetchingSchools}
+                >
+                  <option value="">{fetchingSchools ? 'Loading institutions...' : 'Choose Institution'}</option>
+                  {(selectedBlock
+                    ? schools.filter((s) => s.blockId === selectedBlock || s.block?.id === selectedBlock)
+                    : schools
+                  ).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} {s.block ? `(Block ${s.block.name})` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
