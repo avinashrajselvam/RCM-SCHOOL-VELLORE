@@ -332,55 +332,8 @@ export default function DocumentsPage() {
         })}
       </div>
 
-      {/* SEPARATE BLOCK FILTER BUTTONS */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <span>🗺️</span> Filter Records by Administrative Block:
-          </span>
-          {selectedBlock && (
-            <button
-              onClick={() => setSelectedBlock('')}
-              className="text-xs text-teal-700 font-bold hover:underline"
-            >
-              Reset to All Blocks ✕
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 custom-scrollbar">
-          <button
-            onClick={() => setSelectedBlock('')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-              selectedBlock === ''
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
-            }`}
-          >
-            All Blocks
-          </button>
-          {blocksList.map((b) => {
-            const isSelected = selectedBlock === b.name
-            return (
-              <button
-                key={b.id}
-                onClick={() => setSelectedBlock(b.name)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                  isSelected
-                    ? 'bg-teal-700 text-white shadow-xs'
-                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300'
-                }`}
-              >
-                <span>Block {b.name}</span>
-                {b._count && <span className="text-[10px] opacity-80">({b._count.schools})</span>}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Search & Category Filter Controls */}
-      <div className="card-clean rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border border-slate-200 shadow-2xs">
+      {/* Search, Block & Category Filter Controls */}
+      <div className="card-clean rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-3 border border-slate-200 shadow-2xs">
         <div className="relative flex-1 w-full">
           <span className="absolute left-3.5 top-2.5 text-slate-400 text-sm">🔍</span>
           <input
@@ -392,7 +345,22 @@ export default function DocumentsPage() {
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
+          {/* Administrative Block Dropdown (List Wise) */}
+          <select
+            value={selectedBlock}
+            onChange={(e) => setSelectedBlock(e.target.value)}
+            className="input-field text-xs bg-white !w-full sm:!w-48 font-semibold"
+          >
+            <option value="">All Administrative Blocks</option>
+            {blocksList.map((b) => (
+              <option key={b.id} value={b.name}>
+                Block {b.name} {b._count ? `(${b._count.schools} schools)` : ''}
+              </option>
+            ))}
+          </select>
+
+          {/* Category Dropdown */}
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
@@ -408,6 +376,20 @@ export default function DocumentsPage() {
             <option value="LAND_DOCUMENT">Land Documents</option>
             <option value="TRANSFER_ORDER">Transfer Orders</option>
           </select>
+
+          {(selectedBlock || selectedCategory || search) && (
+            <button
+              onClick={() => {
+                setSelectedBlock('')
+                setSelectedCategory('')
+                setSearch('')
+              }}
+              className="px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl whitespace-nowrap transition-colors"
+              title="Reset all filters"
+            >
+              Reset ✕
+            </button>
+          )}
         </div>
       </div>
 
@@ -635,51 +617,27 @@ export default function DocumentsPage() {
                 </div>
               </div>
 
-              {/* STEP 2: SELECT ADMINISTRATIVE BLOCK (SEPARATE BLOCK BUTTONS) */}
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="block font-bold uppercase text-slate-700 text-[10px]">
-                    Step 2: Select Administrative Block
-                  </label>
-                  {uploadBlock && (
-                    <span className="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
-                      Active: Block {uploadBlock}
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar pt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setUploadBlock('')
-                      setUploadForm({ ...uploadForm, entityId: '' })
-                    }}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                      uploadBlock === ''
-                        ? 'bg-slate-900 text-white shadow-2xs'
-                        : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    All Blocks
-                  </button>
+              {/* STEP 2: SELECT ADMINISTRATIVE BLOCK (LIST WISE) */}
+              <div>
+                <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px] flex items-center justify-between">
+                  <span>Step 2: Administrative Block (List)</span>
+                  <span className="text-[10px] text-teal-700 font-bold lowercase">filters institutions</span>
+                </label>
+                <select
+                  value={uploadBlock}
+                  onChange={(e) => {
+                    setUploadBlock(e.target.value)
+                    setUploadForm({ ...uploadForm, entityId: '' })
+                  }}
+                  className="input-field bg-white font-semibold text-xs"
+                >
+                  <option value="">All Blocks (Show all institutions)</option>
                   {blocksList.map((b) => (
-                    <button
-                      key={b.id}
-                      type="button"
-                      onClick={() => {
-                        setUploadBlock(b.name)
-                        setUploadForm({ ...uploadForm, entityId: '' })
-                      }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                        uploadBlock === b.name
-                          ? 'bg-teal-700 text-white shadow-2xs'
-                          : 'bg-white border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300'
-                      }`}
-                    >
+                    <option key={b.id} value={b.name}>
                       Block {b.name}
-                    </button>
+                    </option>
                   ))}
-                </div>
+                </select>
               </div>
 
               {/* STEP 3: SELECT SPECIFIC INSTITUTION / PERSON (FILTERED BY BLOCK) */}
