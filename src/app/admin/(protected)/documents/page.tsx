@@ -80,6 +80,7 @@ export default function DocumentsPage() {
   // Upload Modal State
   const [showUploadModal, setShowUploadModal] = useState(false)
   const [uploadBlock, setUploadBlock] = useState<string>('') // Selected block in modal
+  const [uploadSchool, setUploadSchool] = useState<string>('') // Selected school in modal
   const [uploadForm, setUploadForm] = useState({
     title: '',
     type: 'TEACHER',
@@ -260,24 +261,32 @@ export default function DocumentsPage() {
     return `${Math.round(bytes / 1024)} KB`
   }
 
-  // Filter entities in the modal by the selected uploadBlock
+  // Filter entities in the modal by the selected uploadBlock and uploadSchool
   const modalSchools = uploadBlock
-    ? schoolsList.filter((s) => s.block?.name === uploadBlock || s.blockId === uploadBlock)
+    ? schoolsList.filter((s) => s.block?.name === uploadBlock || s.blockId === uploadBlock || s.block?.id === uploadBlock)
     : schoolsList
 
-  const modalTeachers = uploadBlock
-    ? teachersList.filter((t) => {
-        const sc = t.assignments?.[0]?.school
-        return sc?.block?.name === uploadBlock || sc?.block?.id === uploadBlock
-      })
-    : teachersList
+  const modalTeachers = teachersList.filter((t) => {
+    const sc = t.assignments?.[0]?.school
+    if (uploadBlock && !(sc?.block?.name === uploadBlock || sc?.block?.id === uploadBlock)) {
+      return false
+    }
+    if (uploadSchool && sc?.id !== uploadSchool) {
+      return false
+    }
+    return true
+  })
 
-  const modalStudents = uploadBlock
-    ? studentsList.filter((st) => {
-        const sc = st.school
-        return sc?.block?.name === uploadBlock || sc?.block?.id === uploadBlock
-      })
-    : studentsList
+  const modalStudents = studentsList.filter((st) => {
+    const sc = st.school
+    if (uploadBlock && !(sc?.block?.name === uploadBlock || sc?.block?.id === uploadBlock)) {
+      return false
+    }
+    if (uploadSchool && sc?.id !== uploadSchool) {
+      return false
+    }
+    return true
+  })
 
   return (
     <div className="space-y-6">
@@ -295,6 +304,7 @@ export default function DocumentsPage() {
           onClick={() => {
             setUploadError('')
             setUploadBlock('')
+            setUploadSchool('')
             setShowUploadModal(true)
           }}
           className="btn-primary !w-auto px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl shadow-sm inline-flex items-center gap-2 shrink-0"
@@ -527,38 +537,29 @@ export default function DocumentsPage() {
               </div>
             </div>
 
-            <div className="flex justify-between items-center pt-2 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
               <button
                 type="button"
-                onClick={() => window.print()}
-                className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs flex items-center gap-1.5"
+                onClick={() => setPreviewDoc(null)}
+                className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs"
               >
-                <span>🖨️</span> Print Record
+                Close
               </button>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPreviewDoc(null)}
-                  className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs"
-                >
-                  Close
-                </button>
-                <a
-                  href={previewDoc.fileUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  download={previewDoc.title}
-                  className="btn-primary !w-auto px-5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
-                >
-                  <span>⬇️</span> Download File
-                </a>
-              </div>
+              <a
+                href={previewDoc.fileUrl}
+                target="_blank"
+                rel="noreferrer"
+                download={previewDoc.title}
+                className="btn-primary !w-auto px-5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                <span>⬇️</span> Download File
+              </a>
             </div>
           </div>
         </div>
       )}
 
-      {/* UPLOAD DOCUMENT MODAL WITH BLOCK SELECTION */}
+      {/* UPLOAD DOCUMENT MODAL WITH BLOCK & SCHOOL SELECTION */}
       {showUploadModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -597,6 +598,8 @@ export default function DocumentsPage() {
                       key={s.key}
                       type="button"
                       onClick={() => {
+                        setUploadBlock('')
+                        setUploadSchool('')
                         setUploadForm({
                           ...uploadForm,
                           type: s.key,
@@ -626,8 +629,10 @@ export default function DocumentsPage() {
                 <select
                   value={uploadBlock}
                   onChange={(e) => {
-                    setUploadBlock(e.target.value)
-                    setUploadForm({ ...uploadForm, entityId: '' })
+                    const b = e.target.value
+                    setUploadBlock(b)
+                    setUploadSchool('')
+                    setUploadForm((prev) => ({ ...prev, entityId: '' }))
                   }}
                   className="input-field bg-white font-semibold text-xs"
                 >
@@ -640,74 +645,123 @@ export default function DocumentsPage() {
                 </select>
               </div>
 
-              {/* STEP 3: SELECT SPECIFIC INSTITUTION / PERSON (FILTERED BY BLOCK) */}
-              <div>
-                <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px]">
-                  Step 3: Select Specific {uploadForm.type === 'SCHOOL' ? 'Institution' : uploadForm.type === 'STUDENT' ? 'Student' : 'Faculty / Teacher'} *
-                  {uploadBlock && <span className="text-teal-700 font-bold ml-1">(Block {uploadBlock})</span>}
-                </label>
-
-                {uploadForm.type === 'SCHOOL' ? (
+              {/* STEP 3 & 4: SCHOOL & SPECIFIC ENTITY SELECTION */}
+              {uploadForm.type === 'SCHOOL' ? (
+                /* FOR SCHOOL: SELECT TARGET SCHOOL DIRECTLY */
+                <div>
+                  <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px] flex items-center justify-between">
+                    <span>Step 3: Select School Name *</span>
+                    {uploadBlock && <span className="text-teal-700 font-bold text-[10px]">Block {uploadBlock}</span>}
+                  </label>
                   <select
                     required
                     value={uploadForm.entityId}
-                    onChange={(e) => setUploadForm({ ...uploadForm, entityId: e.target.value })}
-                    className="input-field bg-white"
+                    onChange={(e) => {
+                      const scId = e.target.value
+                      setUploadSchool(scId)
+                      setUploadForm((prev) => ({ ...prev, entityId: scId }))
+                    }}
+                    className="input-field bg-white font-semibold text-xs"
                   >
                     <option value="">
                       {modalSchools.length === 0
-                        ? `No schools in Block ${uploadBlock}`
+                        ? `No schools found in Block ${uploadBlock}`
                         : `Select School ${uploadBlock ? `in Block ${uploadBlock}` : ''}...`}
                     </option>
                     {modalSchools.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.name} {s.block ? `(Block ${s.block.name})` : ''}
+                        {s.name} {s.udiseCode ? `(${s.udiseCode})` : ''} {s.block ? `— Block ${s.block.name}` : ''}
                       </option>
                     ))}
                   </select>
-                ) : uploadForm.type === 'STUDENT' ? (
-                  <select
-                    required
-                    value={uploadForm.entityId}
-                    onChange={(e) => setUploadForm({ ...uploadForm, entityId: e.target.value })}
-                    className="input-field bg-white"
-                  >
-                    <option value="">
-                      {modalStudents.length === 0
-                        ? `No students found in Block ${uploadBlock}`
-                        : `Select Student ${uploadBlock ? `in Block ${uploadBlock}` : ''}...`}
-                    </option>
-                    {modalStudents.map((st) => (
-                      <option key={st.id} value={st.id}>
-                        {st.name} {st.admissionNo ? `(${st.admissionNo})` : ''} — {st.school?.name || 'School'} {st.school?.block ? `[Block ${st.school.block.name}]` : ''}
+                </div>
+              ) : (
+                /* FOR TEACHER & STUDENT: STEP 3 SCHOOL (FILTER) THEN STEP 4 PERSON */
+                <>
+                  <div>
+                    <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px] flex items-center justify-between">
+                      <span>Step 3: School Name (List)</span>
+                      <span className="text-[10px] text-teal-700 font-bold lowercase">
+                        filters {uploadForm.type === 'TEACHER' ? 'faculty' : 'students'}
+                      </span>
+                    </label>
+                    <select
+                      value={uploadSchool}
+                      onChange={(e) => {
+                        const scId = e.target.value
+                        setUploadSchool(scId)
+                        setUploadForm((prev) => ({ ...prev, entityId: '' }))
+                      }}
+                      className="input-field bg-white font-semibold text-xs"
+                    >
+                      <option value="">
+                        All Schools {uploadBlock ? `in Block ${uploadBlock}` : '(Show all institutions)'}
                       </option>
-                    ))}
-                  </select>
-                ) : (
-                  <select
-                    required
-                    value={uploadForm.entityId}
-                    onChange={(e) => setUploadForm({ ...uploadForm, entityId: e.target.value })}
-                    className="input-field bg-white"
-                  >
-                    <option value="">
-                      {modalTeachers.length === 0
-                        ? `No teachers found in Block ${uploadBlock}`
-                        : `Select Teacher ${uploadBlock ? `in Block ${uploadBlock}` : ''}...`}
-                    </option>
-                    {modalTeachers.map((t) => {
-                      const sc = t.assignments?.[0]?.school
-                      return (
-                        <option key={t.id} value={t.id}>
-                          {t.name} {t.employeeId ? `(ID: ${t.employeeId})` : ''} — {sc?.name || 'Unassigned'} {sc?.block ? `[Block ${sc.block.name}]` : ''}
+                      {modalSchools.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name} {s.udiseCode ? `(${s.udiseCode})` : ''} {s.block ? `— Block ${s.block.name}` : ''}
                         </option>
-                      )
-                    })}
-                  </select>
-                )}
-              </div>
+                      ))}
+                    </select>
+                  </div>
 
-              {/* STEP 4: DOCUMENT TITLE & CATEGORY */}
+                  <div>
+                    <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px] flex items-center justify-between">
+                      <span>Step 4: Select Specific {uploadForm.type === 'STUDENT' ? 'Student' : 'Faculty / Teacher'} *</span>
+                      {uploadSchool ? (
+                        <span className="text-teal-700 font-bold text-[10px] truncate max-w-[200px]">
+                          {schoolsList.find((s) => s.id === uploadSchool)?.name || 'Selected School'}
+                        </span>
+                      ) : uploadBlock ? (
+                        <span className="text-teal-700 font-bold text-[10px]">Block {uploadBlock}</span>
+                      ) : null}
+                    </label>
+
+                    {uploadForm.type === 'STUDENT' ? (
+                      <select
+                        required
+                        value={uploadForm.entityId}
+                        onChange={(e) => setUploadForm({ ...uploadForm, entityId: e.target.value })}
+                        className="input-field bg-white font-semibold text-xs"
+                      >
+                        <option value="">
+                          {modalStudents.length === 0
+                            ? `No students found ${uploadSchool ? 'in selected school' : uploadBlock ? `in Block ${uploadBlock}` : ''}`
+                            : `Select Student ${uploadSchool ? 'from this school' : uploadBlock ? `in Block ${uploadBlock}` : ''}...`}
+                        </option>
+                        {modalStudents.map((st) => (
+                          <option key={st.id} value={st.id}>
+                            {st.name} {st.admissionNo ? `(${st.admissionNo})` : ''} {st.class ? `• Class ${st.class}` : ''} — {st.school?.name || 'School'} {st.school?.block ? `[Block ${st.school.block.name}]` : ''}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <select
+                        required
+                        value={uploadForm.entityId}
+                        onChange={(e) => setUploadForm({ ...uploadForm, entityId: e.target.value })}
+                        className="input-field bg-white font-semibold text-xs"
+                      >
+                        <option value="">
+                          {modalTeachers.length === 0
+                            ? `No teachers found ${uploadSchool ? 'in selected school' : uploadBlock ? `in Block ${uploadBlock}` : ''}`
+                            : `Select Teacher ${uploadSchool ? 'from this school' : uploadBlock ? `in Block ${uploadBlock}` : ''}...`}
+                        </option>
+                        {modalTeachers.map((t) => {
+                          const sc = t.assignments?.[0]?.school
+                          return (
+                            <option key={t.id} value={t.id}>
+                              {t.name} {t.employeeId ? `(ID: ${t.employeeId})` : ''} — {sc?.name || 'Unassigned'} {sc?.block ? `[Block ${sc.block.name}]` : ''}
+                            </option>
+                          )
+                        })}
+                      </select>
+                    )}
+                  </div>
+                </>
+              )}
+
+              {/* DOCUMENT PARTICULARS & FILE */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Document Title *</label>
@@ -753,7 +807,7 @@ export default function DocumentsPage() {
                 </div>
               </div>
 
-              {/* STEP 5: FILE UPLOADER */}
+              {/* FILE UPLOADER */}
               <div>
                 <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Document File *</label>
                 <div className="p-4 border-2 border-dashed border-slate-300 hover:border-teal-600 rounded-2xl bg-slate-50 transition-colors text-center space-y-2">
