@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 
 interface StudentItem {
   id: string
@@ -76,9 +77,9 @@ export default function StudentsPage() {
   // Biodata Modal & Structured Print
   const [viewBiodata, setViewBiodata] = useState<StudentItem | null>(null)
 
-  // Enroll Student Modal State
-  const [showAddStudent, setShowAddStudent] = useState(false)
-  const [studentForm, setStudentForm] = useState({
+  // Edit Student Modal State
+  const [editingStudent, setEditingStudent] = useState<StudentItem | null>(null)
+  const [editForm, setEditForm] = useState({
     schoolId: '',
     firstName: '',
     lastName: '',
@@ -105,12 +106,6 @@ export default function StudentsPage() {
     pincode: '',
     photoUrl: '',
   })
-  const [savingStudent, setSavingStudent] = useState(false)
-  const [studentError, setStudentError] = useState('')
-
-  // Edit Student Modal State
-  const [editingStudent, setEditingStudent] = useState<StudentItem | null>(null)
-  const [editForm, setEditForm] = useState({ ...studentForm })
   const [savingEdit, setSavingEdit] = useState(false)
   const [editError, setEditError] = useState('')
 
@@ -163,73 +158,6 @@ export default function StudentsPage() {
     }, 400)
     return () => clearTimeout(t)
   }, [search])
-
-  const handleCreateStudent = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!studentForm.schoolId) {
-      setStudentError('Please select a school.')
-      return
-    }
-    const fullName = `${studentForm.firstName} ${studentForm.lastName}`.trim() || studentForm.name
-    if (!fullName) {
-      setStudentError('Please provide student name.')
-      return
-    }
-
-    setSavingStudent(true)
-    setStudentError('')
-
-    try {
-      const payload = {
-        ...studentForm,
-        name: fullName,
-      }
-
-      const res = await fetch('/api/admin/students', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      const data = await res.json()
-      if (res.ok && data.student) {
-        setShowAddStudent(false)
-        setStudentForm({
-          schoolId: '',
-          firstName: '',
-          lastName: '',
-          name: '',
-          admissionNo: '',
-          class: '10',
-          section: 'A',
-          rollNo: '',
-          gender: 'MALE',
-          dateOfBirth: '',
-          admissionDate: new Date().toISOString().split('T')[0],
-          motherTongue: 'Tamil',
-          religion: 'Christian',
-          community: 'BC',
-          caste: '',
-          aadharNumber: '',
-          emis: '',
-          academicYear: '2024-2025',
-          fatherName: '',
-          motherName: '',
-          parentPhone: '',
-          parentOccupation: '',
-          address: '',
-          pincode: '',
-          photoUrl: '',
-        })
-        fetchStudents(page)
-      } else {
-        setStudentError(data.error || 'Failed to enroll student')
-      }
-    } catch {
-      setStudentError('An unexpected error occurred')
-    } finally {
-      setSavingStudent(false)
-    }
-  }
 
   const openEditModal = (s: StudentItem) => {
     setEditingStudent(s)
@@ -326,12 +254,12 @@ export default function StudentsPage() {
           <p className="text-slate-500 text-xs sm:text-sm mt-0.5">District-wide student records, enrollment particulars and printable bio-data</p>
         </div>
 
-        <button
-          onClick={() => setShowAddStudent(true)}
+        <Link
+          href="/admin/students/new"
           className="btn-primary !w-auto px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap shadow-sm"
         >
           + Enroll New Student
-        </button>
+        </Link>
       </div>
 
       {/* District Overall Stats */}
@@ -742,299 +670,7 @@ export default function StudentsPage() {
         </div>
       )}
 
-      {/* ─────────────────────────────────────────────────────────────
-          MODAL: ENROLL NEW STUDENT (Requirement 8)
-         ───────────────────────────────────────────────────────────── */}
-      {showAddStudent && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900">Enroll New Student</h3>
-                <p className="text-xs text-slate-500">Register new pupil bio-data and admission credentials</p>
-              </div>
-              <button onClick={() => setShowAddStudent(false)} className="text-slate-400 hover:text-slate-600 text-lg">
-                ✕
-              </button>
-            </div>
 
-            {studentError && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
-                {studentError}
-              </div>
-            )}
-
-            <form onSubmit={handleCreateStudent} className="space-y-4 text-xs">
-              {/* Institution Selection */}
-              <div>
-                <label className="block font-semibold uppercase text-slate-600 mb-1">Select School *</label>
-                <select
-                  required
-                  value={studentForm.schoolId}
-                  onChange={(e) => setStudentForm({ ...studentForm, schoolId: e.target.value })}
-                  className="input-field bg-white"
-                >
-                  <option value="">Choose Institution</option>
-                  {schools.map((sc) => (
-                    <option key={sc.id} value={sc.id}>
-                      {sc.name} (Block {sc.block.name})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Student Name & Photo */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">First Name *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Ramesh"
-                    value={studentForm.firstName}
-                    onChange={(e) => setStudentForm({ ...studentForm, firstName: e.target.value })}
-                    className="input-field"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Last Name / Initial</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Kumar S"
-                    value={studentForm.lastName}
-                    onChange={(e) => setStudentForm({ ...studentForm, lastName: e.target.value })}
-                    className="input-field"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Upload Photo (File)</label>
-                  <div className="flex items-center gap-2">
-                    <div className="w-9 h-10 rounded-lg border border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-2xs">
-                      {studentForm.photoUrl ? (
-                        <img src={studentForm.photoUrl} alt="Preview" className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="text-sm">📸</span>
-                      )}
-                    </div>
-                    <div className="flex-1 overflow-hidden">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        id="student-photo-upload"
-                        onChange={(e) => handleImageFile(e, (url) => setStudentForm({ ...studentForm, photoUrl: url }))}
-                        className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer w-full"
-                      />
-                      {studentForm.photoUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setStudentForm({ ...studentForm, photoUrl: '' })}
-                          className="text-[10px] text-red-600 font-semibold hover:underline block mt-0.5"
-                        >
-                          ✕ Remove
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Parents Information */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Mother's Name *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Mother's full name"
-                    value={studentForm.motherName}
-                    onChange={(e) => setStudentForm({ ...studentForm, motherName: e.target.value })}
-                    className="input-field"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Father's Name</label>
-                  <input
-                    type="text"
-                    placeholder="Father's full name"
-                    value={studentForm.fatherName}
-                    onChange={(e) => setStudentForm({ ...studentForm, fatherName: e.target.value })}
-                    className="input-field"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Parent Phone *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="10-digit mobile"
-                    value={studentForm.parentPhone}
-                    onChange={(e) => setStudentForm({ ...studentForm, parentPhone: e.target.value })}
-                    className="input-field"
-                  />
-                </div>
-              </div>
-
-              {/* Academic & Admission Particulars */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Admission No *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. ADM-2024-101"
-                    value={studentForm.admissionNo}
-                    onChange={(e) => setStudentForm({ ...studentForm, admissionNo: e.target.value })}
-                    className="input-field font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Admission Date *</label>
-                  <input
-                    type="date"
-                    required
-                    value={studentForm.admissionDate}
-                    onChange={(e) => setStudentForm({ ...studentForm, admissionDate: e.target.value })}
-                    className="input-field"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Class *</label>
-                  <select
-                    value={studentForm.class}
-                    onChange={(e) => setStudentForm({ ...studentForm, class: e.target.value })}
-                    className="input-field bg-white"
-                  >
-                    {['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'].map((cl) => (
-                      <option key={cl} value={cl}>Class {cl}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Section & Roll</label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="Sec"
-                      value={studentForm.section}
-                      onChange={(e) => setStudentForm({ ...studentForm, section: e.target.value.toUpperCase() })}
-                      className="input-field max-w-[60px]"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Roll"
-                      value={studentForm.rollNo}
-                      onChange={(e) => setStudentForm({ ...studentForm, rollNo: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Personal Details (Aadhaar, Caste, Community, Religion) */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Aadhaar Number *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="12-digit Aadhaar"
-                    value={studentForm.aadharNumber}
-                    onChange={(e) => setStudentForm({ ...studentForm, aadharNumber: e.target.value })}
-                    className="input-field font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Religion</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Christian"
-                    value={studentForm.religion}
-                    onChange={(e) => setStudentForm({ ...studentForm, religion: e.target.value })}
-                    className="input-field"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Community</label>
-                  <select
-                    value={studentForm.community}
-                    onChange={(e) => setStudentForm({ ...studentForm, community: e.target.value })}
-                    className="input-field bg-white"
-                  >
-                    <option value="OC">OC</option>
-                    <option value="BC">BC</option>
-                    <option value="MBC">MBC</option>
-                    <option value="SC">SC</option>
-                    <option value="ST">ST</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Caste</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Nadar / Vanniyar"
-                    value={studentForm.caste}
-                    onChange={(e) => setStudentForm({ ...studentForm, caste: e.target.value })}
-                    className="input-field"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Date of Birth</label>
-                  <input
-                    type="date"
-                    value={studentForm.dateOfBirth}
-                    onChange={(e) => setStudentForm({ ...studentForm, dateOfBirth: e.target.value })}
-                    className="input-field"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Gender *</label>
-                  <select
-                    value={studentForm.gender}
-                    onChange={(e: any) => setStudentForm({ ...studentForm, gender: e.target.value })}
-                    className="input-field bg-white"
-                  >
-                    <option value="MALE">Male</option>
-                    <option value="FEMALE">Female</option>
-                    <option value="OTHER">Other</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Address */}
-              <div>
-                <label className="block font-semibold uppercase text-slate-600 mb-1">Residential Address</label>
-                <input
-                  type="text"
-                  placeholder="Street name, Village / Town, District, Pincode"
-                  value={studentForm.address}
-                  onChange={(e) => setStudentForm({ ...studentForm, address: e.target.value })}
-                  className="input-field"
-                />
-              </div>
-
-              <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setShowAddStudent(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingStudent}
-                  className="btn-primary !w-auto px-6 py-2 rounded-xl font-semibold"
-                >
-                  {savingStudent ? 'Enrolling...' : 'Enroll Student'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* ─────────────────────────────────────────────────────────────
           MODAL: EDIT STUDENT (Requirement 8)

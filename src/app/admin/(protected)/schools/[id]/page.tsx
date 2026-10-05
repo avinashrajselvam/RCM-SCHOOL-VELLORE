@@ -702,7 +702,7 @@ export default function SchoolDetailPage() {
               />
 
               <Link
-                href="/admin/students"
+                href={`/admin/students/new?schoolId=${school.id}`}
                 className="btn-primary !w-auto px-4 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
               >
                 + Enroll Student
