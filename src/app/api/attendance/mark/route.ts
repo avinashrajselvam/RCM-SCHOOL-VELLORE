@@ -98,15 +98,22 @@ export async function GET(request: NextRequest) {
     const schoolId = searchParams.get('schoolId')
     const teacherId = searchParams.get('teacherId')
     const dateStr = searchParams.get('date')
+    const all = searchParams.get('all') === 'true'
+    const limit = parseInt(searchParams.get('limit') || '30')
 
-    const date = dateStr ? new Date(dateStr) : new Date()
-    date.setHours(0, 0, 0, 0)
-    const tomorrow = new Date(date)
-    tomorrow.setDate(tomorrow.getDate() + 1)
+    let where: any = {}
+    if (all && teacherId) {
+      where = { teacherId }
+    } else {
+      const date = dateStr ? new Date(dateStr) : new Date()
+      date.setHours(0, 0, 0, 0)
+      const tomorrow = new Date(date)
+      tomorrow.setDate(tomorrow.getDate() + 1)
 
-    const where: any = { date: { gte: date, lt: tomorrow } }
-    if (schoolId) where.schoolId = schoolId
-    if (teacherId) where.teacherId = teacherId
+      where = { date: { gte: date, lt: tomorrow } }
+      if (schoolId) where.schoolId = schoolId
+      if (teacherId) where.teacherId = teacherId
+    }
 
     const records = await prisma.attendance.findMany({
       where,
@@ -114,10 +121,11 @@ export async function GET(request: NextRequest) {
         teacher: { select: { id: true, name: true, employeeId: true, designation: true } },
         school: { select: { id: true, name: true } },
       },
-      orderBy: { checkInTime: 'asc' },
+      orderBy: { date: 'desc' },
+      take: all ? limit : undefined,
     })
 
-    return NextResponse.json({ records, date: date.toISOString() })
+    return NextResponse.json({ records, date: dateStr || new Date().toISOString() })
   } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
