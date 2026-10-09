@@ -602,7 +602,7 @@ export default function HeadmasterDashboard() {
     return (
       <div className="flex items-center justify-center min-h-screen bg-slate-50 text-slate-600 font-sans">
         <div className="flex flex-col items-center gap-3 p-8 bg-white rounded-3xl shadow-sm border border-slate-200/80">
-          <div className="w-12 h-12 rounded-2xl bg-teal-700 text-white flex items-center justify-center shadow-md">
+          <div className="w-12 h-12 rounded-2xl bg-[#0f2744] text-white flex items-center justify-center shadow-md">
             <svg className="animate-spin h-6 w-6 text-white" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -792,7 +792,7 @@ export default function HeadmasterDashboard() {
                   setSidebarOpen(!sidebarOpen)
                 }
               }}
-              className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               aria-label="Toggle Sidebar"
               title="Toggle sidebar menu"
             >
@@ -805,7 +805,7 @@ export default function HeadmasterDashboard() {
             <div className="flex items-center gap-2 text-xs sm:text-sm">
               <span className="text-slate-400 font-medium">Headmaster</span>
               <span className="text-slate-300">/</span>
-              <span className="text-teal-700 font-bold bg-teal-50 px-2.5 py-0.5 rounded-md flex items-center gap-1.5">
+              <span className="text-blue-700 font-bold bg-blue-50 px-2.5 py-0.5 rounded-md flex items-center gap-1.5">
                 <span>{activeNav.icon}</span>
                 <span>{activeNav.label}</span>
               </span>
@@ -820,7 +820,7 @@ export default function HeadmasterDashboard() {
             </div>
 
             <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-slate-200">
-              <div className="w-8 h-8 rounded-full bg-teal-700 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+              <div className="w-8 h-8 rounded-full bg-[#0f2744] text-white flex items-center justify-center font-bold text-xs shadow-xs">
                 {headmaster.name.charAt(0)}
               </div>
               <div className="hidden sm:block text-left">
@@ -891,14 +891,14 @@ export default function HeadmasterDashboard() {
                   {/* Card 2: Attendance (Teal Top Line) */}
                   <div
                     onClick={() => setActiveTab('attendance')}
-                    className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-teal-400 hover:shadow-md cursor-pointer transition-all group relative overflow-hidden"
+                    className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-blue-400 hover:shadow-md cursor-pointer transition-all group relative overflow-hidden"
                   >
-                    <div className="absolute top-0 left-0 right-0 h-1.5 bg-teal-500 rounded-t-2xl" />
+                    <div className="absolute top-0 left-0 right-0 h-1.5 bg-blue-500 rounded-t-2xl" />
                     <div className="flex items-center justify-between pt-1">
-                      <p className="text-xs text-teal-700 font-bold uppercase">Present Today</p>
+                      <p className="text-xs text-blue-700 font-bold uppercase">Present Today</p>
                       <span className="text-lg group-hover:scale-110 transition-transform">📍</span>
                     </div>
-                    <p className="text-3xl font-black text-teal-700 mt-1">{stats.presentToday + stats.lateToday}</p>
+                    <p className="text-3xl font-black text-blue-700 mt-1">{stats.presentToday + stats.lateToday}</p>
                     <p className="text-xs text-slate-400 mt-1">{stats.lateToday} marked late</p>
                   </div>
 
@@ -937,9 +937,9 @@ export default function HeadmasterDashboard() {
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <button
                       onClick={() => setActiveTab('attendance')}
-                      className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition-all text-left"
+                      className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 transition-all text-left"
                     >
-                      <span className="w-8 h-8 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-sm">📍</span>
+                      <span className="w-8 h-8 rounded-lg bg-blue-100 text-blue-900 flex items-center justify-center font-bold text-sm">📍</span>
                       <div>
                         <p className="text-xs font-bold text-slate-800">Mark Attendance</p>
                         <p className="text-[10px] text-slate-400">Update staff records</p>
@@ -951,7 +951,7 @@ export default function HeadmasterDashboard() {
                         setActiveTab('students')
                         setShowAddStudent(true)
                       }}
-                      className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition-all text-left"
+                      className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 transition-all text-left"
                     >
                       <span className="w-8 h-8 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center font-bold text-sm">🎓</span>
                       <div>
@@ -965,9 +965,9 @@ export default function HeadmasterDashboard() {
                         setActiveTab('documents')
                         setShowUploadModal(true)
                       }}
-                      className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition-all text-left"
+                      className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 transition-all text-left"
                     >
-                      <span className="w-8 h-8 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-sm">📁</span>
+                      <span className="w-8 h-8 rounded-lg bg-blue-100 text-blue-900 flex items-center justify-center font-bold text-sm">📁</span>
                       <div>
                         <p className="text-xs font-bold text-slate-800">Upload Document</p>
                         <p className="text-[10px] text-slate-400">Compliance file</p>
@@ -976,7 +976,7 @@ export default function HeadmasterDashboard() {
 
                     <button
                       onClick={() => setActiveTab('school')}
-                      className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 transition-all text-left"
+                      className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 transition-all text-left"
                     >
                       <span className="w-8 h-8 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-sm">🏫</span>
                       <div>
@@ -996,7 +996,7 @@ export default function HeadmasterDashboard() {
                     </div>
                     <button
                       onClick={() => setActiveTab('attendance')}
-                      className="text-xs font-bold text-teal-700 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-lg transition-colors"
+                      className="text-xs font-bold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"
                     >
                       View Full Sheet →
                     </button>
@@ -1019,7 +1019,7 @@ export default function HeadmasterDashboard() {
                           <tr key={staff.teacherId}>
                             <td>
                               <div className="flex items-center gap-2.5">
-                                <div className="w-7 h-7 rounded-full bg-teal-100 text-teal-800 font-bold flex items-center justify-center text-xs">
+                                <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-900 font-bold flex items-center justify-center text-xs">
                                   {staff.name.charAt(0)}
                                 </div>
                                 <span className="font-bold text-slate-800 text-sm">{staff.name}</span>
@@ -1060,7 +1060,7 @@ export default function HeadmasterDashboard() {
                                   setModalStatus(staff.status === 'NOT_MARKED' ? 'PRESENT' : staff.status)
                                   setModalNotes(staff.notes || '')
                                 }}
-                                className="px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-50 text-teal-800 hover:bg-teal-100 transition-all border border-teal-200"
+                                className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 text-blue-900 hover:bg-blue-100 transition-all border border-blue-200"
                               >
                                 Update
                               </button>
@@ -1117,7 +1117,7 @@ export default function HeadmasterDashboard() {
                           <tr key={staff.teacherId}>
                             <td>
                               <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 font-bold flex items-center justify-center text-xs shadow-2xs">
+                                <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-900 font-bold flex items-center justify-center text-xs shadow-2xs">
                                   {staff.name.charAt(0)}
                                 </div>
                                 <div>
@@ -1173,7 +1173,7 @@ export default function HeadmasterDashboard() {
                                   setModalStatus(staff.status === 'NOT_MARKED' ? 'PRESENT' : staff.status)
                                   setModalNotes(staff.notes || '')
                                 }}
-                                className="px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-all shadow-2xs"
+                                className="px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition-all shadow-2xs"
                               >
                                 Update Status
                               </button>
@@ -1198,7 +1198,7 @@ export default function HeadmasterDashboard() {
                     <div className="flex items-center gap-2">
                       <span className="text-2xl">👨‍🏫</span>
                       <h3 className="font-black text-slate-900 text-xl tracking-tight">Faculty & Staff Directory</h3>
-                      <span className="badge badge-teal text-xs font-bold px-2.5 py-0.5">
+                      <span className="badge badge-blue text-xs font-bold px-2.5 py-0.5">
                         {staffList.length} Total Staff
                       </span>
                     </div>
@@ -1210,7 +1210,7 @@ export default function HeadmasterDashboard() {
                   <div className="flex items-center gap-2 self-start sm:self-auto">
                     <button
                       onClick={() => setActiveTab('attendance')}
-                      className="px-3.5 py-2 text-xs font-bold rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-all flex items-center gap-1.5 shadow-2xs"
+                      className="px-3.5 py-2 text-xs font-bold rounded-xl bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition-all flex items-center gap-1.5 shadow-2xs"
                     >
                       <span>📍</span> Mark Today's Attendance
                     </button>
@@ -1226,13 +1226,13 @@ export default function HeadmasterDashboard() {
 
                 {/* Section 1: KPI Summary Metric Cards (Quick Overview) */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-                  <div className="card-clean rounded-2xl p-4 border-l-4 border-l-teal-600 bg-white shadow-2xs">
+                  <div className="card-clean rounded-2xl p-4 border-l-4 border-l-blue-600 bg-white shadow-2xs">
                     <div className="flex items-center justify-between">
                       <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Total Faculty</p>
                       <span className="text-base">👨‍🏫</span>
                     </div>
                     <p className="text-2xl sm:text-3xl font-black text-slate-800 mt-1">{staffList.length}</p>
-                    <p className="text-[11px] text-teal-700 font-semibold mt-0.5">Assigned to School</p>
+                    <p className="text-[11px] text-blue-700 font-semibold mt-0.5">Assigned to School</p>
                   </div>
 
                   <div className="card-clean rounded-2xl p-4 border-l-4 border-l-emerald-600 bg-emerald-50/20 shadow-2xs">
@@ -1341,7 +1341,7 @@ export default function HeadmasterDashboard() {
                           onClick={() => setTeacherViewMode('grid')}
                           className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all ${
                             teacherViewMode === 'grid'
-                              ? 'bg-white text-teal-800 shadow-xs'
+                              ? 'bg-white text-blue-900 shadow-xs'
                               : 'text-slate-500 hover:text-slate-800'
                           }`}
                           title="Grid cards layout"
@@ -1352,7 +1352,7 @@ export default function HeadmasterDashboard() {
                           onClick={() => setTeacherViewMode('table')}
                           className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all ${
                             teacherViewMode === 'table'
-                              ? 'bg-white text-teal-800 shadow-xs'
+                              ? 'bg-white text-blue-900 shadow-xs'
                               : 'text-slate-500 hover:text-slate-800'
                           }`}
                           title="Clean table layout"
@@ -1368,9 +1368,9 @@ export default function HeadmasterDashboard() {
                     <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100 text-xs">
                       <span className="text-slate-400 font-medium">Active filters:</span>
                       {teacherSearch && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold text-[11px]">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold text-[11px]">
                           Keyword: "{teacherSearch}"
-                          <button onClick={() => setTeacherSearch('')} className="hover:text-teal-900">✕</button>
+                          <button onClick={() => setTeacherSearch('')} className="hover:text-blue-900">✕</button>
                         </span>
                       )}
                       {teacherSubjectFilter !== 'ALL' && (
@@ -1426,7 +1426,7 @@ export default function HeadmasterDashboard() {
                         setTeacherDesignationFilter('ALL')
                         setTeacherStatusFilter('ALL')
                       }}
-                      className="px-4 py-2 text-xs font-bold rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-all inline-block"
+                      className="px-4 py-2 text-xs font-bold rounded-xl bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition-all inline-block"
                     >
                       Reset All Filters
                     </button>
@@ -1446,7 +1446,7 @@ export default function HeadmasterDashboard() {
                               <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-lg shadow-sm flex-shrink-0 ${
                                 t.gender === 'FEMALE'
                                   ? 'bg-gradient-to-tr from-pink-600 to-pink-500'
-                                  : 'bg-gradient-to-tr from-teal-700 to-teal-500'
+                                  : 'bg-gradient-to-tr from-[#0f2744] to-[#1e40af]'
                               }`}>
                                 {t.photoUrl ? (
                                   <img src={t.photoUrl} alt={t.name} className="w-full h-full object-cover rounded-2xl" />
@@ -1492,7 +1492,7 @@ export default function HeadmasterDashboard() {
                             <span className="badge badge-purple text-[11px] font-bold">
                               📚 {t.subject}
                             </span>
-                            <span className="badge badge-teal text-[11px] font-semibold">
+                            <span className="badge badge-blue text-[11px] font-semibold">
                               💼 {t.designation}
                             </span>
                             {t.serviceType && (
@@ -1520,7 +1520,7 @@ export default function HeadmasterDashboard() {
                               <span className="text-slate-400 block text-[10px] uppercase font-bold">Contact Mobile</span>
                               <a
                                 href={`tel:${t.phone}`}
-                                className="font-mono font-bold text-teal-700 hover:text-teal-800 hover:underline flex items-center gap-1"
+                                className="font-mono font-bold text-blue-700 hover:text-blue-900 hover:underline flex items-center gap-1"
                               >
                                 📞 {t.phone}
                               </a>
@@ -1552,7 +1552,7 @@ export default function HeadmasterDashboard() {
                         <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
                           <button
                             onClick={() => setViewTeacherModal(t)}
-                            className="flex-1 py-2 px-3 text-xs font-bold rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-all flex items-center justify-center gap-1.5 shadow-2xs"
+                            className="flex-1 py-2 px-3 text-xs font-bold rounded-xl bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition-all flex items-center justify-center gap-1.5 shadow-2xs"
                           >
                             <span>📄</span> View Profile
                           </button>
@@ -1562,7 +1562,7 @@ export default function HeadmasterDashboard() {
                               setModalStatus(t.status === 'NOT_MARKED' ? 'PRESENT' : (t.status as any))
                               setModalNotes(t.notes || '')
                             }}
-                            className="py-2 px-3 text-xs font-bold rounded-xl bg-slate-100 text-slate-700 hover:bg-teal-700 hover:text-white transition-all flex items-center justify-center gap-1 shadow-2xs"
+                            className="py-2 px-3 text-xs font-bold rounded-xl bg-slate-100 text-slate-700 hover:bg-[#0f2744] hover:text-white transition-all flex items-center justify-center gap-1 shadow-2xs"
                             title="Update today's attendance for this teacher"
                           >
                             <span>📍</span> Mark
@@ -1593,7 +1593,7 @@ export default function HeadmasterDashboard() {
                               <td>
                                 <div className="flex items-center gap-3">
                                   <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow-2xs flex-shrink-0 ${
-                                    t.gender === 'FEMALE' ? 'bg-pink-600' : 'bg-teal-700'
+                                    t.gender === 'FEMALE' ? 'bg-pink-600' : 'bg-[#0f2744]'
                                   }`}>
                                     {t.name.charAt(0)}
                                   </div>
@@ -1648,7 +1648,7 @@ export default function HeadmasterDashboard() {
                               <td>
                                 <a
                                   href={`tel:${t.phone}`}
-                                  className="font-mono font-bold text-teal-700 text-xs hover:underline block"
+                                  className="font-mono font-bold text-blue-700 text-xs hover:underline block"
                                 >
                                   {t.phone}
                                 </a>
@@ -1658,7 +1658,7 @@ export default function HeadmasterDashboard() {
                               </td>
 
                               <td>
-                                <span className="badge badge-teal text-[10px] font-bold">
+                                <span className="badge badge-blue text-[10px] font-bold">
                                   {t.documentCount} Verified Docs
                                 </span>
                               </td>
@@ -1667,7 +1667,7 @@ export default function HeadmasterDashboard() {
                                 <div className="flex items-center gap-1.5">
                                   <button
                                     onClick={() => setViewTeacherModal(t)}
-                                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-all shadow-2xs"
+                                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition-all shadow-2xs"
                                     title="View Full Profile"
                                   >
                                     Profile
@@ -1707,9 +1707,9 @@ export default function HeadmasterDashboard() {
                     <p className="text-2xl font-black text-slate-900 mt-1">{studentStats.total}</p>
                   </div>
 
-                  <div className="card-clean rounded-xl p-4 border-teal-200 bg-teal-50/30">
-                    <p className="text-xs text-teal-800 uppercase font-bold">Boys</p>
-                    <p className="text-2xl font-black text-teal-900 mt-1">{studentStats.maleCount}</p>
+                  <div className="card-clean rounded-xl p-4 border-blue-200 bg-blue-50/30">
+                    <p className="text-xs text-blue-900 uppercase font-bold">Boys</p>
+                    <p className="text-2xl font-black text-blue-900 mt-1">{studentStats.maleCount}</p>
                   </div>
 
                   <div className="card-clean rounded-xl p-4 border-pink-200 bg-pink-50/30">
@@ -1800,7 +1800,7 @@ export default function HeadmasterDashboard() {
                               <td>
                                 <div className="flex items-center gap-2.5">
                                   <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shadow-2xs ${
-                                    st.gender === 'FEMALE' ? 'bg-pink-100 text-pink-800' : 'bg-teal-100 text-teal-800'
+                                    st.gender === 'FEMALE' ? 'bg-pink-100 text-pink-800' : 'bg-blue-100 text-blue-900'
                                   }`}>
                                     {st.name.charAt(0)}
                                   </div>
@@ -1812,18 +1812,18 @@ export default function HeadmasterDashboard() {
                               </td>
                               <td className="font-mono text-xs text-slate-600">{st.rollNo || '—'}</td>
                               <td>
-                                <span className={`badge ${st.gender === 'FEMALE' ? 'bg-pink-50 text-pink-700 border-pink-200' : 'badge-teal'}`}>
+                                <span className={`badge ${st.gender === 'FEMALE' ? 'bg-pink-50 text-pink-700 border-pink-200' : 'badge-blue'}`}>
                                   {st.gender}
                                 </span>
                               </td>
                               <td className="text-slate-700 font-medium text-xs">{st.fatherName || st.motherName || '—'}</td>
-                              <td className="font-mono text-xs text-teal-700 font-semibold">{st.parentPhone || '—'}</td>
+                              <td className="font-mono text-xs text-blue-700 font-semibold">{st.parentPhone || '—'}</td>
                               <td>
                                 <div className="flex items-center gap-1.5">
                                   {/* View Biodata Button */}
                                   <button
                                     onClick={() => setViewBiodata(st)}
-                                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-all shadow-2xs"
+                                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition-all shadow-2xs"
                                     title="View Student Biodata"
                                   >
                                     Biodata
@@ -1869,7 +1869,7 @@ export default function HeadmasterDashboard() {
 
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                     <p className="text-xs text-slate-400 font-bold uppercase">UDISE Code</p>
-                    <p className="font-mono font-bold text-teal-800 mt-1">{school.udiseCode || '33240100101'}</p>
+                    <p className="font-mono font-bold text-blue-900 mt-1">{school.udiseCode || '33240100101'}</p>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
@@ -1949,13 +1949,13 @@ export default function HeadmasterDashboard() {
                     <p className="text-xs text-amber-700 font-medium mt-0.5">Pending upload</p>
                   </div>
 
-                  <div className="card-clean rounded-2xl p-4 border-l-4 border-l-teal-600 bg-teal-50/20">
+                  <div className="card-clean rounded-2xl p-4 border-l-4 border-l-blue-600 bg-blue-50/20">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs text-teal-800 font-bold uppercase">Compliance Score</p>
-                      <span className="w-7 h-7 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-xs">%</span>
+                      <p className="text-xs text-blue-900 font-bold uppercase">Compliance Score</p>
+                      <span className="w-7 h-7 rounded-full bg-blue-100 text-blue-900 flex items-center justify-center font-bold text-xs">%</span>
                     </div>
-                    <p className="text-3xl font-black text-teal-800 mt-1">{docData?.stats?.completionPercentage ?? 75}%</p>
-                    <p className="text-xs text-teal-700 font-medium mt-0.5">Total uploaded: {docData?.stats?.totalUploaded ?? 12}</p>
+                    <p className="text-3xl font-black text-blue-900 mt-1">{docData?.stats?.completionPercentage ?? 75}%</p>
+                    <p className="text-xs text-blue-700 font-medium mt-0.5">Total uploaded: {docData?.stats?.totalUploaded ?? 12}</p>
                   </div>
                 </div>
 
@@ -1972,7 +1972,7 @@ export default function HeadmasterDashboard() {
                       onClick={() => setDocFilter(f.id as any)}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition-all ${
                         docFilter === f.id
-                          ? 'bg-teal-700 text-white shadow-xs'
+                          ? 'bg-[#0f2744] text-white shadow-xs'
                           : 'text-slate-600 bg-white border border-slate-200 hover:bg-slate-100'
                       }`}
                     >
@@ -2039,7 +2039,7 @@ export default function HeadmasterDashboard() {
                                     }))
                                     setShowUploadModal(true)
                                   }}
-                                  className="px-3 py-1.5 rounded-xl bg-teal-700 text-white hover:bg-teal-800 text-xs font-bold transition-all shadow-xs"
+                                  className="px-3 py-1.5 rounded-xl bg-[#0f2744] text-white hover:bg-[#1e40af] text-xs font-bold transition-all shadow-xs"
                                 >
                                   Upload
                                 </button>
@@ -2182,7 +2182,7 @@ export default function HeadmasterDashboard() {
             <div className="flex items-start justify-between border-b border-slate-100 pb-4">
               <div className="flex items-center gap-4">
                 <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-white font-black text-2xl shadow-sm flex-shrink-0 ${
-                  viewTeacherModal.gender === 'FEMALE' ? 'bg-gradient-to-tr from-pink-600 to-pink-500' : 'bg-gradient-to-tr from-teal-700 to-teal-500'
+                  viewTeacherModal.gender === 'FEMALE' ? 'bg-gradient-to-tr from-pink-600 to-pink-500' : 'bg-gradient-to-tr from-[#0f2744] to-[#1e40af]'
                 }`}>
                   {viewTeacherModal.photoUrl ? (
                     <img src={viewTeacherModal.photoUrl} alt={viewTeacherModal.name} className="w-full h-full object-cover rounded-2xl" />
@@ -2193,12 +2193,12 @@ export default function HeadmasterDashboard() {
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-xl font-black text-slate-900 tracking-tight">{viewTeacherModal.name}</h3>
-                    <span className="badge badge-teal text-xs font-bold">{viewTeacherModal.designation}</span>
+                    <span className="badge badge-blue text-xs font-bold">{viewTeacherModal.designation}</span>
                   </div>
                   <p className="text-xs text-slate-500 font-medium mt-0.5">
                     Employee ID: <span className="font-mono font-bold text-slate-800">{viewTeacherModal.employeeId}</span> • Subject: <span className="font-bold text-purple-700">{viewTeacherModal.subject}</span>
                   </p>
-                  <p className="text-[11px] text-teal-700 font-semibold">{school.name} (Block {school.blockName})</p>
+                  <p className="text-[11px] text-blue-700 font-semibold">{school.name} (Block {school.blockName})</p>
                 </div>
               </div>
 
@@ -2211,7 +2211,7 @@ export default function HeadmasterDashboard() {
                     setModalStatus(target.status === 'NOT_MARKED' ? 'PRESENT' : target.status as any)
                     setModalNotes(target.notes || '')
                   }}
-                  className="px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-colors flex items-center gap-1 shadow-2xs"
+                  className="px-3 py-1.5 text-xs font-bold rounded-xl bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition-colors flex items-center gap-1 shadow-2xs"
                 >
                   <span>📍</span> Update Attendance
                 </button>
@@ -2226,8 +2226,8 @@ export default function HeadmasterDashboard() {
 
             <div className="space-y-4 text-xs">
               {/* Section 1: Employment & Service Profile */}
-              <div className="p-4 rounded-2xl bg-teal-50/40 border border-teal-100 space-y-2.5">
-                <h4 className="font-black text-teal-900 uppercase tracking-wider">💼 Section 1: Official Service & Cadre Particulars</h4>
+              <div className="p-4 rounded-2xl bg-blue-50/40 border border-blue-100 space-y-2.5">
+                <h4 className="font-black text-blue-900 uppercase tracking-wider">💼 Section 1: Official Service & Cadre Particulars</h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
                     <span className="text-slate-400 block font-semibold">Designation</span>
@@ -2293,7 +2293,7 @@ export default function HeadmasterDashboard() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div>
                     <span className="text-slate-400 block font-semibold">Primary Contact Mobile</span>
-                    <a href={`tel:${viewTeacherModal.phone}`} className="font-mono font-bold text-teal-800 hover:underline">
+                    <a href={`tel:${viewTeacherModal.phone}`} className="font-mono font-bold text-blue-900 hover:underline">
                       📞 {viewTeacherModal.phone}
                     </a>
                   </div>
@@ -2324,7 +2324,7 @@ export default function HeadmasterDashboard() {
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <h4 className="font-black text-slate-700 uppercase tracking-wider">📁 Section 4: Verified Statutory Service Documents</h4>
-                  <span className="badge badge-teal text-[10px] font-bold">{viewTeacherModal.documentCount} Documents on Record</span>
+                  <span className="badge badge-blue text-[10px] font-bold">{viewTeacherModal.documentCount} Documents on Record</span>
                 </div>
                 
                 {viewTeacherModal.documents && viewTeacherModal.documents.length > 0 ? (
@@ -2393,12 +2393,12 @@ export default function HeadmasterDashboard() {
             {/* Header with Photo */}
             <div className="flex items-start justify-between border-b border-slate-100 pb-4">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-18 rounded-2xl border-2 border-teal-600/30 overflow-hidden bg-slate-100 flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-16 h-18 rounded-2xl border-2 border-blue-600/30 overflow-hidden bg-slate-100 flex items-center justify-center flex-shrink-0 shadow-sm">
                   {viewBiodata.photoUrl ? (
                     <img src={viewBiodata.photoUrl} alt={viewBiodata.name} className="w-full h-full object-cover" />
                   ) : (
                     <span className={`w-full h-full flex items-center justify-center text-white font-bold text-2xl ${
-                      viewBiodata.gender === 'FEMALE' ? 'bg-pink-600' : 'bg-teal-700'
+                      viewBiodata.gender === 'FEMALE' ? 'bg-pink-600' : 'bg-[#0f2744]'
                     }`}>
                       {viewBiodata.name.charAt(0)}
                     </span>
@@ -2409,7 +2409,7 @@ export default function HeadmasterDashboard() {
                   <p className="text-xs text-slate-500 font-medium">
                     Admission No: <span className="font-mono font-bold text-slate-800">{viewBiodata.admissionNo}</span> • EMIS: {viewBiodata.emis || '—'}
                   </p>
-                  <p className="text-[11px] text-teal-700 font-semibold">{school.name} (Block {school.blockName})</p>
+                  <p className="text-[11px] text-blue-700 font-semibold">{school.name} (Block {school.blockName})</p>
                 </div>
               </div>
 
@@ -2435,8 +2435,8 @@ export default function HeadmasterDashboard() {
 
             <div className="space-y-4 text-xs">
               {/* Section 1: Academic Profile */}
-              <div className="p-4 rounded-2xl bg-teal-50/40 border border-teal-100 space-y-2.5">
-                <h4 className="font-black text-teal-900 uppercase tracking-wider">🎓 Section 1: Academic & Admission Record</h4>
+              <div className="p-4 rounded-2xl bg-blue-50/40 border border-blue-100 space-y-2.5">
+                <h4 className="font-black text-blue-900 uppercase tracking-wider">🎓 Section 1: Academic & Admission Record</h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
                     <span className="text-slate-400 block font-semibold">Class & Section</span>
@@ -2506,7 +2506,7 @@ export default function HeadmasterDashboard() {
                   </div>
                   <div>
                     <span className="text-slate-400 block font-semibold">Parent Contact Phone</span>
-                    <span className="font-mono font-bold text-teal-800">{viewBiodata.parentPhone || '—'}</span>
+                    <span className="font-mono font-bold text-blue-900">{viewBiodata.parentPhone || '—'}</span>
                   </div>
                   <div>
                     <span className="text-slate-400 block font-semibold">Parent Occupation</span>
@@ -2630,7 +2630,7 @@ export default function HeadmasterDashboard() {
                         type="file"
                         accept="image/*"
                         onChange={(e) => handleImageFile(e, (url) => setStudentForm({ ...studentForm, photoUrl: url }))}
-                        className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer w-full"
+                        className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer w-full"
                       />
                       {studentForm.photoUrl && (
                         <button
@@ -2860,19 +2860,19 @@ export default function HeadmasterDashboard() {
                 <p className="font-bold text-slate-700 uppercase tracking-wider text-[11px]">Required Statutory Documents Checklist</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <label className="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer">
-                    <input type="checkbox" defaultChecked className="rounded text-teal-600" />
+                    <input type="checkbox" defaultChecked className="rounded text-blue-600" />
                     <span className="font-semibold text-slate-700">Birth Certificate</span>
                   </label>
                   <label className="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer">
-                    <input type="checkbox" defaultChecked className="rounded text-teal-600" />
+                    <input type="checkbox" defaultChecked className="rounded text-blue-600" />
                     <span className="font-semibold text-slate-700">Transfer Cert (TC)</span>
                   </label>
                   <label className="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer">
-                    <input type="checkbox" defaultChecked className="rounded text-teal-600" />
+                    <input type="checkbox" defaultChecked className="rounded text-blue-600" />
                     <span className="font-semibold text-slate-700">Aadhaar Card</span>
                   </label>
                   <label className="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer">
-                    <input type="checkbox" defaultChecked className="rounded text-teal-600" />
+                    <input type="checkbox" defaultChecked className="rounded text-blue-600" />
                     <span className="font-semibold text-slate-700">Community Cert</span>
                   </label>
                 </div>
@@ -2966,7 +2966,7 @@ export default function HeadmasterDashboard() {
                         type="file"
                         accept="image/*"
                         onChange={(e) => handleImageFile(e, (url) => setEditForm({ ...editForm, photoUrl: url }))}
-                        className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer w-full"
+                        className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer w-full"
                       />
                       {editForm.photoUrl && (
                         <button
@@ -3336,10 +3336,10 @@ export default function HeadmasterDashboard() {
                   required
                   accept=".pdf,.png,.jpg,.jpeg"
                   onChange={handleFileSelection}
-                  className="input-field file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100"
+                  className="input-field file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                 />
                 {uploadDocForm.fileName && (
-                  <p className="text-[11px] text-teal-700 font-bold mt-1">
+                  <p className="text-[11px] text-blue-700 font-bold mt-1">
                     ✓ File Selected: {uploadDocForm.fileName} ({Math.round(uploadDocForm.fileSize / 1024)} KB)
                   </p>
                 )}
@@ -3356,7 +3356,7 @@ export default function HeadmasterDashboard() {
                 />
               </div>
 
-              <div className="p-3 bg-teal-50/60 rounded-xl border border-teal-200/80 text-[11px] text-teal-800 font-medium">
+              <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-200/80 text-[11px] text-blue-900 font-medium">
                 ℹ️ Once uploaded, this document will be marked as <strong>Complete</strong> in your compliance dashboard.
               </div>
 

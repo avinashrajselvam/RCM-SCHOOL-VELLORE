@@ -208,7 +208,7 @@ export default function TeacherProfilePage() {
     return (
       <div className="text-center py-12">
         <p className="text-slate-500 font-medium">Teacher not found.</p>
-        <Link href="/admin/teachers" className="text-teal-600 hover:underline text-sm mt-2 inline-block">
+        <Link href="/admin/teachers" className="text-blue-600 hover:underline text-sm mt-2 inline-block">
           ← Back to Teachers
         </Link>
       </div>
@@ -228,7 +228,7 @@ export default function TeacherProfilePage() {
             </svg>
           </Link>
           {/* Profile Photo Display */}
-          <div className="w-16 h-16 rounded-2xl bg-teal-700 flex items-center justify-center text-white font-extrabold text-2xl shadow-sm overflow-hidden flex-shrink-0 border-2 border-white">
+          <div className="w-16 h-16 rounded-2xl bg-[#0f2744] flex items-center justify-center text-white font-extrabold text-2xl shadow-sm overflow-hidden flex-shrink-0 border-2 border-white">
             {teacher.photoUrl ? (
               <img src={teacher.photoUrl} alt={teacher.name} className="w-full h-full object-cover" />
             ) : (
@@ -277,7 +277,7 @@ export default function TeacherProfilePage() {
               </div>
               <button
                 onClick={() => setShowEditBioData(true)}
-                className="text-xs text-teal-700 font-semibold hover:underline"
+                className="text-xs text-blue-700 font-semibold hover:underline"
               >
                 Edit Bio-Data
               </button>
@@ -285,7 +285,7 @@ export default function TeacherProfilePage() {
 
             {/* Personal & Family Details */}
             <div>
-              <p className="text-xs font-bold text-teal-800 uppercase tracking-wider mb-2.5">👤 Personal & Family Profile</p>
+              <p className="text-xs font-bold text-blue-900 uppercase tracking-wider mb-2.5">👤 Personal & Family Profile</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-slate-400 block mb-0.5">Full Legal Name</span>
@@ -330,11 +330,11 @@ export default function TeacherProfilePage() {
 
             {/* Official Identification & Banking */}
             <div>
-              <p className="text-xs font-bold text-teal-800 uppercase tracking-wider mb-2.5">💳 Official IDs & Banking</p>
+              <p className="text-xs font-bold text-blue-900 uppercase tracking-wider mb-2.5">💳 Official IDs & Banking</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-slate-400 block mb-0.5">IFHRMS ID</span>
-                  <span className="font-mono font-bold text-teal-800">{teacher.ifhrmsId || '—'}</span>
+                  <span className="font-mono font-bold text-blue-900">{teacher.ifhrmsId || '—'}</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-slate-400 block mb-0.5">Aadhaar Number</span>
@@ -357,11 +357,11 @@ export default function TeacherProfilePage() {
 
             {/* Contact & Residential Details */}
             <div>
-              <p className="text-xs font-bold text-teal-800 uppercase tracking-wider mb-2.5">📍 Contact & Residential Information</p>
+              <p className="text-xs font-bold text-blue-900 uppercase tracking-wider mb-2.5">📍 Contact & Residential Information</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-slate-400 block mb-0.5">Primary Mobile Phone</span>
-                  <span className="font-mono font-bold text-teal-800">{teacher.phone}</span>
+                  <span className="font-mono font-bold text-blue-900">{teacher.phone}</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-slate-400 block mb-0.5">Alternate Mobile Phone</span>
@@ -389,7 +389,7 @@ export default function TeacherProfilePage() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {teacher.documents.map((doc) => (
-                  <div key={doc.id} className="p-3 rounded-xl border border-slate-200 hover:border-teal-400 flex items-center justify-between transition-all bg-white">
+                  <div key={doc.id} className="p-3 rounded-xl border border-slate-200 hover:border-blue-400 flex items-center justify-between transition-all bg-white">
                     <div className="flex items-center gap-3">
                       <span className="text-xl">📄</span>
                       <div>
@@ -401,7 +401,7 @@ export default function TeacherProfilePage() {
                       href={doc.fileUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs text-teal-700 font-bold hover:underline"
+                      className="text-xs text-blue-700 font-bold hover:underline"
                     >
                       View
                     </a>
@@ -421,7 +421,7 @@ export default function TeacherProfilePage() {
                 <p className="text-slate-400 font-medium">Current Institution</p>
                 {currentSchool ? (
                   <div className="mt-1">
-                    <Link href={`/admin/schools/${currentSchool.id}`} className="text-teal-700 font-bold hover:underline text-sm block">
+                    <Link href={`/admin/schools/${currentSchool.id}`} className="text-blue-700 font-bold hover:underline text-sm block">
                       {currentSchool.name}
                     </Link>
                     <p className="text-[11px] text-slate-500 font-semibold">Block {currentSchool.block.name}</p>
@@ -546,7 +546,7 @@ export default function TeacherProfilePage() {
                         accept="image/*"
                         id="bio-teacher-photo-upload"
                         onChange={(e) => handleImageFile(e, (url) => setBioForm({ ...bioForm, photoUrl: url }))}
-                        className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer w-full"
+                        className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer w-full"
                       />
                       {bioForm.photoUrl && (
                         <button

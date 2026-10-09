@@ -177,7 +177,7 @@ function NewStudentForm() {
         {/* Section 1: Institution & Academic Particulars */}
         <div className="card-clean rounded-2xl p-6 border border-slate-200 shadow-2xs space-y-5">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <span className="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center text-sm font-bold">1</span>
+            <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-900 flex items-center justify-center text-sm font-bold">1</span>
             <div>
               <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Institution & Academic Details</h2>
               <p className="text-[11px] text-slate-500">School assignment, class level and admission credentials</p>
@@ -189,7 +189,7 @@ function NewStudentForm() {
               <div>
                 <label className="block font-semibold uppercase text-slate-600 mb-1.5 flex items-center justify-between">
                   <span>Administrative Block</span>
-                  <span className="text-[10px] text-teal-700 font-bold lowercase">filters schools</span>
+                  <span className="text-[10px] text-blue-700 font-bold lowercase">filters schools</span>
                 </label>
                 <select
                   value={selectedBlock}
@@ -333,7 +333,7 @@ function NewStudentForm() {
         {/* Section 2: Pupil Bio-Data & Personal Particulars */}
         <div className="card-clean rounded-2xl p-6 border border-slate-200 shadow-2xs space-y-5">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <span className="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center text-sm font-bold">2</span>
+            <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-900 flex items-center justify-center text-sm font-bold">2</span>
             <div>
               <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Student Bio-Data & Personal Details</h2>
               <p className="text-[11px] text-slate-500">Full name, passport photo, demographics and identity records</p>
@@ -381,7 +381,7 @@ function NewStudentForm() {
                       type="file"
                       accept="image/*"
                       onChange={handleImageFile}
-                      className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer w-full"
+                      className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer w-full"
                     />
                     {formData.photoUrl && (
                       <button
@@ -490,7 +490,7 @@ function NewStudentForm() {
         {/* Section 3: Parent & Guardian Particulars */}
         <div className="card-clean rounded-2xl p-6 border border-slate-200 shadow-2xs space-y-5">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <span className="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center text-sm font-bold">3</span>
+            <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-900 flex items-center justify-center text-sm font-bold">3</span>
             <div>
               <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Parent & Guardian Information</h2>
               <p className="text-[11px] text-slate-500">Parent names, guardian particulars and primary contact phone number</p>

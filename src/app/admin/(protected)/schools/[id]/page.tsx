@@ -181,7 +181,7 @@ export default function SchoolDetailPage() {
     return (
       <div className="text-center py-12">
         <p className="text-slate-500 font-medium">School not found.</p>
-        <Link href="/admin/schools" className="text-teal-600 hover:underline text-sm mt-2 inline-block font-semibold">
+        <Link href="/admin/schools" className="text-blue-600 hover:underline text-sm mt-2 inline-block font-semibold">
           ← Back to Schools
         </Link>
       </div>
@@ -227,7 +227,7 @@ export default function SchoolDetailPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </Link>
-          <div className="w-12 h-12 rounded-2xl bg-teal-700 flex items-center justify-center text-white font-bold text-2xl shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-[#0f2744] flex items-center justify-center text-white font-bold text-2xl shadow-sm">
             🏫
           </div>
           <div>
@@ -465,7 +465,7 @@ export default function SchoolDetailPage() {
           onClick={() => setActiveTab('overview')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             activeTab === 'overview'
-              ? 'bg-teal-700 text-white shadow-xs'
+              ? 'bg-[#0f2744] text-white shadow-xs'
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }`}
         >
@@ -475,7 +475,7 @@ export default function SchoolDetailPage() {
           onClick={() => setActiveTab('teachers')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             activeTab === 'teachers'
-              ? 'bg-teal-700 text-white shadow-xs'
+              ? 'bg-[#0f2744] text-white shadow-xs'
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }`}
         >
@@ -485,7 +485,7 @@ export default function SchoolDetailPage() {
           onClick={() => setActiveTab('students')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             activeTab === 'students'
-              ? 'bg-teal-700 text-white shadow-xs'
+              ? 'bg-[#0f2744] text-white shadow-xs'
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }`}
         >
@@ -507,7 +507,7 @@ export default function SchoolDetailPage() {
 
               <div>
                 <p className="text-[10px] text-slate-400 font-semibold uppercase">School Correspondent</p>
-                <p className="text-teal-900 font-bold text-sm">{school.correspondentName || '—'}</p>
+                <p className="text-blue-900 font-bold text-sm">{school.correspondentName || '—'}</p>
               </div>
 
               <div>
@@ -541,7 +541,7 @@ export default function SchoolDetailPage() {
             <div>
               <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                 <h2 className="text-base font-bold text-slate-900">Headmaster in Charge</h2>
-                <Link href="/admin/headmasters" className="text-xs font-bold text-teal-700 hover:underline">
+                <Link href="/admin/headmasters" className="text-xs font-bold text-blue-700 hover:underline">
                   Manage Headmasters →
                 </Link>
               </div>
@@ -569,7 +569,7 @@ export default function SchoolDetailPage() {
                   <p className="text-slate-500 text-xs font-medium">No Headmaster currently assigned to this school.</p>
                   <Link
                     href={`/admin/headmasters/new?schoolId=${school.id}`}
-                    className="inline-block mt-2 text-xs font-bold text-teal-700 hover:underline"
+                    className="inline-block mt-2 text-xs font-bold text-blue-700 hover:underline"
                   >
                     + Assign Headmaster
                   </Link>
@@ -678,7 +678,7 @@ export default function SchoolDetailPage() {
                       <td className="text-right pr-4">
                         <Link
                           href={`/admin/teachers/${item.teacher.id}`}
-                          className="px-3 py-1 text-xs font-bold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors inline-block"
+                          className="px-3 py-1 text-xs font-bold rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors inline-block"
                         >
                           View Profile →
                         </Link>
@@ -762,7 +762,7 @@ export default function SchoolDetailPage() {
                         <div className="flex items-center gap-2.5">
                           <div
                             className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                              s.gender === 'FEMALE' ? 'bg-pink-100 text-pink-800' : 'bg-teal-100 text-teal-800'
+                              s.gender === 'FEMALE' ? 'bg-pink-100 text-pink-800' : 'bg-blue-100 text-blue-900'
                             }`}
                           >
                             {s.name.charAt(0)}
@@ -792,7 +792,7 @@ export default function SchoolDetailPage() {
                         <div className="inline-flex items-center gap-2">
                           <Link
                             href={`/admin/students`}
-                            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
+                            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors"
                           >
                             View Bio-Data
                           </Link>

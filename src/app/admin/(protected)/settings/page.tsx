@@ -171,7 +171,7 @@ export default function SettingsPage() {
          ───────────────────────────────────────────────────────────── */}
       <div className="card-clean rounded-2xl p-6 border border-slate-200 shadow-xs space-y-5">
         <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-          <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-lg">
+          <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-900 flex items-center justify-center font-bold text-lg">
             📄
           </div>
           <div>
@@ -180,26 +180,26 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-teal-50/60 border border-teal-200 space-y-3">
+        <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200 space-y-3">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-bold text-teal-900 text-sm">Lifetime Document Validity (No Expiry Warnings)</p>
-              <p className="text-xs text-teal-800/80 mt-0.5 leading-relaxed">
+              <p className="font-bold text-blue-900 text-sm">Lifetime Document Validity (No Expiry Warnings)</p>
+              <p className="text-xs text-blue-900/80 mt-0.5 leading-relaxed">
                 All educational certificates, appointment orders, land deeds, building safety documents, and student records remain valid permanently for lifetime. Expiration warnings and renewal alerts are completely disabled.
               </p>
             </div>
             <span className="badge badge-green flex-shrink-0 text-xs font-bold">LIFETIME ACTIVE</span>
           </div>
 
-          <div className="flex items-center gap-2 pt-2 border-t border-teal-200/60">
+          <div className="flex items-center gap-2 pt-2 border-t border-blue-200/60">
             <input
               type="checkbox"
               id="doc-lifetime"
               checked={docLifetimeEnabled}
               onChange={(e) => setDocLifetimeEnabled(e.target.checked)}
-              className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
+              className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
             />
-            <label htmlFor="doc-lifetime" className="text-xs font-bold text-teal-950 cursor-pointer">
+            <label htmlFor="doc-lifetime" className="text-xs font-bold text-blue-950 cursor-pointer">
               Enforce Lifetime Validity for all Teacher, Headmaster, School, and Student Documents
             </label>
           </div>
@@ -270,7 +270,7 @@ export default function SettingsPage() {
                   <td className="text-right pr-4">
                     <button
                       onClick={handleDownloadBackup}
-                      className="px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
+                      className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors"
                     >
                       Download
                     </button>

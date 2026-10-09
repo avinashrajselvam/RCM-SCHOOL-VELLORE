@@ -253,8 +253,8 @@ export default function AttendancePage() {
             }}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-colors ${
               !selectedBlock
-                ? 'bg-teal-50 text-teal-800 font-bold border border-teal-200'
-                : 'text-slate-600 hover:text-teal-700 hover:bg-slate-100'
+                ? 'bg-blue-50 text-blue-900 font-bold border border-blue-200'
+                : 'text-slate-600 hover:text-blue-700 hover:bg-slate-100'
             }`}
           >
             <span>🗺️</span>
@@ -272,8 +272,8 @@ export default function AttendancePage() {
                 }}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-colors ${
                   !selectedSchool
-                    ? 'bg-teal-50 text-teal-800 font-bold border border-teal-200'
-                    : 'text-slate-600 hover:text-teal-700 hover:bg-slate-100'
+                    ? 'bg-blue-50 text-blue-900 font-bold border border-blue-200'
+                    : 'text-slate-600 hover:text-blue-700 hover:bg-slate-100'
                 }`}
               >
                 <span>📦</span>
@@ -285,7 +285,7 @@ export default function AttendancePage() {
           {selectedSchool && (
             <>
               <span className="text-slate-300">›</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-700 text-white font-bold shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0f2744] text-white font-bold shadow-2xs">
                 <span>🏫</span>
                 <span className="truncate max-w-xs">{currentSchoolName}</span>
               </span>
@@ -356,9 +356,9 @@ export default function AttendancePage() {
               <p className="text-2xl font-extrabold text-blue-700 mt-1">{stats.leave}</p>
             </div>
 
-            <div className="card-clean rounded-2xl p-4 border-teal-200 bg-teal-50/50 shadow-2xs">
-              <p className="text-[10px] text-teal-800 font-bold uppercase tracking-wider">Overall Rate %</p>
-              <p className="text-2xl font-extrabold text-teal-700 mt-1">{overallPercentage}%</p>
+            <div className="card-clean rounded-2xl p-4 border-blue-200 bg-blue-50/50 shadow-2xs">
+              <p className="text-[10px] text-blue-900 font-bold uppercase tracking-wider">Overall Rate %</p>
+              <p className="text-2xl font-extrabold text-blue-700 mt-1">{overallPercentage}%</p>
             </div>
           </div>
 
@@ -371,7 +371,7 @@ export default function AttendancePage() {
                   Select a block to inspect its institutions and live staff attendance
                 </p>
               </div>
-              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-teal-100 text-teal-800 self-start sm:self-auto">
+              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 text-blue-900 self-start sm:self-auto">
                 {blockStats.length} Total Blocks
               </span>
             </div>
@@ -408,15 +408,15 @@ export default function AttendancePage() {
                           setSelectedBlock(bs.blockId)
                           setSelectedSchool('')
                         }}
-                        className="hover:bg-teal-50/40 transition-colors cursor-pointer group"
+                        className="hover:bg-blue-50/40 transition-colors cursor-pointer group"
                       >
                         <td>
                           <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-teal-700 text-white font-bold text-sm flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
+                            <div className="w-9 h-9 rounded-xl bg-[#0f2744] text-white font-bold text-sm flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
                               {bs.blockName}
                             </div>
                             <div>
-                              <span className="font-bold text-slate-900 group-hover:text-teal-800 transition-colors block text-sm">
+                              <span className="font-bold text-slate-900 group-hover:text-blue-900 transition-colors block text-sm">
                                 Block {bs.blockName}
                               </span>
                               <span className="text-[11px] text-slate-400">{bs.description || 'Vellore District'}</span>
@@ -457,7 +457,7 @@ export default function AttendancePage() {
                               setSelectedBlock(bs.blockId)
                               setSelectedSchool('')
                             }}
-                            className="px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-600 hover:text-white transition-all shadow-2xs group-hover:bg-teal-700 group-hover:text-white"
+                            className="px-3 py-1.5 text-xs font-bold rounded-xl bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-600 hover:text-white transition-all shadow-2xs group-hover:bg-[#0f2744] group-hover:text-white"
                           >
                             View Schools →
                           </button>
@@ -478,9 +478,9 @@ export default function AttendancePage() {
       {selectedBlock && !selectedSchool && (
         <div className="space-y-6">
           {/* Block Overview Card */}
-          <div className="card-clean rounded-2xl p-5 border border-teal-200 bg-gradient-to-r from-teal-50/70 via-white to-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+          <div className="card-clean rounded-2xl p-5 border border-blue-200 bg-gradient-to-r from-blue-50/70 via-white to-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
             <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-teal-700 text-white font-black text-xl flex items-center justify-center shadow-xs">
+              <div className="w-12 h-12 rounded-2xl bg-[#0f2744] text-white font-black text-xl flex items-center justify-center shadow-xs">
                 {currentBlockName}
               </div>
               <div>
@@ -508,8 +508,8 @@ export default function AttendancePage() {
                   <span className="text-[10px] text-red-700 uppercase block">Absent</span>
                   <span className="font-bold text-sm">{currentBlockStat.absent}</span>
                 </div>
-                <div className="text-center px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 shadow-2xs">
-                  <span className="text-[10px] text-teal-700 uppercase block">Rate</span>
+                <div className="text-center px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 shadow-2xs">
+                  <span className="text-[10px] text-blue-700 uppercase block">Rate</span>
                   <span className="font-bold text-sm">{currentBlockStat.attendanceRate}%</span>
                 </div>
               </div>
@@ -563,13 +563,13 @@ export default function AttendancePage() {
                       <tr
                         key={sc.schoolId}
                         onClick={() => setSelectedSchool(sc.schoolId)}
-                        className="hover:bg-teal-50/40 transition-colors cursor-pointer group"
+                        className="hover:bg-blue-50/40 transition-colors cursor-pointer group"
                       >
                         <td>
                           <div className="flex items-center gap-2.5">
                             <span className="text-lg">🏫</span>
                             <div>
-                              <span className="font-bold text-slate-900 group-hover:text-teal-800 transition-colors block text-sm">
+                              <span className="font-bold text-slate-900 group-hover:text-blue-900 transition-colors block text-sm">
                                 {sc.schoolName}
                               </span>
                               <span className="text-[10px] text-slate-400 font-medium">Block {sc.blockName}</span>
@@ -613,7 +613,7 @@ export default function AttendancePage() {
                               e.stopPropagation()
                               setSelectedSchool(sc.schoolId)
                             }}
-                            className="px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-600 hover:text-white transition-all shadow-2xs group-hover:bg-teal-700 group-hover:text-white"
+                            className="px-3 py-1.5 text-xs font-bold rounded-xl bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-600 hover:text-white transition-all shadow-2xs group-hover:bg-[#0f2744] group-hover:text-white"
                           >
                             View Staff Logs →
                           </button>
@@ -634,9 +634,9 @@ export default function AttendancePage() {
       {selectedSchool && (
         <div className="space-y-6">
           {/* School Details Banner */}
-          <div className="card-clean rounded-2xl p-5 border border-teal-200 bg-gradient-to-r from-teal-50/60 via-white to-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
+          <div className="card-clean rounded-2xl p-5 border border-blue-200 bg-gradient-to-r from-blue-50/60 via-white to-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
             <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-teal-700 text-white font-bold text-2xl flex items-center justify-center shadow-xs">
+              <div className="w-12 h-12 rounded-2xl bg-[#0f2744] text-white font-bold text-2xl flex items-center justify-center shadow-xs">
                 🏫
               </div>
               <div>
@@ -664,8 +664,8 @@ export default function AttendancePage() {
                   <span className="text-[10px] text-red-700 uppercase block">Absent</span>
                   <span className="font-bold text-sm">{currentSchoolStat.absent}</span>
                 </div>
-                <div className="text-center px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 shadow-2xs">
-                  <span className="text-[10px] text-teal-700 uppercase block">GPS Verified</span>
+                <div className="text-center px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 shadow-2xs">
+                  <span className="text-[10px] text-blue-700 uppercase block">GPS Verified</span>
                   <span className="font-bold text-sm">{currentSchoolStat.gpsVerified}</span>
                 </div>
               </div>
@@ -700,7 +700,7 @@ export default function AttendancePage() {
                   onClick={() => setSelectedStatus(st.key)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     selectedStatus === st.key
-                      ? 'bg-teal-700 text-white shadow-2xs'
+                      ? 'bg-[#0f2744] text-white shadow-2xs'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -743,7 +743,7 @@ export default function AttendancePage() {
                       <tr key={r.teacherId} className="hover:bg-slate-50/70 transition-colors">
                         <td>
                           <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-teal-100 text-teal-800 font-bold flex items-center justify-center text-xs overflow-hidden shadow-2xs border border-teal-200">
+                            <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-900 font-bold flex items-center justify-center text-xs overflow-hidden shadow-2xs border border-blue-200">
                               {r.photoUrl ? (
                                 <img src={r.photoUrl} alt={r.teacherName} className="w-full h-full object-cover" />
                               ) : (
@@ -753,7 +753,7 @@ export default function AttendancePage() {
                             <div>
                               <Link
                                 href={`/admin/teachers/${r.teacherId}`}
-                                className="font-bold text-slate-900 hover:text-teal-700 block text-xs sm:text-sm"
+                                className="font-bold text-slate-900 hover:text-blue-700 block text-xs sm:text-sm"
                               >
                                 {r.teacherName}
                               </Link>
@@ -762,7 +762,7 @@ export default function AttendancePage() {
                                 {r.ifhrmsId && (
                                   <>
                                     <span>•</span>
-                                    <span className="text-teal-700 font-semibold">{r.ifhrmsId}</span>
+                                    <span className="text-blue-700 font-semibold">{r.ifhrmsId}</span>
                                   </>
                                 )}
                                 <span>•</span>
@@ -828,7 +828,7 @@ export default function AttendancePage() {
                               setModalStatus(r.status === 'NOT_MARKED' ? 'PRESENT' : r.status)
                               setModalNotes(r.notes || '')
                             }}
-                            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-all shadow-2xs"
+                            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-all shadow-2xs"
                           >
                             Mark / Edit
                           </button>

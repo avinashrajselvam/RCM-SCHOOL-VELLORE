@@ -92,7 +92,7 @@ export default function BlockDetailPage() {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="flex items-center gap-3 text-slate-500 text-sm font-medium">
-          <svg className="animate-spin h-5 w-5 text-teal-700" fill="none" viewBox="0 0 24 24">
+          <svg className="animate-spin h-5 w-5 text-blue-700" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
           </svg>
@@ -106,7 +106,7 @@ export default function BlockDetailPage() {
     return (
       <div className="text-center py-12">
         <p className="text-slate-500 font-medium">Block not found.</p>
-        <Link href="/admin/blocks" className="text-teal-700 hover:underline text-sm mt-2 inline-block font-semibold">
+        <Link href="/admin/blocks" className="text-blue-700 hover:underline text-sm mt-2 inline-block font-semibold">
           ← Back to Blocks
         </Link>
       </div>
@@ -142,7 +142,7 @@ export default function BlockDetailPage() {
             </svg>
           </Link>
           <div className="flex items-center gap-3.5">
-            <div className="w-13 h-13 rounded-2xl bg-teal-700 flex items-center justify-center text-white font-black text-2xl shadow-sm">
+            <div className="w-13 h-13 rounded-2xl bg-[#0f2744] flex items-center justify-center text-white font-black text-2xl shadow-sm">
               {block.name}
             </div>
             <div>
@@ -312,7 +312,7 @@ export default function BlockDetailPage() {
                       ) : (
                         <>
                           No schools found in Block {block.name}.{' '}
-                          <Link href={`/admin/schools/new?blockId=${block.id}`} className="text-teal-700 font-bold hover:underline">
+                          <Link href={`/admin/schools/new?blockId=${block.id}`} className="text-blue-700 font-bold hover:underline">
                             Add the first school
                           </Link>
                         </>
@@ -328,11 +328,11 @@ export default function BlockDetailPage() {
                     >
                       <td>
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
+                          <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-900 flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
                             🏫
                           </div>
                           <div>
-                            <span className="font-bold text-slate-900 block text-sm group-hover:text-teal-700 transition-colors">
+                            <span className="font-bold text-slate-900 block text-sm group-hover:text-blue-700 transition-colors">
                               {school.name}
                             </span>
                             <span className="text-[11px] text-slate-400">Block {block.name}</span>
@@ -366,7 +366,7 @@ export default function BlockDetailPage() {
                         <div className="inline-flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                           <Link
                             href={`/admin/schools/${school.id}`}
-                            className="px-3 py-1 text-xs font-bold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
+                            className="px-3 py-1 text-xs font-bold rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors"
                           >
                             View Details →
                           </Link>

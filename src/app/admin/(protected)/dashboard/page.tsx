@@ -178,9 +178,9 @@ export default function AdminDashboard() {
         {/* Card 5: Present Today (Teal Top Line) */}
         <Link
           href="/admin/attendance"
-          className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 hover:shadow-md hover:border-teal-400 transition-all group flex flex-col justify-between relative overflow-hidden"
+          className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 hover:shadow-md hover:border-blue-400 transition-all group flex flex-col justify-between relative overflow-hidden"
         >
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-teal-500 rounded-t-2xl" />
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-blue-500 rounded-t-2xl" />
           <div className="flex items-start justify-between pt-1">
             <div>
               <p className="text-3xl font-black text-slate-900 tracking-tight">
@@ -188,11 +188,11 @@ export default function AdminDashboard() {
               </p>
               <p className="text-slate-500 text-xs font-semibold mt-1">Present Today</p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-xl flex-shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-xl flex-shrink-0 group-hover:scale-105 transition-transform">
               ✅
             </div>
           </div>
-          <div className="mt-4 pt-2 border-t border-slate-100 flex items-center text-xs font-bold text-teal-600 group-hover:translate-x-0.5 transition-transform">
+          <div className="mt-4 pt-2 border-t border-slate-100 flex items-center text-xs font-bold text-blue-600 group-hover:translate-x-0.5 transition-transform">
             {stats?.absentToday ?? 0} absent today →
           </div>
         </Link>
@@ -231,7 +231,7 @@ export default function AdminDashboard() {
               <h3 className="text-slate-900 font-extrabold text-base">Today's Staff Attendance</h3>
               <p className="text-xs text-slate-400 font-medium">Live GPS Geofencing & Verification Rate</p>
             </div>
-            <Link href="/admin/attendance" className="text-xs text-teal-700 font-bold hover:underline">
+            <Link href="/admin/attendance" className="text-xs text-blue-700 font-bold hover:underline">
               View district attendance →
             </Link>
           </div>
@@ -287,7 +287,7 @@ export default function AdminDashboard() {
         <div className="card-clean rounded-2xl p-6 flex flex-col justify-between shadow-xs border border-slate-200">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-slate-900 font-extrabold text-base">Digital Vault Records</h3>
-            <Link href="/admin/documents" className="text-xs text-teal-700 font-bold hover:underline">
+            <Link href="/admin/documents" className="text-xs text-blue-700 font-bold hover:underline">
               View Repository →
             </Link>
           </div>
@@ -315,7 +315,7 @@ export default function AdminDashboard() {
             <h3 className="text-slate-900 font-extrabold text-base">Administrative Blocks</h3>
             <p className="text-xs text-slate-500">Overview across Vellore district blocks (A–K)</p>
           </div>
-          <Link href="/admin/blocks" className="text-xs text-teal-700 font-bold hover:underline">
+          <Link href="/admin/blocks" className="text-xs text-blue-700 font-bold hover:underline">
             Manage all blocks →
           </Link>
         </div>
@@ -346,7 +346,7 @@ export default function AdminDashboard() {
       <div className="card-clean rounded-2xl p-6 shadow-xs border border-slate-200">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-slate-900 font-extrabold text-base">Recent System Activity</h3>
-          <Link href="/admin/audit-logs" className="text-xs text-teal-700 font-bold hover:underline">
+          <Link href="/admin/audit-logs" className="text-xs text-blue-700 font-bold hover:underline">
             View full audit trail →
           </Link>
         </div>

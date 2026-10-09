@@ -69,7 +69,7 @@ export default function LoginPage() {
       <div className="card-elevated rounded-3xl w-full max-w-md p-8 relative z-10 bg-white shadow-2xl border border-slate-100">
         {/* Logo / Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-teal-700 to-teal-500 mb-3 shadow-md text-white">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#0f2744] to-[#1e40af] mb-3 shadow-md text-white">
             <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
@@ -90,7 +90,7 @@ export default function LoginPage() {
               <Link
                 key={item.label}
                 href={item.href}
-                className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50 transition-all text-center shadow-2xs"
+                className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 transition-all text-center shadow-2xs"
               >
                 <span className="text-lg">{item.icon}</span>
                 <span className="text-xs text-slate-700 font-bold">{item.label}</span>
@@ -151,8 +151,8 @@ export default function LoginPage() {
           ) : (
             /* 2FA REAL AUTHENTICATOR APP SECTION */
             <div className="space-y-4 pt-1">
-              <div className="p-4 rounded-2xl bg-teal-50 border border-teal-200 text-center space-y-2">
-                <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-teal-600 text-white shadow-xs">
+              <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-center space-y-2">
+                <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-blue-600 text-white shadow-xs">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                   </svg>
@@ -163,7 +163,7 @@ export default function LoginPage() {
                 </p>
 
                 {qrCode && (
-                  <div className="bg-white p-2.5 rounded-2xl border border-teal-200 inline-block mx-auto">
+                  <div className="bg-white p-2.5 rounded-2xl border border-blue-200 inline-block mx-auto">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={qrCode} alt="TOTP QR Code" className="w-36 h-36 mx-auto rounded-lg" />
                   </div>
@@ -173,17 +173,17 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowManualKey(!showManualKey)}
-                    className="text-[11px] font-bold text-teal-800 hover:text-teal-900 underline"
+                    className="text-[11px] font-bold text-blue-800 hover:text-blue-900 underline"
                   >
                     {showManualKey ? 'Hide Key' : 'Manual Setup Key'}
                   </button>
                   {showManualKey && secretKey && (
-                    <div className="mt-2 p-2 bg-white rounded-lg border border-teal-200 flex items-center justify-between gap-1 text-left">
-                      <code className="font-mono text-[10px] text-teal-900 font-bold break-all">{secretKey}</code>
+                    <div className="mt-2 p-2 bg-white rounded-lg border border-blue-200 flex items-center justify-between gap-1 text-left">
+                      <code className="font-mono text-[10px] text-blue-900 font-bold break-all">{secretKey}</code>
                       <button
                         type="button"
                         onClick={handleCopyKey}
-                        className="px-2 py-0.5 text-[10px] font-bold bg-teal-700 text-white rounded hover:bg-teal-800"
+                        className="px-2 py-0.5 text-[10px] font-bold bg-blue-700 text-white rounded hover:bg-blue-800"
                       >
                         {copiedKey ? '✓' : 'Copy'}
                       </button>
@@ -201,7 +201,7 @@ export default function LoginPage() {
                   type="text"
                   maxLength={6}
                   required
-                  className="input-field text-center text-2xl tracking-[0.6em] font-mono font-black text-slate-900 py-3 bg-slate-50 border-2 border-teal-600/40"
+                  className="input-field text-center text-2xl tracking-[0.6em] font-mono font-black text-slate-900 py-3 bg-slate-50 border-2 border-blue-600/40"
                   placeholder="000000"
                   value={form.totpCode}
                   onChange={(e) => setForm({ ...form, totpCode: e.target.value.replace(/\D/g, '') })}

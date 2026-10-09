@@ -35,7 +35,7 @@ export default function TeacherLoginPage() {
     <div className="min-h-screen bg-brand-pattern flex flex-col items-center justify-center p-4">
       <div className="card-elevated rounded-2xl w-full max-w-md p-8 border border-slate-200 shadow-xl bg-white">
         <div className="flex items-center gap-4 mb-8 pb-6 border-b border-slate-100">
-          <div className="w-12 h-12 rounded-xl bg-teal-700 flex items-center justify-center flex-shrink-0 shadow-sm">
+          <div className="w-12 h-12 rounded-xl bg-[#0f2744] flex items-center justify-center flex-shrink-0 shadow-sm text-white">
             <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
@@ -115,7 +115,7 @@ export default function TeacherLoginPage() {
         </form>
 
         <div className="mt-6 text-center">
-          <Link href="/login" className="text-xs text-teal-700 hover:text-teal-800 font-bold hover:underline">
+          <Link href="/login" className="text-xs text-blue-700 hover:text-blue-800 font-bold hover:underline">
             ← Back to main login
           </Link>
         </div>

@@ -43,7 +43,7 @@ export default function NotificationsPage() {
         ) : (
           notifications.map((n) => (
             <div key={n.id} className="p-4 rounded-xl border border-slate-100 flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center text-lg">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-lg">
                 {n.type === 'WARNING' ? '⚠️' : n.type === 'ERROR' ? '🚨' : 'ℹ️'}
               </div>
               <div className="flex-1">

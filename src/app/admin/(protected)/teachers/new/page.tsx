@@ -166,7 +166,7 @@ function NewTeacherForm() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Section 1: Basic Bio & Account */}
           <div className="space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-3 py-1.5 rounded-lg border border-teal-100">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-blue-900 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-100">
               1. Personal Profile & Credentials
             </h2>
 
@@ -279,7 +279,7 @@ function NewTeacherForm() {
 
           {/* Section 2: Academic & Block Assignment */}
           <div className="space-y-4 pt-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-3 py-1.5 rounded-lg border border-teal-100">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-blue-900 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-100">
               2. Designation, Block & Institution Assignment
             </h2>
 
@@ -321,7 +321,7 @@ function NewTeacherForm() {
               <div>
                 <label className="block text-xs font-semibold uppercase text-slate-600 mb-1 flex items-center justify-between">
                   <span>Administrative Block</span>
-                  <span className="text-[10px] text-teal-700 font-bold lowercase">filters schools</span>
+                  <span className="text-[10px] text-blue-700 font-bold lowercase">filters schools</span>
                 </label>
                 <select
                   value={selectedBlock}
@@ -365,7 +365,7 @@ function NewTeacherForm() {
 
           {/* Section 3: Photo Upload */}
           <div className="space-y-4 pt-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-3 py-1.5 rounded-lg border border-teal-100">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-blue-900 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-100">
               3. Faculty Photo
             </h2>
 
@@ -382,7 +382,7 @@ function NewTeacherForm() {
                   <div className="flex items-center gap-2">
                     <label
                       htmlFor="teacher-new-photo-upload"
-                      className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-teal-700 text-white hover:bg-teal-800 shadow-sm transition-colors"
+                      className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-[#0f2744] text-white hover:bg-[#1e40af] shadow-sm transition-colors"
                     >
                       📁 Browse Photo File...
                     </label>

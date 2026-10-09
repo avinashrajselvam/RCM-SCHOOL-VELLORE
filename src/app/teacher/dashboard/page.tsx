@@ -320,7 +320,7 @@ export default function TeacherDashboard() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 text-slate-500 font-medium text-sm gap-3">
-        <div className="w-12 h-12 rounded-2xl bg-teal-700 flex items-center justify-center text-white shadow-md animate-pulse">
+        <div className="w-12 h-12 rounded-2xl bg-[#0f2744] flex items-center justify-center text-white shadow-md animate-pulse">
           <svg className="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -592,7 +592,7 @@ export default function TeacherDashboard() {
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Card 1: Today's Presence (Teal Top Line) */}
                 <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between relative overflow-hidden">
-                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-teal-500 rounded-t-2xl" />
+                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-blue-500 rounded-t-2xl" />
                   <div className="flex items-center justify-between pt-1">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Today's Presence</p>
                     <span className="text-xl">{todayRecord ? '🟢' : '⚪'}</span>
@@ -664,7 +664,7 @@ export default function TeacherDashboard() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-slate-500">Perimeter:</span>
-                    <span className="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200">
+                    <span className="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-900 border border-blue-200">
                       {school?.attendanceRadius || 100} meters radius
                     </span>
                   </div>
@@ -692,7 +692,7 @@ export default function TeacherDashboard() {
                       </div>
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-bold text-slate-600">Administrative Block:</span>
-                        <span className="font-semibold text-teal-800">Block {block?.name || 'Vellore'}</span>
+                        <span className="font-semibold text-blue-900">Block {block?.name || 'Vellore'}</span>
                       </div>
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-bold text-slate-600">School Coordinates:</span>
@@ -739,12 +739,12 @@ export default function TeacherDashboard() {
                   </div>
 
                   {/* Today's Verification Status Box */}
-                  <div className="md:col-span-5 p-5 rounded-2xl bg-teal-50/50 border border-teal-200 text-center space-y-3">
-                    <div className="w-12 h-12 rounded-full bg-teal-100 text-teal-800 mx-auto flex items-center justify-center text-xl font-bold">
+                  <div className="md:col-span-5 p-5 rounded-2xl bg-blue-50/50 border border-blue-200 text-center space-y-3">
+                    <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-900 mx-auto flex items-center justify-center text-xl font-bold">
                       {todayRecord ? '✓' : '⏳'}
                     </div>
                     <div>
-                      <p className="text-xs font-bold uppercase text-teal-900 tracking-wider">Today's Punch Status</p>
+                      <p className="text-xs font-bold uppercase text-blue-900 tracking-wider">Today's Punch Status</p>
                       <p className="text-xl font-black text-slate-900 mt-0.5">
                         {todayRecord ? 'Attendance Recorded' : 'Not Marked Yet'}
                       </p>
@@ -773,7 +773,7 @@ export default function TeacherDashboard() {
                     </h3>
                     <button
                       onClick={() => setActiveTab('ATTENDANCE')}
-                      className="text-xs font-bold text-teal-700 hover:underline"
+                      className="text-xs font-bold text-blue-700 hover:underline"
                     >
                       View All →
                     </button>
@@ -817,7 +817,7 @@ export default function TeacherDashboard() {
                     </h3>
                     <button
                       onClick={() => setActiveTab('DOCUMENTS')}
-                      className="text-xs font-bold text-teal-700 hover:underline"
+                      className="text-xs font-bold text-blue-700 hover:underline"
                     >
                       Manage Vault →
                     </button>
@@ -931,7 +931,7 @@ export default function TeacherDashboard() {
                               </span>
                             </td>
                             <td>
-                              <span className="text-[11px] font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
+                              <span className="text-[11px] font-semibold text-blue-900 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
                                 🛰️ High-Precision GPS
                               </span>
                             </td>
@@ -1329,7 +1329,7 @@ export default function TeacherDashboard() {
                   <div className="space-y-2.5 text-xs">
                     <div className="flex justify-between py-1 border-b border-slate-100">
                       <span className="text-slate-500 font-medium">Administrative Block</span>
-                      <span className="font-bold text-teal-800">Block {block?.name || 'Vellore'}</span>
+                      <span className="font-bold text-blue-900">Block {block?.name || 'Vellore'}</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-slate-100">
                       <span className="text-slate-500 font-medium">Address</span>
@@ -1368,7 +1368,7 @@ export default function TeacherDashboard() {
                       </div>
                       <div className="flex justify-between py-1">
                         <span className="text-slate-500 font-medium">Official Contact</span>
-                        <span className="font-mono font-bold text-teal-800">{school.headmaster.phone || '—'}</span>
+                        <span className="font-mono font-bold text-blue-900">{school.headmaster.phone || '—'}</span>
                       </div>
                     </div>
                   ) : (
@@ -1398,7 +1398,7 @@ export default function TeacherDashboard() {
                         key={colleague.id}
                         className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"
                       >
-                        <div className="w-9 h-9 rounded-xl bg-teal-100 text-teal-800 font-bold flex items-center justify-center flex-shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-900 font-bold flex items-center justify-center flex-shrink-0">
                           {colleague.photoUrl ? (
                             <img src={colleague.photoUrl} alt={colleague.name} className="w-full h-full object-cover rounded-xl" />
                           ) : (
@@ -1478,7 +1478,7 @@ export default function TeacherDashboard() {
                   required
                   accept="image/*,application/pdf"
                   onChange={handleDocFileUpload}
-                  className="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer w-full border border-slate-200 rounded-xl p-1.5"
+                  className="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer w-full border border-slate-200 rounded-xl p-1.5"
                 />
               </div>
 

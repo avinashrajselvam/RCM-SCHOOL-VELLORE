@@ -324,7 +324,7 @@ export default function DocumentsPage() {
               onClick={() => setActiveTab(tab.key)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all ${
                 isActive
-                  ? 'bg-teal-700 text-white shadow-xs'
+                  ? 'bg-[#0f2744] text-white shadow-xs'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
@@ -435,7 +435,7 @@ export default function DocumentsPage() {
                   <tr key={doc.id} className="hover:bg-slate-50/70 transition-colors">
                     <td>
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 flex items-center justify-center text-lg flex-shrink-0 shadow-2xs">
+                        <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 flex items-center justify-center text-lg flex-shrink-0 shadow-2xs">
                           {doc.type === 'SCHOOL' ? '🏫' : doc.type === 'STUDENT' ? '🎓' : '📄'}
                         </div>
                         <div>
@@ -457,7 +457,7 @@ export default function DocumentsPage() {
                     </td>
                     <td>
                       <p className="font-medium text-slate-800 text-xs">{doc.schoolName}</p>
-                      <span className="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200">
+                      <span className="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 border border-blue-200">
                         Block {doc.blockName}
                       </span>
                     </td>
@@ -470,7 +470,7 @@ export default function DocumentsPage() {
                       <div className="inline-flex items-center gap-2">
                         <button
                           onClick={() => setPreviewDoc(doc)}
-                          className="px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
+                          className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors"
                         >
                           👁️ View
                         </button>
@@ -523,7 +523,7 @@ export default function DocumentsPage() {
               </div>
               <div>
                 <span className="text-slate-400 block text-[10px] uppercase font-bold">Administrative Block</span>
-                <span className="font-semibold text-teal-800">Block {previewDoc.blockName}</span>
+                <span className="font-semibold text-blue-900">Block {previewDoc.blockName}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[10px] uppercase font-bold">Validity</span>
@@ -609,7 +609,7 @@ export default function DocumentsPage() {
                       }}
                       className={`p-2.5 rounded-xl border text-center font-bold transition-all ${
                         uploadForm.type === s.key
-                          ? 'bg-teal-700 text-white border-teal-700 shadow-xs'
+                          ? 'bg-[#0f2744] text-white border-[#0f2744] shadow-xs'
                           : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
@@ -624,7 +624,7 @@ export default function DocumentsPage() {
               <div>
                 <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px] flex items-center justify-between">
                   <span>Step 2: Administrative Block (List)</span>
-                  <span className="text-[10px] text-teal-700 font-bold lowercase">filters institutions</span>
+                  <span className="text-[10px] text-blue-700 font-bold lowercase">filters institutions</span>
                 </label>
                 <select
                   value={uploadBlock}
@@ -651,7 +651,7 @@ export default function DocumentsPage() {
                 <div>
                   <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px] flex items-center justify-between">
                     <span>Step 3: Select School Name *</span>
-                    {uploadBlock && <span className="text-teal-700 font-bold text-[10px]">Block {uploadBlock}</span>}
+                    {uploadBlock && <span className="text-blue-700 font-bold text-[10px]">Block {uploadBlock}</span>}
                   </label>
                   <select
                     required
@@ -681,7 +681,7 @@ export default function DocumentsPage() {
                   <div>
                     <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px] flex items-center justify-between">
                       <span>Step 3: School Name (List)</span>
-                      <span className="text-[10px] text-teal-700 font-bold lowercase">
+                      <span className="text-[10px] text-blue-700 font-bold lowercase">
                         filters {uploadForm.type === 'TEACHER' ? 'faculty' : 'students'}
                       </span>
                     </label>
@@ -709,11 +709,11 @@ export default function DocumentsPage() {
                     <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px] flex items-center justify-between">
                       <span>Step 4: Select Specific {uploadForm.type === 'STUDENT' ? 'Student' : 'Faculty / Teacher'} *</span>
                       {uploadSchool ? (
-                        <span className="text-teal-700 font-bold text-[10px] truncate max-w-[200px]">
+                        <span className="text-blue-700 font-bold text-[10px] truncate max-w-[200px]">
                           {schoolsList.find((s) => s.id === uploadSchool)?.name || 'Selected School'}
                         </span>
                       ) : uploadBlock ? (
-                        <span className="text-teal-700 font-bold text-[10px]">Block {uploadBlock}</span>
+                        <span className="text-blue-700 font-bold text-[10px]">Block {uploadBlock}</span>
                       ) : null}
                     </label>
 
@@ -810,7 +810,7 @@ export default function DocumentsPage() {
               {/* FILE UPLOADER */}
               <div>
                 <label className="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Document File *</label>
-                <div className="p-4 border-2 border-dashed border-slate-300 hover:border-teal-600 rounded-2xl bg-slate-50 transition-colors text-center space-y-2">
+                <div className="p-4 border-2 border-dashed border-slate-300 hover:border-blue-600 rounded-2xl bg-slate-50 transition-colors text-center space-y-2">
                   {uploadForm.fileName ? (
                     <div className="space-y-1">
                       <span className="text-3xl">📄</span>
@@ -839,7 +839,7 @@ export default function DocumentsPage() {
                       <span className="text-3xl text-slate-400 block">📥</span>
                       <label
                         htmlFor="admin-doc-file-upload"
-                        className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-teal-700 text-white hover:bg-teal-800 shadow-xs transition-colors"
+                        className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-[#0f2744] text-white hover:bg-[#1e40af] shadow-xs transition-colors"
                       >
                         Browse File (PDF, PNG, JPG, DOC)
                       </label>
@@ -864,7 +864,7 @@ export default function DocumentsPage() {
                   id="doc-is-lifetime"
                   checked={uploadForm.isLifetime}
                   onChange={(e) => setUploadForm({ ...uploadForm, isLifetime: e.target.checked })}
-                  className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
+                  className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
                 />
                 <label htmlFor="doc-is-lifetime" className="text-xs font-semibold text-slate-700 cursor-pointer">
                   Lifetime Valid Document (No Expiry Date required)

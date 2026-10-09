@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary-50: #f0fdfa;
-  --color-primary-100: #ccfbf1;
-  --color-primary-200: #99f6e4;
-  --color-primary-300: #5eead4;
-  --color-primary-400: #2dd4bf;
-  --color-primary-500: #14b8a6;
-  --color-primary-600: #0d9488;
-  --color-primary-700: #0f766e;
-  --color-primary-800: #115e59;
-  --color-primary-900: #134e4a;
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #60a5fa;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+  --color-primary-800: #1e40af;
+  --color-primary-900: #0f2744;
 
-  --color-accent-400: #60a5fa;
-  --color-accent-500: #3b82f6;
-  --color-accent-600: #2563eb;
+  --color-accent-400: #f59e0b;
+  --color-accent-500: #d97706;
+  --color-accent-600: #b45309;
 
   --color-surface-900: #ffffff;
   --color-surface-800: #f8fafc;
@@ -119,8 +119,8 @@ td {
 }
 
 .input-field:focus {
-  border-color: #0d9488;
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
 .input-field::placeholder {
@@ -133,7 +133,7 @@ td {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #0f766e;
+  background: #0f2744;
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -142,7 +142,7 @@ td {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
-  box-shadow: 0 2px 4px rgba(15, 118, 110, 0.2);
+  box-shadow: 0 2px 4px rgba(15, 39, 68, 0.25);
   user-select: none;
 }
 
@@ -154,9 +154,9 @@ td {
 }
 
 .btn-primary:hover {
-  background: #115e59;
+  background: #1e40af;
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(15, 118, 110, 0.25);
+  box-shadow: 0 4px 8px rgba(15, 39, 68, 0.3);
 }
 
 .btn-primary:active {
@@ -249,7 +249,8 @@ td {
   border: 1px solid #fef08a;
 }
 
-.badge-blue {
+.badge-blue,
+.badge-teal {
   background: #dbeafe;
   color: #1e40af;
   border: 1px solid #bfdbfe;

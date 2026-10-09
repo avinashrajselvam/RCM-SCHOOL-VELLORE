@@ -246,22 +246,22 @@ export default function BlocksPage() {
           {blocks.map((block) => (
             <div
               key={block.id}
-              className="card-clean rounded-2xl p-5 flex flex-col justify-between hover:border-teal-500 hover:shadow-md transition-all border border-slate-200 shadow-2xs group relative"
+              className="card-clean rounded-2xl p-5 flex flex-col justify-between hover:border-blue-500 hover:shadow-md transition-all border border-slate-200 shadow-2xs group relative"
             >
               <Link href={`/admin/blocks/${block.id}`} className="block">
                 <div className="flex items-start justify-between mb-3">
-                  <div className="w-12 h-12 rounded-xl bg-teal-700 flex items-center justify-center text-white font-black text-xl shadow-sm group-hover:scale-105 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-[#0f2744] flex items-center justify-center text-white font-black text-xl shadow-sm group-hover:scale-105 transition-transform">
                     {block.name}
                   </div>
-                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
                     {block._count?.schools ?? 0} {block._count?.schools === 1 ? 'School' : 'Schools'}
                   </span>
                 </div>
-                <h3 className="text-slate-900 font-bold text-base group-hover:text-teal-700 transition-colors">Block {block.name}</h3>
+                <h3 className="text-slate-900 font-bold text-base group-hover:text-blue-700 transition-colors">Block {block.name}</h3>
                 <p className="text-slate-500 text-xs mt-1 leading-relaxed line-clamp-2">
                   {block.description || `Block ${block.name} - Vellore District`}
                 </p>
-                <div className="flex items-center gap-1.5 text-teal-700 text-xs mt-3 font-semibold">
+                <div className="flex items-center gap-1.5 text-blue-700 text-xs mt-3 font-semibold">
                   <span>View Schools</span>
                   <span className="group-hover:translate-x-1 transition-transform">→</span>
                 </div>
@@ -270,7 +270,7 @@ export default function BlocksPage() {
               <div className="flex gap-2 mt-4 pt-4 border-t border-slate-100">
                 <Link
                   href={`/admin/blocks/${block.id}`}
-                  className="flex-1 text-center text-xs py-2 rounded-xl bg-teal-50 text-teal-700 font-bold hover:bg-teal-100 transition-colors"
+                  className="flex-1 text-center text-xs py-2 rounded-xl bg-blue-50 text-blue-700 font-bold hover:bg-blue-100 transition-colors"
                 >
                   View
                 </Link>
@@ -292,7 +292,7 @@ export default function BlocksPage() {
           ))}
           {blocks.length === 0 && (
             <div className="col-span-full text-center py-12 text-slate-500 text-sm">
-              No blocks found. <button onClick={() => setShowForm(true)} className="text-teal-700 hover:underline font-bold">Create the first block</button>
+              No blocks found. <button onClick={() => setShowForm(true)} className="text-blue-700 hover:underline font-bold">Create the first block</button>
             </div>
           )}
         </div>

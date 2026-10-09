@@ -42,12 +42,12 @@ export default function HeadmasterLoginPage() {
   return (
     <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-4 relative font-sans">
       {/* Background Ambient Glow */}
-      <div className="absolute inset-0 bg-gradient-to-tr from-teal-950/40 via-slate-900 to-slate-950 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-tr from-blue-950/50 via-slate-900 to-[#0c2038] pointer-events-none" />
 
       <div className="card-elevated rounded-3xl w-full max-w-md p-8 bg-white shadow-2xl relative z-10 border border-slate-100">
         {/* Brand Header */}
         <div className="flex items-center gap-3.5 mb-6 pb-5 border-b border-slate-100">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-700 to-teal-500 flex items-center justify-center flex-shrink-0 shadow-md text-white">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0f2744] to-[#1e40af] flex items-center justify-center flex-shrink-0 shadow-md text-white">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
             </svg>
@@ -137,7 +137,7 @@ export default function HeadmasterLoginPage() {
         </form>
 
         <div className="mt-6 text-center pt-4 border-t border-slate-100">
-          <Link href="/login" className="text-xs text-slate-500 hover:text-teal-700 font-semibold">
+          <Link href="/login" className="text-xs text-slate-500 hover:text-blue-700 font-semibold">
             ← Back to main login
           </Link>
         </div>

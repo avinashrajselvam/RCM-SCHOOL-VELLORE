@@ -291,7 +291,7 @@ export default function HeadmastersPage() {
                         <div className="inline-flex items-center gap-2">
                           <Link
                             href={`/admin/headmasters/${hm.id}`}
-                            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
+                            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors"
                           >
                             Manage
                           </Link>
@@ -417,7 +417,7 @@ export default function HeadmastersPage() {
                   id="hm-is-active"
                   checked={editForm.isActive}
                   onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })}
-                  className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
+                  className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
                 />
                 <label htmlFor="hm-is-active" className="text-xs font-semibold text-slate-700 cursor-pointer">
                   Headmaster is Currently Active
@@ -504,7 +504,7 @@ export default function HeadmastersPage() {
                 <div className="flex items-center gap-2">
                   <label
                     htmlFor="hm-modal-doc-file"
-                    className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors shadow-2xs"
+                    className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0f2744] text-white hover:bg-[#1e40af] transition-colors shadow-2xs"
                   >
                     📁 Browse File...
                   </label>
@@ -571,7 +571,7 @@ export default function HeadmastersPage() {
                           target="_blank"
                           rel="noreferrer"
                           download={doc.title}
-                          className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition-colors"
+                          className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition-colors"
                         >
                           Download / View
                         </a>

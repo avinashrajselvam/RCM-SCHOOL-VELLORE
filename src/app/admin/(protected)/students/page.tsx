@@ -366,7 +366,7 @@ export default function StudentsPage() {
                     <td>
                       <div className="flex items-center gap-2.5">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-2xs overflow-hidden flex-shrink-0 ${
-                          s.gender === 'FEMALE' ? 'bg-pink-100 text-pink-800' : 'bg-teal-100 text-teal-800'
+                          s.gender === 'FEMALE' ? 'bg-pink-100 text-pink-800' : 'bg-blue-100 text-blue-900'
                         }`}>
                           {s.photoUrl ? (
                             <img src={s.photoUrl} alt={s.name} className="w-full h-full object-cover" />
@@ -399,7 +399,7 @@ export default function StudentsPage() {
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           onClick={() => setViewBiodata(s)}
-                          className="px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
+                          className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors"
                           title="View & Print Structured Bio-Data"
                         >
                           📄 Bio-Data
@@ -474,7 +474,7 @@ export default function StudentsPage() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => window.print()}
-                  className="px-4 py-2 text-xs font-bold rounded-xl bg-teal-700 text-white shadow-sm hover:bg-teal-800 flex items-center gap-1.5"
+                  className="px-4 py-2 text-xs font-bold rounded-xl bg-[#0f2744] text-white shadow-sm hover:bg-[#1e40af] flex items-center gap-1.5"
                 >
                   🖨️ Print Bio-Data
                 </button>
@@ -731,7 +731,7 @@ export default function StudentsPage() {
                         accept="image/*"
                         id="edit-student-photo-upload"
                         onChange={(e) => handleImageFile(e, (url) => setEditForm({ ...editForm, photoUrl: url }))}
-                        className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer w-full"
+                        className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer w-full"
                       />
                       {editForm.photoUrl && (
                         <button

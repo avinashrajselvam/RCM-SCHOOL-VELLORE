@@ -198,7 +198,7 @@ export default function TeachersPage() {
                     <td>
                       <div className="flex items-center gap-3">
                         {/* Profile Photo */}
-                        <div className="w-10 h-10 rounded-full bg-teal-100 border border-teal-200 text-teal-800 flex items-center justify-center font-bold text-sm overflow-hidden flex-shrink-0 shadow-2xs">
+                        <div className="w-10 h-10 rounded-full bg-blue-100 border border-blue-200 text-blue-900 flex items-center justify-center font-bold text-sm overflow-hidden flex-shrink-0 shadow-2xs">
                           {teacher.photoUrl ? (
                             <img src={teacher.photoUrl} alt={teacher.name} className="w-full h-full object-cover" />
                           ) : (
@@ -214,7 +214,7 @@ export default function TeachersPage() {
                     <td className="text-slate-600 font-mono text-xs font-semibold">
                       <div>{teacher.employeeId}</div>
                       {teacher.ifhrmsId && (
-                        <div className="text-[10px] text-teal-700 font-mono font-medium">IFHRMS: {teacher.ifhrmsId}</div>
+                        <div className="text-[10px] text-blue-700 font-mono font-medium">IFHRMS: {teacher.ifhrmsId}</div>
                       )}
                     </td>
                     <td>
@@ -241,7 +241,7 @@ export default function TeachersPage() {
                       <div className="inline-flex items-center gap-2">
                         <Link
                           href={`/admin/teachers/${teacher.id}`}
-                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
+                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors"
                         >
                           Bio-Data
                         </Link>
@@ -388,7 +388,7 @@ export default function TeachersPage() {
                       accept="image/*"
                       id="edit-teacher-photo-upload"
                       onChange={(e) => handleImageFile(e, (url) => setEditForm({ ...editForm, photoUrl: url }))}
-                      className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer w-full"
+                      className="text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer w-full"
                     />
                     {editForm.photoUrl && (
                       <button
@@ -409,7 +409,7 @@ export default function TeachersPage() {
                   id="teacher-is-active"
                   checked={editForm.isActive}
                   onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })}
-                  className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
+                  className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
                 />
                 <label htmlFor="teacher-is-active" className="text-xs font-semibold text-slate-700 cursor-pointer">
                   Teacher is Active in Service

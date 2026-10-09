@@ -130,7 +130,7 @@ function NewHeadmasterForm() {
             <div>
               <label className="block font-semibold uppercase text-slate-600 mb-1 flex items-center justify-between">
                 <span>Administrative Block</span>
-                <span className="text-[10px] text-teal-700 font-bold lowercase">filters schools</span>
+                <span className="text-[10px] text-blue-700 font-bold lowercase">filters schools</span>
               </label>
               <select
                 value={selectedBlock}

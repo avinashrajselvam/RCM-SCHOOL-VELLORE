@@ -80,12 +80,12 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-4 relative font-sans">
       {/* Background Glow */}
-      <div className="absolute inset-0 bg-gradient-to-tr from-teal-950/40 via-slate-900 to-slate-950 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-tr from-blue-950/50 via-slate-900 to-[#0c2038] pointer-events-none" />
 
       <div className="card-elevated rounded-3xl w-full max-w-md p-8 bg-white shadow-2xl relative z-10 border border-slate-100">
         {/* Header */}
         <div className="flex items-center gap-3.5 mb-6 pb-5 border-b border-slate-100">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-700 to-teal-500 flex items-center justify-center flex-shrink-0 shadow-md text-white">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0f2744] to-[#1e40af] flex items-center justify-center flex-shrink-0 shadow-md text-white">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
@@ -119,7 +119,7 @@ export default function AdminLoginPage() {
                   <button
                     type="button"
                     onClick={() => setForm({ ...form, email: 'admin@rcmschools.in', password: 'Admin@123' })}
-                    className="text-[11px] font-bold text-teal-700 hover:underline"
+                    className="text-[11px] font-bold text-blue-700 hover:underline"
                   >
                     Use Admin Password
                   </button>
@@ -159,8 +159,8 @@ export default function AdminLoginPage() {
             /* STEP 2: REAL TWO FACTOR AUTHENTICATOR APP (TOTP) */
             <div className="space-y-4 pt-1">
               {/* Authenticator Card Header */}
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-teal-50 to-slate-50 border border-teal-200 text-center space-y-3 shadow-xs">
-                <div className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-teal-700 text-white shadow-sm ring-4 ring-teal-100">
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-50 to-slate-50 border border-blue-200 text-center space-y-3 shadow-xs">
+                <div className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-blue-700 text-white shadow-sm ring-4 ring-blue-100">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                   </svg>
@@ -174,7 +174,7 @@ export default function AdminLoginPage() {
 
                 {/* Real QR Code Display */}
                 {qrCode ? (
-                  <div className="bg-white p-3 rounded-2xl border border-teal-200/80 shadow-xs inline-block mx-auto">
+                  <div className="bg-white p-3 rounded-2xl border border-blue-200/80 shadow-xs inline-block mx-auto">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={qrCode}
@@ -189,24 +189,24 @@ export default function AdminLoginPage() {
                 )}
 
                 {/* Manual Setup Key Toggle */}
-                <div className="pt-2 border-t border-teal-200/70">
+                <div className="pt-2 border-t border-blue-200/70">
                   <button
                     type="button"
                     onClick={() => setShowManualKey(!showManualKey)}
-                    className="text-[11px] font-bold text-teal-800 hover:text-teal-900 underline flex items-center justify-center gap-1 mx-auto"
+                    className="text-[11px] font-bold text-blue-800 hover:text-blue-900 underline flex items-center justify-center gap-1 mx-auto"
                   >
                     {showManualKey ? 'Hide Manual Setup Key' : "Can't scan? Use manual setup key"}
                   </button>
 
                   {showManualKey && secretKey && (
-                    <div className="mt-2 p-2.5 bg-white rounded-xl border border-teal-200 text-left space-y-1">
+                    <div className="mt-2 p-2.5 bg-white rounded-xl border border-blue-200 text-left space-y-1">
                       <div className="text-[10px] uppercase font-bold text-slate-400">Account Secret Key</div>
                       <div className="flex items-center justify-between gap-2">
-                        <code className="font-mono text-xs font-bold text-teal-950 break-all select-all">{secretKey}</code>
+                        <code className="font-mono text-xs font-bold text-blue-950 break-all select-all">{secretKey}</code>
                         <button
                           type="button"
                           onClick={handleCopyKey}
-                          className="px-2 py-1 text-[11px] font-bold bg-teal-700 text-white rounded-md hover:bg-teal-800 transition-colors flex-shrink-0 shadow-2xs"
+                          className="px-2 py-1 text-[11px] font-bold bg-blue-700 text-white rounded-md hover:bg-blue-800 transition-colors flex-shrink-0 shadow-2xs"
                         >
                           {copiedKey ? '✓ Copied' : 'Copy'}
                         </button>
@@ -223,7 +223,7 @@ export default function AdminLoginPage() {
                     Enter 6-Digit Authenticator Code
                   </label>
                   <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1">
-                    <span className="inline-block w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+                    <span className="inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
                     Refreshes in {totpSecondsRemaining}s
                   </span>
                 </div>
@@ -232,7 +232,7 @@ export default function AdminLoginPage() {
                   type="text"
                   maxLength={6}
                   required
-                  className="input-field text-center text-2xl tracking-[0.6em] font-mono font-black text-slate-900 py-3 bg-slate-50 border-2 border-teal-600/40 focus:border-teal-600"
+                  className="input-field text-center text-2xl tracking-[0.6em] font-mono font-black text-slate-900 py-3 bg-slate-50 border-2 border-blue-600/40 focus:border-blue-600"
                   placeholder="000000"
                   value={form.totpCode}
                   onChange={(e) => setForm({ ...form, totpCode: e.target.value.replace(/\D/g, '') })}
@@ -284,7 +284,7 @@ export default function AdminLoginPage() {
         </form>
 
         <div className="mt-6 text-center pt-4 border-t border-slate-100">
-          <Link href="/login" className="text-xs text-slate-500 hover:text-teal-700 font-semibold">
+          <Link href="/login" className="text-xs text-slate-500 hover:text-blue-700 font-semibold">
             ← Switch to Staff / Teacher Portal
           </Link>
         </div>

@@ -304,7 +304,7 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                     <td>
                       <div className="flex items-center gap-2.5">
                         <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shadow-2xs border ${
-                          cred.role === 'HEADMASTER' ? 'bg-amber-100 text-amber-900 border-amber-200' : 'bg-teal-100 text-teal-900 border-teal-200'
+                          cred.role === 'HEADMASTER' ? 'bg-amber-100 text-amber-900 border-amber-200' : 'bg-blue-100 text-blue-900 border-blue-200'
                         }`}>
                           {cred.name.charAt(0)}
                         </div>
@@ -351,7 +351,7 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
 
                         <button
                           onClick={() => copyToClipboard(cred)}
-                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
+                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors"
                           title="Copy Login Details"
                         >
                           {copiedId === cred.userId ? '✓ Copied' : '📋 Copy'}
@@ -406,7 +406,7 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                     onClick={() => setFormRole('TEACHER')}
                     className={`p-2.5 rounded-xl border text-xs font-bold text-center transition-all ${
                       formRole === 'TEACHER'
-                        ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
+                        ? 'bg-[#0f2744] text-white border-[#0f2744] shadow-sm'
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -477,7 +477,7 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, password: generatePassword() })}
-                    className="text-[11px] font-bold text-teal-700 hover:underline"
+                    className="text-[11px] font-bold text-blue-700 hover:underline"
                   >
                     🎲 Generate Secure Password
                   </button>
@@ -553,7 +553,7 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                   <button
                     type="button"
                     onClick={() => setNewPassword(generatePassword())}
-                    className="text-[11px] font-bold text-teal-700 hover:underline"
+                    className="text-[11px] font-bold text-blue-700 hover:underline"
                   >
                     🎲 Auto Generate
                   </button>
@@ -599,7 +599,7 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => window.print()}
-                  className="px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-700 text-white shadow-2xs hover:bg-teal-800"
+                  className="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#0f2744] text-white shadow-2xs hover:bg-[#1e40af]"
                 >
                   🖨️ Print
                 </button>
@@ -617,7 +617,7 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
               <div className="text-center border-b-2 border-slate-900 pb-3">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-slate-600">R.C.M. SCHOOLS MANAGEMENT SYSTEM</p>
                 <h4 className="text-base font-black text-slate-900 uppercase">OFFICIAL PORTAL ACCESS CREDENTIALS</h4>
-                <p className="text-[11px] font-semibold text-teal-800 mt-0.5">{slipUser.cred.schoolName} (Block {slipUser.cred.blockName})</p>
+                <p className="text-[11px] font-semibold text-blue-900 mt-0.5">{slipUser.cred.schoolName} (Block {slipUser.cred.blockName})</p>
               </div>
 
               <div className="space-y-2.5 bg-white p-4 rounded-xl border border-slate-200">
@@ -627,7 +627,7 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                 </div>
                 <div className="flex justify-between border-b border-slate-100 pb-1.5">
                   <span className="text-slate-500 font-medium">Designated Role:</span>
-                  <span className="font-bold text-teal-800">{slipUser.cred.role}</span>
+                  <span className="font-bold text-blue-900">{slipUser.cred.role}</span>
                 </div>
                 <div className="flex justify-between border-b border-slate-100 pb-1.5">
                   <span className="text-slate-500 font-medium">Login User ID / Email:</span>
@@ -653,7 +653,7 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
             <div className="flex justify-end gap-2 pt-2 print:hidden">
               <button
                 onClick={() => copyToClipboard(slipUser.cred, slipUser.pass)}
-                className="px-4 py-2 text-xs font-semibold rounded-xl bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100"
+                className="px-4 py-2 text-xs font-semibold rounded-xl bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100"
               >
                 📋 Copy Text to Clipboard
               </button>

@@ -112,7 +112,7 @@ export default function HeadmasterDetailPage() {
     return (
       <div className="text-center py-12">
         <p className="text-slate-500 font-medium">Headmaster not found.</p>
-        <Link href="/admin/headmasters" className="text-teal-600 hover:underline text-sm mt-2 inline-block">
+        <Link href="/admin/headmasters" className="text-blue-600 hover:underline text-sm mt-2 inline-block">
           ← Back to Headmasters
         </Link>
       </div>
@@ -193,7 +193,7 @@ export default function HeadmasterDetailPage() {
           <div className="space-y-3.5 text-xs">
             <div>
               <p className="text-slate-400 font-semibold uppercase text-[10px]">Institutional Assignment</p>
-              <Link href={`/admin/schools/${hm.school.id}`} className="text-teal-700 font-bold hover:underline text-sm block mt-0.5">
+              <Link href={`/admin/schools/${hm.school.id}`} className="text-blue-700 font-bold hover:underline text-sm block mt-0.5">
                 {hm.school.name}
               </Link>
             </div>
@@ -295,7 +295,7 @@ export default function HeadmasterDetailPage() {
                   id="edit-hm-active"
                   checked={editForm.isActive}
                   onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })}
-                  className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
+                  className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
                 />
                 <label htmlFor="edit-hm-active" className="text-xs font-semibold text-slate-700 cursor-pointer">
                   Headmaster is Active
