@@ -362,42 +362,60 @@ export default function TeacherDashboard() {
       {/* ─────────────────────────────────────────────────────────────
           LEFT SIDEBAR (Admin/HM Darker slate-100 Contrast Theme)
          ───────────────────────────────────────────────────────────── */}
+      {/* ─────────────────────────────────────────────────────────────
+          LEFT SIDEBAR (Royal Blue Theme)
+         ───────────────────────────────────────────────────────────── */}
       <aside
         className={`
-          fixed lg:static inset-y-0 left-0 z-50 flex flex-col transition-all duration-300 ease-in-out bg-slate-100 border-r border-slate-200
+          fixed lg:static inset-y-0 left-0 z-50 flex flex-col transition-all duration-300 ease-in-out bg-[#0f2744] text-white border-r border-[#1a3a60]
           ${mobileOpen ? 'translate-x-0 w-64 shadow-2xl' : '-translate-x-full lg:translate-x-0'}
           ${sidebarOpen ? 'lg:w-64' : 'lg:w-20'}
         `}
-        style={{ boxShadow: '2px 0 12px rgba(0,0,0,0.04)' }}
+        style={{ boxShadow: '4px 0 20px rgba(11,27,48,0.25)' }}
       >
         {/* Brand Header */}
-        <div className="flex items-center justify-between p-4 border-b border-slate-200 min-h-[64px]">
-          <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-800 to-teal-600 flex items-center justify-center flex-shrink-0 shadow-sm text-white font-black text-base">
-              🎓
-            </div>
-            {(sidebarOpen || mobileOpen) && (
-              <div className="overflow-hidden transition-all duration-200">
-                <p className="text-slate-900 font-extrabold text-sm tracking-tight leading-tight">RCM Schools</p>
-                <p className="text-teal-700 text-[11px] font-bold tracking-wide uppercase">Teacher Portal</p>
+        <div className="flex flex-col p-4 border-b border-white/10 bg-[#0c2038]">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3 overflow-hidden">
+              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0 text-xl shadow-inner">
+                ✝️
               </div>
-            )}
+              {(sidebarOpen || mobileOpen) && (
+                <div className="overflow-hidden transition-all duration-200">
+                  <p className="text-white font-extrabold text-sm tracking-tight leading-tight">RCM Schools</p>
+                  <p className="text-blue-300 text-[10px] font-semibold tracking-wide uppercase">Teacher Portal</p>
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition-colors"
+              title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            >
+              <svg className={`w-4 h-4 transform transition-transform duration-200 ${!sidebarOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+              </svg>
+            </button>
           </div>
 
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200 transition-colors"
-            title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={sidebarOpen ? 'M11 19l-7-7 7-7m8 14l-7-7 7-7' : 'M13 5l7 7-7 7M5 5l7 7-7 7'} />
-            </svg>
-          </button>
+          {/* Teacher Profile Badge */}
+          {(sidebarOpen || mobileOpen) && (
+            <div className="mt-3.5 flex items-center gap-3 p-2.5 rounded-xl bg-white/5 border border-white/10 shadow-inner">
+              <div className="w-8 h-8 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center font-black text-xs shadow-sm flex-shrink-0">
+                {teacher?.name?.charAt(0) || 'T'}
+              </div>
+              <div className="overflow-hidden">
+                <p className="text-white font-bold text-xs truncate">{teacher?.name}</p>
+                <p className="text-amber-400 text-[9.5px] font-extrabold uppercase tracking-wider font-mono">{teacher?.employeeId}</p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Navigation Items */}
         <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto custom-scrollbar">
-          <p className={`text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-3 py-1 ${!sidebarOpen && !mobileOpen ? 'hidden' : 'block'}`}>
+          <p className={`text-[10px] font-extrabold uppercase tracking-wider text-blue-300/60 px-3 py-1 ${!sidebarOpen && !mobileOpen ? 'hidden' : 'block'}`}>
             Teacher Navigation
           </p>
 
@@ -413,8 +431,8 @@ export default function TeacherDashboard() {
                 className={`
                   w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-left
                   ${isActive
-                    ? 'bg-teal-700 text-white shadow-sm font-extrabold'
-                    : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-900'
+                    ? 'bg-amber-400 text-slate-900 shadow-md font-extrabold scale-[1.01]'
+                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
                   }
                 `}
                 title={!sidebarOpen ? item.label : undefined}
@@ -426,7 +444,7 @@ export default function TeacherDashboard() {
                 {(sidebarOpen || mobileOpen) && item.count !== undefined && (
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+                      isActive ? 'bg-slate-900 text-white' : 'bg-white/10 text-white'
                     }`}
                   >
                     {item.count}
@@ -437,32 +455,21 @@ export default function TeacherDashboard() {
           })}
         </nav>
 
-        {/* Bottom Faculty Card in Sidebar */}
-        <div className="p-3 border-t border-slate-200 bg-slate-50/80">
-          <div className="flex items-center gap-3 p-2 rounded-xl bg-white border border-slate-200 shadow-2xs">
-            <div className="w-9 h-9 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-2xs overflow-hidden">
-              {teacher?.photoUrl ? (
-                <img src={teacher.photoUrl} alt={teacher.name} className="w-full h-full object-cover" />
-              ) : (
-                teacher?.name.charAt(0) || 'T'
-              )}
-            </div>
-            {(sidebarOpen || mobileOpen) && (
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-slate-900 truncate">{teacher?.name}</p>
-                <p className="text-[10px] text-slate-500 font-mono truncate">{teacher?.employeeId}</p>
-              </div>
-            )}
-          </div>
-
-          {(sidebarOpen || mobileOpen) && (
-            <button
-              onClick={handleLogout}
-              className="mt-2 w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 rounded-xl border border-transparent hover:border-red-200 transition-colors"
-            >
-              <span>🚪</span> Sign Out
-            </button>
-          )}
+        {/* Bottom Sign Out Section */}
+        <div className="p-3 border-t border-white/10 bg-[#0c2038]">
+          <button
+            onClick={handleLogout}
+            className={`
+              w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-red-300 hover:text-white hover:bg-red-500/20 transition-colors
+              ${!sidebarOpen && !mobileOpen ? 'justify-center px-0' : ''}
+            `}
+            title="Sign Out"
+          >
+            <svg className="w-4 h-4 flex-shrink-0 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            {(sidebarOpen || mobileOpen) && <span>Sign Out</span>}
+          </button>
         </div>
       </aside>
 
@@ -486,7 +493,9 @@ export default function TeacherDashboard() {
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
                 <span>Teacher Portal</span>
                 <span>/</span>
-                <span className="text-teal-800 font-bold">{navItems.find((n) => n.key === activeTab)?.label}</span>
+                <span className="text-slate-800 font-bold bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md text-amber-900">
+                  {navItems.find((n) => n.key === activeTab)?.label}
+                </span>
               </div>
               <p className="text-xs text-slate-400 font-medium hidden sm:block">
                 {school?.name} {block ? `• Block ${block.name}` : ''}
@@ -532,8 +541,8 @@ export default function TeacherDashboard() {
              ═══════════════════════════════════════════════════════════ */}
           {activeTab === 'OVERVIEW' && (
             <div className="space-y-6">
-              {/* Executive Welcome Hero Banner */}
-              <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-teal-800 via-teal-700 to-teal-900 text-white shadow-md border border-teal-900/20 relative overflow-hidden">
+              {/* Executive Welcome Hero Banner with Royal Blue Theme */}
+              <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#0f2744] via-[#143258] to-[#0c2038] text-white shadow-md border border-white/10 relative overflow-hidden">
                 <div className="absolute right-0 top-0 translate-x-8 -translate-y-8 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none" />
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -547,11 +556,11 @@ export default function TeacherDashboard() {
                     </div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[11px] font-bold bg-white/20 text-teal-100 px-3 py-0.5 rounded-full uppercase tracking-wider border border-white/10">
+                        <span className="text-[11px] font-bold bg-amber-400 text-slate-900 px-3 py-0.5 rounded-full uppercase tracking-wider">
                           {teacher?.designation || 'Faculty Member'}
                         </span>
                         {teacher?.subjectSpecialization && (
-                          <span className="text-[11px] font-semibold bg-emerald-500/20 text-emerald-100 px-3 py-0.5 rounded-full">
+                          <span className="text-[11px] font-semibold bg-white/20 text-white px-3 py-0.5 rounded-full">
                             {teacher.subjectSpecialization}
                           </span>
                         )}
@@ -559,7 +568,7 @@ export default function TeacherDashboard() {
                       <h1 className="text-2xl sm:text-3xl font-black mt-2 text-white tracking-tight">
                         {teacher?.name}
                       </h1>
-                      <p className="text-teal-100 text-xs sm:text-sm mt-1 font-medium flex items-center gap-2">
+                      <p className="text-blue-100 text-xs sm:text-sm mt-1 font-medium flex items-center gap-2">
                         <span>🏫 {school?.name || 'School Not Assigned'}</span>
                         {block && <span>• Block {block.name}</span>}
                       </p>
@@ -568,26 +577,28 @@ export default function TeacherDashboard() {
 
                   <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 bg-white/10 p-4 rounded-2xl border border-white/10 backdrop-blur-xs min-w-[200px]">
                     <div>
-                      <p className="text-[10px] text-teal-200 font-bold uppercase tracking-wider">Employee ID</p>
+                      <p className="text-[10px] text-blue-200 font-bold uppercase tracking-wider">Employee ID</p>
                       <p className="font-mono text-sm font-extrabold text-white mt-0.5">{teacher?.employeeId}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-teal-200 font-bold uppercase tracking-wider">Registered Email</p>
+                      <p className="text-[10px] text-blue-200 font-bold uppercase tracking-wider">Registered Email</p>
                       <p className="font-mono text-xs text-white/90 truncate mt-0.5">{user?.email}</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* 4 Top KPI Metric Cards */}
+              {/* 4 Top KPI Metric Cards with Color Top Lines */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="card-clean rounded-2xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
-                  <div className="flex items-center justify-between">
+                {/* Card 1: Today's Presence (Teal Top Line) */}
+                <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between relative overflow-hidden">
+                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-teal-500 rounded-t-2xl" />
+                  <div className="flex items-center justify-between pt-1">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Today's Presence</p>
                     <span className="text-xl">{todayRecord ? '🟢' : '⚪'}</span>
                   </div>
                   <div className="mt-3">
-                    <p className="text-xl font-extrabold text-slate-900">
+                    <p className="text-xl font-black text-slate-900">
                       {todayRecord ? todayRecord.status : 'Not Marked'}
                     </p>
                     <p className="text-xs text-slate-500 mt-0.5 font-medium">
@@ -598,37 +609,43 @@ export default function TeacherDashboard() {
                   </div>
                 </div>
 
-                <div className="card-clean rounded-2xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
-                  <div className="flex items-center justify-between">
+                {/* Card 2: 30-Day Attendance (Emerald Top Line) */}
+                <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between relative overflow-hidden">
+                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-emerald-500 rounded-t-2xl" />
+                  <div className="flex items-center justify-between pt-1">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">30-Day Attendance</p>
                     <span className="text-xl">📈</span>
                   </div>
                   <div className="mt-3">
-                    <p className="text-2xl font-extrabold text-teal-800">{attendanceRate}%</p>
+                    <p className="text-2xl font-black text-emerald-700">{attendanceRate}%</p>
                     <div className="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
-                      <div className="bg-teal-700 h-full rounded-full" style={{ width: `${attendanceRate}%` }} />
+                      <div className="bg-emerald-600 h-full rounded-full" style={{ width: `${attendanceRate}%` }} />
                     </div>
                   </div>
                 </div>
 
-                <div className="card-clean rounded-2xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
-                  <div className="flex items-center justify-between">
+                {/* Card 3: Service Documents (Blue Top Line) */}
+                <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between relative overflow-hidden">
+                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-blue-500 rounded-t-2xl" />
+                  <div className="flex items-center justify-between pt-1">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Service Documents</p>
                     <span className="text-xl">📁</span>
                   </div>
                   <div className="mt-3">
-                    <p className="text-2xl font-extrabold text-slate-900">{documents.length}</p>
+                    <p className="text-2xl font-black text-slate-900">{documents.length}</p>
                     <p className="text-xs text-slate-500 mt-0.5 font-medium">Verified certificates on file</p>
                   </div>
                 </div>
 
-                <div className="card-clean rounded-2xl p-5 border border-slate-200 shadow-2xs flex flex-col justify-between">
-                  <div className="flex items-center justify-between">
+                {/* Card 4: School Geofence (Amber Top Line) */}
+                <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between relative overflow-hidden">
+                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-amber-400 rounded-t-2xl" />
+                  <div className="flex items-center justify-between pt-1">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">School Geofence</p>
                     <span className="text-xl">📍</span>
                   </div>
                   <div className="mt-3">
-                    <p className="text-2xl font-extrabold text-slate-900">{school?.attendanceRadius || 100}m</p>
+                    <p className="text-2xl font-black text-slate-900">{school?.attendanceRadius || 100}m</p>
                     <p className="text-xs text-slate-500 mt-0.5 font-medium">Designated GPS radius</p>
                   </div>
                 </div>

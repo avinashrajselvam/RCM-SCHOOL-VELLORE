@@ -660,54 +660,67 @@ export default function HeadmasterDashboard() {
       ───────────────────────────────────────────────────────────── */}
       <aside
         className={`
-          fixed lg:static inset-y-0 left-0 z-50 flex flex-col transition-all duration-300 ease-in-out bg-slate-100 border-r border-slate-200
+          fixed lg:static inset-y-0 left-0 z-50 flex flex-col transition-all duration-300 ease-in-out bg-[#0f2744] text-white border-r border-[#1a3a60]
           ${mobileOpen ? 'translate-x-0 w-64 shadow-2xl' : '-translate-x-full lg:translate-x-0'}
           ${sidebarOpen ? 'lg:w-64' : 'lg:w-20'}
         `}
-        style={{ boxShadow: '2px 0 12px rgba(0,0,0,0.04)' }}
+        style={{ boxShadow: '4px 0 20px rgba(11,27,48,0.25)' }}
       >
         {/* Brand Header */}
-        <div className="flex items-center justify-between p-4 border-b border-slate-200 min-h-[64px]">
-          <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-teal-700 to-teal-500 flex items-center justify-center flex-shrink-0 shadow-sm text-white font-bold">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5zM12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-              </svg>
-            </div>
-            {(sidebarOpen || mobileOpen) && (
-              <div className="overflow-hidden transition-all duration-200">
-                <p className="text-slate-900 font-bold text-sm tracking-tight leading-tight">RCM Schools</p>
-                <p className="text-teal-700 text-[11px] font-semibold tracking-wide uppercase">Headmaster Portal</p>
+        <div className="flex flex-col p-4 border-b border-white/10 bg-[#0c2038]">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3 overflow-hidden">
+              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0 text-xl shadow-inner">
+                ✝️
               </div>
-            )}
+              {(sidebarOpen || mobileOpen) && (
+                <div className="overflow-hidden transition-all duration-200">
+                  <p className="text-white font-extrabold text-sm tracking-tight leading-tight">RCM Schools</p>
+                  <p className="text-blue-300 text-[10px] font-semibold tracking-wide uppercase">Headmaster Portal</p>
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Sidebar Collapse Toggle */}
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition-colors"
+              title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            >
+              <svg className={`w-4 h-4 transform transition-transform duration-200 ${!sidebarOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+              </svg>
+            </button>
+
+            {/* Mobile Close Button */}
+            <button
+              onClick={() => setMobileOpen(false)}
+              className="lg:hidden p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
 
-          {/* Desktop Sidebar Collapse Toggle */}
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition-colors"
-            title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-          >
-            <svg className={`w-4 h-4 transform transition-transform duration-200 ${!sidebarOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
-            </svg>
-          </button>
-
-          {/* Mobile Close Button */}
-          <button
-            onClick={() => setMobileOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/70"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+          {/* Headmaster Profile Pill */}
+          {(sidebarOpen || mobileOpen) && (
+            <div className="mt-3.5 flex items-center gap-3 p-2.5 rounded-xl bg-white/5 border border-white/10 shadow-inner">
+              <div className="w-8 h-8 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center font-black text-xs shadow-sm flex-shrink-0">
+                {headmaster.name.charAt(0)}
+              </div>
+              <div className="overflow-hidden">
+                <p className="text-white font-bold text-xs truncate">{headmaster.name}</p>
+                <p className="text-amber-400 text-[9.5px] font-extrabold uppercase tracking-wider">HEADMASTER</p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Left Sidebar Tabs Navigation */}
         <nav className="flex-1 overflow-y-auto p-3 space-y-1.5 custom-scrollbar">
           {(sidebarOpen || mobileOpen) && (
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 mb-2 mt-1">
+            <p className="text-[10px] font-extrabold text-blue-300/60 uppercase tracking-wider px-3 mb-1 mt-1">
               Main Menu
             </p>
           )}
@@ -721,10 +734,10 @@ export default function HeadmasterDashboard() {
                   setMobileOpen(false)
                 }}
                 className={`
-                  w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 text-left
+                  w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-150 text-left
                   ${isActive
-                    ? 'bg-teal-700 text-white shadow-sm shadow-teal-700/25 font-semibold'
-                    : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-900'}
+                    ? 'bg-amber-400 text-slate-900 shadow-md font-extrabold scale-[1.01]'
+                    : 'text-slate-200 hover:bg-white/10 hover:text-white'}
                   ${!sidebarOpen && !mobileOpen ? 'justify-center px-0' : ''}
                 `}
                 title={!sidebarOpen && !mobileOpen ? item.label : undefined}
@@ -736,7 +749,7 @@ export default function HeadmasterDashboard() {
                   </div>
                 )}
                 {isActive && (sidebarOpen || mobileOpen) && item.id === 'documents' && (
-                  <span className="ml-auto text-[10px] bg-teal-600 text-white px-2 py-0.5 rounded-full font-bold">
+                  <span className="ml-auto text-[10px] bg-slate-900 text-white px-2 py-0.5 rounded-full font-bold">
                     Upload
                   </span>
                 )}
@@ -746,27 +759,16 @@ export default function HeadmasterDashboard() {
         </nav>
 
         {/* User Profile & Sign Out Section */}
-        <div className="p-3 border-t border-slate-200 bg-slate-200/40 space-y-1">
-          {(sidebarOpen || mobileOpen) && (
-            <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-white border border-slate-200 mb-2 shadow-2xs">
-              <div className="w-8 h-8 rounded-full bg-teal-100 border border-teal-200 flex items-center justify-center flex-shrink-0 text-teal-800 text-xs font-bold">
-                {headmaster.name.charAt(0)}
-              </div>
-              <div className="overflow-hidden">
-                <p className="text-slate-800 text-xs font-bold truncate">{headmaster.name}</p>
-                <p className="text-slate-500 text-[10px] truncate">Headmaster • Block {school.blockName}</p>
-              </div>
-            </div>
-          )}
+        <div className="p-3 border-t border-white/10 bg-[#0c2038]">
           <button
             onClick={handleLogout}
             className={`
-              w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-100/60 transition-colors
+              w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-red-300 hover:text-white hover:bg-red-500/20 transition-colors
               ${!sidebarOpen && !mobileOpen ? 'justify-center px-0' : ''}
             `}
             title="Sign Out"
           >
-            <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 flex-shrink-0 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
             {(sidebarOpen || mobileOpen) && <span>Sign Out</span>}
@@ -838,30 +840,30 @@ export default function HeadmasterDashboard() {
             ───────────────────────────────────────────────────────────── */}
             {activeTab === 'dashboard' && (
               <div className="space-y-6">
-                {/* Hero Banner with Teal Admin Theme */}
-                <div className="rounded-3xl p-6 bg-gradient-to-r from-teal-800 via-teal-700 to-teal-900 text-white shadow-lg relative overflow-hidden">
+                {/* Hero Banner with Royal Blue Theme */}
+                <div className="rounded-3xl p-6 bg-gradient-to-r from-[#0f2744] via-[#143258] to-[#0c2038] text-white shadow-lg relative overflow-hidden">
                   <div className="absolute top-0 right-0 -mt-8 -mr-8 w-56 h-56 rounded-full bg-white/5 pointer-events-none" />
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-bold bg-white/20 text-white px-3 py-0.5 rounded-full uppercase tracking-wider backdrop-blur-xs">
+                        <span className="text-xs font-bold bg-amber-400 text-slate-900 px-3 py-0.5 rounded-full uppercase tracking-wider">
                           Block {school.blockName}
                         </span>
-                        <span className="text-xs font-mono text-teal-200 bg-teal-950/40 px-2.5 py-0.5 rounded-md">
+                        <span className="text-xs font-mono text-blue-200 bg-white/10 px-2.5 py-0.5 rounded-md">
                           UDISE: {school.udiseCode || '33240100101'}
                         </span>
                       </div>
                       <h2 className="text-2xl sm:text-3xl font-black mt-2 text-white tracking-tight">{school.name}</h2>
-                      <p className="text-teal-100 text-xs sm:text-sm mt-1">
+                      <p className="text-blue-100 text-xs sm:text-sm mt-1">
                         {school.address ? `${school.address}, ` : ''}Vellore District • GPS Geofence Radius: {school.attendanceRadius}m
                       </p>
                     </div>
 
                     <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/15 text-right">
                       <div>
-                        <p className="text-[11px] text-teal-200 uppercase font-bold tracking-wider">Today's Staff Presence</p>
+                        <p className="text-[11px] text-blue-200 uppercase font-bold tracking-wider">Today's Staff Presence</p>
                         <p className="text-3xl font-black text-white">{attendanceRate}%</p>
-                        <p className="text-[10px] text-teal-200">{stats.presentToday + stats.lateToday} of {stats.totalTeachers} Staff Present</p>
+                        <p className="text-[10px] text-blue-200">{stats.presentToday + stats.lateToday} of {stats.totalTeachers} Staff Present</p>
                       </div>
                       <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center text-2xl font-bold shadow-xs">
                         ✓
@@ -870,54 +872,62 @@ export default function HeadmasterDashboard() {
                   </div>
                 </div>
 
-                {/* 4 Summary Metric Cards */}
+                {/* 4 Summary Metric Cards with Color Top Line */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  {/* Card 1: Teachers (Emerald Top Line) */}
                   <div
                     onClick={() => setActiveTab('teachers')}
-                    className="card-clean rounded-2xl p-5 border-l-4 border-l-teal-600 cursor-pointer hover:shadow-md transition-all group"
+                    className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-emerald-400 hover:shadow-md cursor-pointer transition-all group relative overflow-hidden"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="absolute top-0 left-0 right-0 h-1.5 bg-emerald-500 rounded-t-2xl" />
+                    <div className="flex items-center justify-between pt-1">
                       <p className="text-xs text-slate-500 font-bold uppercase">Total Teachers</p>
                       <span className="text-lg group-hover:scale-110 transition-transform">👨‍🏫</span>
                     </div>
-                    <p className="text-3xl font-black text-slate-800 mt-1">{stats.totalTeachers}</p>
-                    <p className="text-xs text-teal-700 font-semibold mt-1">Assigned faculty →</p>
+                    <p className="text-3xl font-black text-slate-900 mt-1">{stats.totalTeachers}</p>
+                    <p className="text-xs text-emerald-600 font-bold mt-1">Assigned faculty →</p>
                   </div>
 
+                  {/* Card 2: Attendance (Teal Top Line) */}
                   <div
                     onClick={() => setActiveTab('attendance')}
-                    className="card-clean rounded-2xl p-5 border-l-4 border-l-emerald-600 cursor-pointer hover:shadow-md transition-all group"
+                    className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-teal-400 hover:shadow-md cursor-pointer transition-all group relative overflow-hidden"
                   >
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs text-emerald-700 font-bold uppercase">Present Today</p>
+                    <div className="absolute top-0 left-0 right-0 h-1.5 bg-teal-500 rounded-t-2xl" />
+                    <div className="flex items-center justify-between pt-1">
+                      <p className="text-xs text-teal-700 font-bold uppercase">Present Today</p>
                       <span className="text-lg group-hover:scale-110 transition-transform">📍</span>
                     </div>
-                    <p className="text-3xl font-black text-emerald-700 mt-1">{stats.presentToday + stats.lateToday}</p>
+                    <p className="text-3xl font-black text-teal-700 mt-1">{stats.presentToday + stats.lateToday}</p>
                     <p className="text-xs text-slate-400 mt-1">{stats.lateToday} marked late</p>
                   </div>
 
+                  {/* Card 3: Students (Purple Top Line) */}
                   <div
                     onClick={() => setActiveTab('students')}
-                    className="card-clean rounded-2xl p-5 border-l-4 border-l-purple-600 cursor-pointer hover:shadow-md transition-all group"
+                    className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-purple-400 hover:shadow-md cursor-pointer transition-all group relative overflow-hidden"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="absolute top-0 left-0 right-0 h-1.5 bg-purple-500 rounded-t-2xl" />
+                    <div className="flex items-center justify-between pt-1">
                       <p className="text-xs text-purple-700 font-bold uppercase">Total Students</p>
                       <span className="text-lg group-hover:scale-110 transition-transform">🎓</span>
                     </div>
                     <p className="text-3xl font-black text-purple-700 mt-1">{stats.totalStudents}</p>
-                    <p className="text-xs text-purple-700 font-semibold mt-1">Manage biodata →</p>
+                    <p className="text-xs text-purple-600 font-bold mt-1">Manage biodata →</p>
                   </div>
 
+                  {/* Card 4: Documents (Amber Top Line) */}
                   <div
                     onClick={() => setActiveTab('documents')}
-                    className="card-clean rounded-2xl p-5 border-l-4 border-l-teal-700 cursor-pointer hover:shadow-md transition-all group"
+                    className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-amber-400 hover:shadow-md cursor-pointer transition-all group relative overflow-hidden"
                   >
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs text-teal-800 font-bold uppercase">Documents</p>
+                    <div className="absolute top-0 left-0 right-0 h-1.5 bg-amber-400 rounded-t-2xl" />
+                    <div className="flex items-center justify-between pt-1">
+                      <p className="text-xs text-amber-800 font-bold uppercase">Documents</p>
                       <span className="text-lg group-hover:scale-110 transition-transform">📁</span>
                     </div>
-                    <p className="text-3xl font-black text-teal-800 mt-1">{docData?.stats?.completedMandatory ?? 6} / {docData?.stats?.totalMandatory ?? 8}</p>
-                    <p className="text-xs text-teal-700 font-semibold mt-1">Check compliance →</p>
+                    <p className="text-3xl font-black text-amber-700 mt-1">{docData?.stats?.completedMandatory ?? 6} / {docData?.stats?.totalMandatory ?? 8}</p>
+                    <p className="text-xs text-amber-600 font-bold mt-1">Check compliance →</p>
                   </div>
                 </div>
 

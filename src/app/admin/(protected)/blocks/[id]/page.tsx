@@ -174,83 +174,87 @@ export default function BlockDetailPage() {
 
       {/* DASHBOARD STAT BOXES */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {/* Box 1: Total Schools */}
-        <div className="card-clean rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-teal-400 hover:shadow-md transition-all group flex flex-col justify-between">
-          <div className="flex items-start justify-between">
+        {/* Box 1: Total Schools (Blue Top Line) */}
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-blue-400 hover:shadow-md transition-all group flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-blue-500 rounded-t-2xl" />
+          <div className="flex items-start justify-between pt-1">
             <div>
-              <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">Total Schools</p>
-              <p className="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">{totalSchools}</p>
+              <p className="text-3xl font-black text-slate-900 tracking-tight">{totalSchools}</p>
+              <p className="text-slate-500 text-xs font-semibold mt-1">Total Schools</p>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-2xl text-teal-700 shadow-2xs group-hover:scale-105 transition-transform">
+            <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-xl text-blue-600 shadow-2xs group-hover:scale-105 transition-transform">
               🏫
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
             <span className="text-slate-500 font-medium">In Block {block.name}</span>
-            <span className="text-teal-700 font-bold group-hover:translate-x-0.5 transition-transform">
+            <span className="text-blue-600 font-bold group-hover:translate-x-0.5 transition-transform">
               View roster ↓
             </span>
           </div>
         </div>
 
-        {/* Box 2: Total Teachers */}
+        {/* Box 2: Total Teachers (Green Top Line) */}
         <Link
           href={`/admin/teachers`}
-          className="card-clean rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-indigo-400 hover:shadow-md transition-all group flex flex-col justify-between cursor-pointer"
+          className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-emerald-400 hover:shadow-md transition-all group flex flex-col justify-between cursor-pointer relative overflow-hidden"
         >
-          <div className="flex items-start justify-between">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-emerald-500 rounded-t-2xl" />
+          <div className="flex items-start justify-between pt-1">
             <div>
-              <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">Assigned Teachers</p>
-              <p className="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">{totalTeachers}</p>
+              <p className="text-3xl font-black text-slate-900 tracking-tight">{totalTeachers}</p>
+              <p className="text-slate-500 text-xs font-semibold mt-1">Assigned Teachers</p>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-2xl text-indigo-700 shadow-2xs group-hover:scale-105 transition-transform">
+            <div className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-xl text-emerald-600 shadow-2xs group-hover:scale-105 transition-transform">
               👨‍🏫
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
             <span className="text-slate-500 font-medium">Active Teaching Staff</span>
-            <span className="text-indigo-700 font-bold group-hover:translate-x-0.5 transition-transform">
+            <span className="text-emerald-600 font-bold group-hover:translate-x-0.5 transition-transform">
               All teachers →
             </span>
           </div>
         </Link>
 
-        {/* Box 3: Total Students */}
+        {/* Box 3: Total Students (Purple Top Line) */}
         <Link
           href={`/admin/students`}
-          className="card-clean rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-purple-400 hover:shadow-md transition-all group flex flex-col justify-between cursor-pointer"
+          className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-purple-400 hover:shadow-md transition-all group flex flex-col justify-between cursor-pointer relative overflow-hidden"
         >
-          <div className="flex items-start justify-between">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-purple-500 rounded-t-2xl" />
+          <div className="flex items-start justify-between pt-1">
             <div>
-              <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">Enrolled Students</p>
-              <p className="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">{totalStudents}</p>
+              <p className="text-3xl font-black text-slate-900 tracking-tight">{totalStudents}</p>
+              <p className="text-slate-500 text-xs font-semibold mt-1">Enrolled Students</p>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-center text-2xl text-purple-700 shadow-2xs group-hover:scale-105 transition-transform">
+            <div className="w-11 h-11 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-xl text-purple-600 shadow-2xs group-hover:scale-105 transition-transform">
               🎓
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
             <span className="text-slate-500 font-medium">Classes 1–12</span>
-            <span className="text-purple-700 font-bold group-hover:translate-x-0.5 transition-transform">
+            <span className="text-purple-600 font-bold group-hover:translate-x-0.5 transition-transform">
               Student list →
             </span>
           </div>
         </Link>
 
-        {/* Box 4: Headmaster Leadership Coverage */}
+        {/* Box 4: Headmasters (Amber Top Line) */}
         <Link
           href={`/admin/headmasters`}
-          className="card-clean rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-amber-400 hover:shadow-md transition-all group flex flex-col justify-between cursor-pointer"
+          className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-amber-400 hover:shadow-md transition-all group flex flex-col justify-between cursor-pointer relative overflow-hidden"
         >
-          <div className="flex items-start justify-between">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-amber-400 rounded-t-2xl" />
+          <div className="flex items-start justify-between pt-1">
             <div>
-              <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">Headmasters</p>
-              <p className="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">
+              <p className="text-3xl font-black text-slate-900 tracking-tight">
                 {headmasterAssignedCount}
-                <span className="text-base font-medium text-slate-400">/{totalSchools}</span>
+                <span className="text-base font-bold text-slate-400">/{totalSchools}</span>
               </p>
+              <p className="text-slate-500 text-xs font-semibold mt-1">Headmasters</p>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl text-amber-700 shadow-2xs group-hover:scale-105 transition-transform">
+            <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-xl text-amber-600 shadow-2xs group-hover:scale-105 transition-transform">
               👔
             </div>
           </div>
@@ -258,7 +262,7 @@ export default function BlockDetailPage() {
             <span className="text-slate-500 font-medium">
               {headmasterAssignedCount === totalSchools && totalSchools > 0 ? '✓ 100% Assigned' : 'Institutions Covered'}
             </span>
-            <span className="text-amber-700 font-bold group-hover:translate-x-0.5 transition-transform">
+            <span className="text-amber-600 font-bold group-hover:translate-x-0.5 transition-transform">
               Headmasters →
             </span>
           </div>

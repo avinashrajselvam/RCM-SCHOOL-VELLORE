@@ -261,12 +261,13 @@ export default function SchoolDetailPage() {
         {/* Box 1: Teachers */}
         <div
           onClick={() => setActiveTab('teachers')}
-          className={`card-clean rounded-2xl p-5 border transition-all cursor-pointer shadow-xs hover:shadow-md flex flex-col justify-between ${
+          className={`relative overflow-hidden bg-white rounded-2xl p-5 border transition-all cursor-pointer shadow-xs hover:shadow-md flex flex-col justify-between ${
             activeTab === 'teachers'
               ? 'border-indigo-500 bg-indigo-50/40 ring-2 ring-indigo-500/20'
               : 'border-slate-200 hover:border-indigo-300'
           }`}
         >
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-indigo-500 rounded-t-2xl" />
           <div className="flex items-start justify-between">
             <div>
               <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">Assigned Teachers</p>
@@ -287,12 +288,13 @@ export default function SchoolDetailPage() {
         {/* Box 2: Students */}
         <div
           onClick={() => setActiveTab('students')}
-          className={`card-clean rounded-2xl p-5 border transition-all cursor-pointer shadow-xs hover:shadow-md flex flex-col justify-between ${
+          className={`relative overflow-hidden bg-white rounded-2xl p-5 border transition-all cursor-pointer shadow-xs hover:shadow-md flex flex-col justify-between ${
             activeTab === 'students'
               ? 'border-purple-500 bg-purple-50/40 ring-2 ring-purple-500/20'
               : 'border-slate-200 hover:border-purple-300'
           }`}
         >
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-purple-500 rounded-t-2xl" />
           <div className="flex items-start justify-between">
             <div>
               <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">Enrolled Students</p>
@@ -313,7 +315,8 @@ export default function SchoolDetailPage() {
         </div>
 
         {/* Box 3: Documents */}
-        <div className="card-clean rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-teal-400 hover:shadow-md transition-all flex flex-col justify-between">
+        <div className="relative overflow-hidden bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-amber-500 rounded-t-2xl" />
           <div className="flex items-start justify-between">
             <div>
               <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">School Documents</p>
@@ -321,18 +324,19 @@ export default function SchoolDetailPage() {
                 {school._count?.schoolDocuments ?? 0}
               </p>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-2xl text-teal-700 shadow-2xs">
+            <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl text-amber-700 shadow-2xs">
               📁
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
             <span className="text-slate-500 font-medium">Digital Records</span>
-            <span className="text-teal-700 font-bold">Secure Vault</span>
+            <span className="text-amber-700 font-bold">Secure Vault</span>
           </div>
         </div>
 
         {/* Box 4: GPS Radius */}
-        <div className="card-clean rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-emerald-400 hover:shadow-md transition-all flex flex-col justify-between">
+        <div className="relative overflow-hidden bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-emerald-400 hover:shadow-md transition-all flex flex-col justify-between">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-emerald-500 rounded-t-2xl" />
           <div className="flex items-start justify-between">
             <div>
               <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">GPS Attendance</p>

@@ -76,56 +76,69 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Sidebar (Responsive: sliding drawer on mobile, collapsible on desktop) */}
       <aside
         className={`
-          fixed lg:static inset-y-0 left-0 z-50 flex flex-col transition-all duration-300 ease-in-out bg-slate-100 border-r border-slate-200
+          fixed lg:static inset-y-0 left-0 z-50 flex flex-col transition-all duration-300 ease-in-out bg-[#0f2744] text-white border-r border-[#1a3a60]
           ${mobileOpen ? 'translate-x-0 w-64 shadow-2xl' : '-translate-x-full lg:translate-x-0'}
           ${sidebarOpen ? 'lg:w-64' : 'lg:w-20'}
         `}
-        style={{ boxShadow: '2px 0 12px rgba(0,0,0,0.04)' }}
+        style={{ boxShadow: '4px 0 20px rgba(11,27,48,0.25)' }}
       >
-        {/* Logo & Brand Header */}
-        <div className="flex items-center justify-between p-4 border-b border-slate-200 min-h-[64px]">
-          <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-teal-700 to-teal-500 flex items-center justify-center flex-shrink-0 shadow-sm text-white font-bold">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5zM12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-              </svg>
-            </div>
-            {(sidebarOpen || mobileOpen) && (
-              <div className="overflow-hidden transition-all duration-200">
-                <p className="text-slate-900 font-bold text-sm tracking-tight leading-tight">RCM Schools</p>
-                <p className="text-teal-700 text-[11px] font-semibold tracking-wide uppercase">Admin Portal</p>
+        {/* Logo & School Header */}
+        <div className="flex flex-col p-4 border-b border-white/10 bg-[#0c2038]">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3 overflow-hidden">
+              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0 text-xl shadow-inner">
+                ✝️
               </div>
-            )}
+              {(sidebarOpen || mobileOpen) && (
+                <div className="overflow-hidden transition-all duration-200">
+                  <p className="text-white font-extrabold text-sm tracking-tight leading-tight">RCM Schools</p>
+                  <p className="text-blue-300 text-[10px] font-semibold tracking-wide uppercase">Diocese of Vellore</p>
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Collapse Toggle */}
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition-colors"
+              title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            >
+              <svg className={`w-4 h-4 transform transition-transform duration-200 ${!sidebarOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+              </svg>
+            </button>
+
+            {/* Mobile Close Button */}
+            <button
+              onClick={() => setMobileOpen(false)}
+              className="lg:hidden p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
 
-          {/* Desktop Collapse Toggle */}
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition-colors"
-            title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-          >
-            <svg className={`w-4 h-4 transform transition-transform duration-200 ${!sidebarOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
-            </svg>
-          </button>
-
-          {/* Mobile Close Button */}
-          <button
-            onClick={() => setMobileOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/70"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+          {/* Administrator Profile Pill */}
+          {(sidebarOpen || mobileOpen) && (
+            <div className="mt-3.5 flex items-center gap-3 p-2.5 rounded-xl bg-white/5 border border-white/10 shadow-inner">
+              <div className="w-8 h-8 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center font-black text-xs shadow-sm flex-shrink-0">
+                A
+              </div>
+              <div className="overflow-hidden">
+                <p className="text-white font-bold text-xs truncate">Administrator</p>
+                <p className="text-amber-400 text-[9.5px] font-extrabold uppercase tracking-wider">SUPER ADMIN</p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Navigation Menu */}
-        <nav className="flex-1 overflow-y-auto p-3 space-y-4 custom-scrollbar">
+        <nav className="flex-1 overflow-y-auto p-3 space-y-3.5 custom-scrollbar">
           {navItems.map((group) => (
             <div key={group.group} className="space-y-1">
               {(sidebarOpen || mobileOpen) && (
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 mb-1.5">
+                <p className="text-[10px] font-extrabold text-blue-300/60 uppercase tracking-wider px-3 mb-1">
                   {group.group}
                 </p>
               )}
@@ -136,10 +149,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     key={item.href}
                     href={item.href}
                     className={`
-                      flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150
+                      flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-150
                       ${isActive 
-                        ? 'bg-teal-700 text-white shadow-sm shadow-teal-700/25 font-semibold' 
-                        : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-900'}
+                        ? 'bg-amber-400 text-slate-900 shadow-md font-extrabold scale-[1.01]' 
+                        : 'text-slate-200 hover:bg-white/10 hover:text-white'}
                       ${!sidebarOpen && !mobileOpen ? 'justify-center px-0' : ''}
                     `}
                     title={!sidebarOpen && !mobileOpen ? item.label : undefined}
@@ -155,28 +168,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           ))}
         </nav>
 
-        {/* User Profile & Logout Section */}
-        <div className="p-3 border-t border-slate-200 bg-slate-200/40 space-y-1">
-          {(sidebarOpen || mobileOpen) && (
-            <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-white border border-slate-200 mb-2 shadow-2xs">
-              <div className="w-8 h-8 rounded-full bg-teal-100 border border-teal-200 flex items-center justify-center flex-shrink-0">
-                <span className="text-teal-800 text-xs font-bold">A</span>
-              </div>
-              <div className="overflow-hidden">
-                <p className="text-slate-800 text-xs font-bold truncate">System Admin</p>
-                <p className="text-slate-500 text-[10px] truncate">admin@rcmschools.in</p>
-              </div>
-            </div>
-          )}
+        {/* User Sign Out Section */}
+        <div className="p-3 border-t border-white/10 bg-[#0c2038]">
           <button
             onClick={handleLogout}
             className={`
-              w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-100/60 transition-colors
+              w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-red-300 hover:text-white hover:bg-red-500/20 transition-colors
               ${!sidebarOpen && !mobileOpen ? 'justify-center px-0' : ''}
             `}
-            title="Logout"
+            title="Sign Out"
           >
-            <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 flex-shrink-0 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
             {(sidebarOpen || mobileOpen) && <span>Sign Out</span>}
