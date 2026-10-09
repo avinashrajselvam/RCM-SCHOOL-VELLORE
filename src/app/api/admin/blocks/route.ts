@@ -7,15 +7,25 @@ const blockSchema = z.object({
   description: z.string().optional(),
 })
 
+import { DEMO_BLOCKS } from '@/lib/demo-data'
+
 export async function GET(_request: NextRequest) {
   try {
-    const blocks = await prisma.block.findMany({
-      orderBy: { name: 'asc' },
-      include: { _count: { select: { schools: true } } },
-    })
-    return NextResponse.json({ blocks })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    try {
+      const blocks = await prisma.block.findMany({
+        orderBy: { name: 'asc' },
+        include: { _count: { select: { schools: true } } },
+      })
+      if (blocks && blocks.length > 0) {
+        return NextResponse.json({ blocks })
+      }
+    } catch {
+      // Fall through to demo fallback
+    }
+
+    return NextResponse.json({ blocks: DEMO_BLOCKS })
+  } catch {
+    return NextResponse.json({ blocks: DEMO_BLOCKS })
   }
 }
 

@@ -30,20 +30,30 @@ export default function BlockDetailPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
 
+  const rawId = Array.isArray(params?.id) ? params.id[0] : params?.id
+
   const fetchBlock = () => {
-    if (!params.id) return
-    fetch(`/api/admin/blocks/${params.id}`)
+    if (!rawId) return
+    setLoading(true)
+    fetch(`/api/admin/blocks/${encodeURIComponent(rawId)}`)
       .then((r) => r.json())
       .then((d) => {
-        setBlock(d.block)
+        if (d && d.block) {
+          setBlock(d.block)
+        } else {
+          setBlock(null)
+        }
         setLoading(false)
       })
-      .catch(() => setLoading(false))
+      .catch(() => {
+        setBlock(null)
+        setLoading(false)
+      })
   }
 
   useEffect(() => {
     fetchBlock()
-  }, [params.id])
+  }, [rawId])
 
   const handleDeleteBlock = async () => {
     if (!block) return

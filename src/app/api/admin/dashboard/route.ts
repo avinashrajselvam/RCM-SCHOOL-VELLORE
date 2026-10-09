@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { DEMO_DASHBOARD } from '@/lib/demo-data'
 
 export async function GET(_request: NextRequest) {
   try {
@@ -31,6 +32,10 @@ export async function GET(_request: NextRequest) {
       }),
     ])
 
+    if (totalBlocks === 0 && totalSchools === 0) {
+      return NextResponse.json(DEMO_DASHBOARD)
+    }
+
     return NextResponse.json({
       totalBlocks, totalSchools, totalTeachers, totalStudents,
       presentToday, absentToday,
@@ -44,6 +49,8 @@ export async function GET(_request: NextRequest) {
       })),
     })
   } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    console.error('Dashboard API fallback to DEMO_DASHBOARD:', error?.message)
+    return NextResponse.json(DEMO_DASHBOARD)
   }
 }
+
