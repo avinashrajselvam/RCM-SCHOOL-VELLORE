@@ -119,7 +119,7 @@ export default function TeacherDashboard() {
   const [showDocModal, setShowDocModal] = useState(false)
   const [docForm, setDocForm] = useState({
     title: '',
-    category: 'EDUCATIONAL_CERTIFICATE',
+    category: 'APPOINTMENT_ORDER',
     fileUrl: '',
     fileName: '',
   })
@@ -298,7 +298,7 @@ export default function TeacherDashboard() {
 
       if (res.ok) {
         setShowDocModal(false)
-        setDocForm({ title: '', category: 'EDUCATIONAL_CERTIFICATE', fileUrl: '', fileName: '' })
+        setDocForm({ title: '', category: 'APPOINTMENT_ORDER', fileUrl: '', fileName: '' })
         fetchUserData()
       } else {
         const data = await res.json()
@@ -1462,12 +1462,16 @@ export default function TeacherDashboard() {
                   onChange={(e) => setDocForm({ ...docForm, category: e.target.value })}
                   className="input-field bg-white font-semibold"
                 >
-                  <option value="EDUCATIONAL_CERTIFICATE">Educational Certificate</option>
                   <option value="APPOINTMENT_ORDER">Appointment Order</option>
-                  <option value="TRANSFER_ORDER">Transfer Order</option>
-                  <option value="EXPERIENCE_CERTIFICATE">Experience Certificate</option>
-                  <option value="AADHAAR_CARD">Aadhaar Card Copy</option>
-                  <option value="OTHER">Other Service Record</option>
+                  <option value="EDUCATIONAL_CERTIFICATE">Education Certificate</option>
+                  <option value="TRANSFER_CERTIFICATE">Transfer Certificate</option>
+                  <option value="PROMOTION_CERTIFICATE">Promotion Certificate</option>
+                  <option value="BIRTH_CERTIFICATE">Birth Certificate</option>
+                  <option value="COMMUNITY_CERTIFICATE">Community Certificate</option>
+                  <option value="AADHAAR_CARD">Aadhar</option>
+                  <option value="PAN_CARD">PAN Card</option>
+                  <option value="TET_QUALIFY_CERTIFICATE">TET Qualify Certificate</option>
+                  <option value="OTHER">Others / Special Orders</option>
                 </select>
               </div>
 

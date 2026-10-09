@@ -313,7 +313,7 @@ export async function POST(request: NextRequest) {
         data: {
           teacherId: entityId,
           title,
-          category: (category || 'EDUCATIONAL_CERTIFICATE') as any,
+          category: (category || 'APPOINTMENT_ORDER') as any,
           fileUrl,
           fileKey: `teacher-doc-${Date.now()}`,
           fileSize: fileSize || 1024 * 500,

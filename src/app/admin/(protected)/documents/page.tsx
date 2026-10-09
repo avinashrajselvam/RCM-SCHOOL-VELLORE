@@ -59,6 +59,52 @@ const TYPE_TABS = [
   { key: 'STUDENT', label: 'Student Docs', icon: '🎓' },
 ]
 
+export const TEACHER_DOC_CATEGORIES = [
+  { value: 'APPOINTMENT_ORDER', label: 'Appointment Order' },
+  { value: 'EDUCATIONAL_CERTIFICATE', label: 'Education Certificate' },
+  { value: 'TRANSFER_CERTIFICATE', label: 'Transfer Certificate' },
+  { value: 'PROMOTION_CERTIFICATE', label: 'Promotion Certificate' },
+  { value: 'BIRTH_CERTIFICATE', label: 'Birth Certificate' },
+  { value: 'COMMUNITY_CERTIFICATE', label: 'Community Certificate' },
+  { value: 'AADHAAR_CARD', label: 'Aadhar' },
+  { value: 'PAN_CARD', label: 'PAN Card' },
+  { value: 'TET_QUALIFY_CERTIFICATE', label: 'TET Qualify Certificate' },
+  { value: 'OTHER', label: 'Others / Special Orders' },
+]
+
+export const formatDocumentCategory = (cat?: string) => {
+  if (!cat) return 'General Document'
+  const map: Record<string, string> = {
+    APPOINTMENT_ORDER: 'Appointment Order',
+    EDUCATIONAL_CERTIFICATE: 'Education Certificate',
+    TRANSFER_CERTIFICATE: 'Transfer Certificate',
+    TRANSFER_ORDER: 'Transfer Certificate',
+    PROMOTION_CERTIFICATE: 'Promotion Certificate',
+    PROMOTION_ORDER: 'Promotion Certificate',
+    BIRTH_CERTIFICATE: 'Birth Certificate',
+    COMMUNITY_CERTIFICATE: 'Community Certificate',
+    AADHAAR_CARD: 'Aadhar',
+    AADHAR_CARD: 'Aadhar',
+    PAN_CARD: 'PAN Card',
+    TET_QUALIFY_CERTIFICATE: 'TET Qualify Certificate',
+    TET_CERTIFICATE: 'TET Qualify Certificate',
+    OTHER: 'Others / Special Orders',
+    SPECIAL_ORDERS: 'Others / Special Orders',
+    OTHERS_SPECIAL_ORDERS: 'Others / Special Orders',
+    RECOGNITION_ORDER: 'Recognition Order',
+    AFFILIATION_CERTIFICATE: 'Affiliation Certificate',
+    NOC_FIRE: 'Fire Safety NOC',
+    NOC_HEALTH: 'Health & Sanitation NOC',
+    LAND_DOCUMENT: 'Land & Building Document',
+    AUDIT_REPORT: 'Annual Audit Report',
+    EB_CARD: 'EB Card Record',
+    SCHOOL_BLUEPRINT: 'Building Blue Print',
+    BUILDING_PLAN: 'Building Safety Certificate',
+    INFRASTRUCTURE_DETAILS: 'Infrastructure Record',
+  }
+  return map[cat] || cat.replace(/_/g, ' ')
+}
+
 export default function DocumentsPage() {
   const [documents, setDocuments] = useState<DocumentItem[]>([])
   const [typeCounts, setTypeCounts] = useState<Record<string, number>>({})
@@ -84,7 +130,7 @@ export default function DocumentsPage() {
   const [uploadForm, setUploadForm] = useState({
     title: '',
     type: 'TEACHER',
-    category: 'EDUCATIONAL_CERTIFICATE',
+    category: 'APPOINTMENT_ORDER',
     entityName: '',
     entityId: '',
     schoolName: '',
@@ -213,7 +259,7 @@ export default function DocumentsPage() {
         setUploadForm({
           title: '',
           type: 'TEACHER',
-          category: 'EDUCATIONAL_CERTIFICATE',
+          category: 'APPOINTMENT_ORDER',
           entityName: '',
           entityId: '',
           schoolName: '',
@@ -374,17 +420,24 @@ export default function DocumentsPage() {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="input-field text-xs bg-white !w-full sm:!w-48"
+            className="input-field text-xs bg-white !w-full sm:!w-52"
           >
             <option value="">All Categories</option>
-            <option value="APPOINTMENT_ORDER">Appointment Orders</option>
-            <option value="EDUCATIONAL_CERTIFICATE">Educational Certificates</option>
-            <option value="EXPERIENCE_CERTIFICATE">Experience Certificates</option>
-            <option value="RECOGNITION_ORDER">Recognition Orders</option>
-            <option value="NOC_FIRE">Fire Safety NOC</option>
-            <option value="NOC_HEALTH">Health NOC</option>
-            <option value="LAND_DOCUMENT">Land Documents</option>
-            <option value="TRANSFER_ORDER">Transfer Orders</option>
+            <optgroup label="Teacher Document Categories">
+              {TEACHER_DOC_CATEGORIES.map((cat) => (
+                <option key={cat.value} value={cat.value}>
+                  {cat.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="School Document Categories">
+              <option value="RECOGNITION_ORDER">Recognition Order</option>
+              <option value="AFFILIATION_CERTIFICATE">Affiliation Certificate</option>
+              <option value="NOC_FIRE">Fire Safety NOC</option>
+              <option value="NOC_HEALTH">Health NOC</option>
+              <option value="LAND_DOCUMENT">Land Document</option>
+              <option value="AUDIT_REPORT">Audit Report</option>
+            </optgroup>
           </select>
 
           {(selectedBlock || selectedCategory || search) && (
@@ -448,7 +501,7 @@ export default function DocumentsPage() {
                     </td>
                     <td>
                       <span className="badge badge-blue text-[10px]">
-                        {doc.category?.replace(/_/g, ' ') || 'General Document'}
+                        {formatDocumentCategory(doc.category)}
                       </span>
                     </td>
                     <td>
@@ -604,7 +657,7 @@ export default function DocumentsPage() {
                           ...uploadForm,
                           type: s.key,
                           entityId: '',
-                          category: s.key === 'SCHOOL' ? 'RECOGNITION_ORDER' : 'EDUCATIONAL_CERTIFICATE',
+                          category: s.key === 'SCHOOL' ? 'RECOGNITION_ORDER' : s.key === 'STUDENT' ? 'BIRTH_CERTIFICATE' : 'APPOINTMENT_ORDER',
                         })
                       }}
                       className={`p-2.5 rounded-xl border text-center font-bold transition-all ${
@@ -784,23 +837,37 @@ export default function DocumentsPage() {
                     {uploadForm.type === 'SCHOOL' ? (
                       <>
                         <option value="RECOGNITION_ORDER">Recognition Order</option>
+                        <option value="AFFILIATION_CERTIFICATE">Affiliation Certificate</option>
                         <option value="NOC_FIRE">Fire Safety NOC</option>
                         <option value="NOC_HEALTH">Health & Sanitation NOC</option>
                         <option value="LAND_DOCUMENT">Land & Building Document</option>
-                        <option value="AFFILIATION_CERTIFICATE">Affiliation Certificate</option>
                         <option value="AUDIT_REPORT">Annual Audit Report</option>
+                        <option value="BUILDING_PLAN">Building Safety Certificate</option>
+                        <option value="EB_CARD">EB Card Service Record</option>
+                        <option value="SCHOOL_BLUEPRINT">School Building Blueprint</option>
+                        <option value="OTHER">Other Institutional Document</option>
+                      </>
+                    ) : uploadForm.type === 'STUDENT' ? (
+                      <>
+                        <option value="BIRTH_CERTIFICATE">Birth Certificate</option>
+                        <option value="COMMUNITY_CERTIFICATE">Community Certificate</option>
+                        <option value="AADHAAR_CARD">Aadhar</option>
+                        <option value="TRANSFER_CERTIFICATE">Transfer Certificate</option>
+                        <option value="EDUCATIONAL_CERTIFICATE">Education Certificate / Marksheet</option>
+                        <option value="OTHER">Others / Special Orders</option>
                       </>
                     ) : (
                       <>
                         <option value="APPOINTMENT_ORDER">Appointment Order</option>
-                        <option value="EDUCATIONAL_CERTIFICATE">Educational Certificate</option>
-                        <option value="EXPERIENCE_CERTIFICATE">Experience Certificate</option>
-                        <option value="PROMOTION_ORDER">Promotion Order</option>
-                        <option value="TRANSFER_ORDER">Transfer Order</option>
-                        <option value="NOC">No Objection Certificate (NOC)</option>
+                        <option value="EDUCATIONAL_CERTIFICATE">Education Certificate</option>
+                        <option value="TRANSFER_CERTIFICATE">Transfer Certificate</option>
+                        <option value="PROMOTION_CERTIFICATE">Promotion Certificate</option>
                         <option value="BIRTH_CERTIFICATE">Birth Certificate</option>
                         <option value="COMMUNITY_CERTIFICATE">Community Certificate</option>
-                        <option value="AADHAAR_CARD">Aadhaar Card Copy</option>
+                        <option value="AADHAAR_CARD">Aadhar</option>
+                        <option value="PAN_CARD">PAN Card</option>
+                        <option value="TET_QUALIFY_CERTIFICATE">TET Qualify Certificate</option>
+                        <option value="OTHER">Others / Special Orders</option>
                       </>
                     )}
                   </select>
