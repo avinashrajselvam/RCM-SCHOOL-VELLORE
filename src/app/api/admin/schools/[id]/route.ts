@@ -5,6 +5,7 @@ import { z } from 'zod'
 const updateSchema = z.object({
   name: z.string().min(1).optional(),
   udiseCode: z.string().optional(),
+  correspondentName: z.string().optional(),
   address: z.string().optional(),
   pincode: z.string().optional(),
   phone: z.string().optional(),

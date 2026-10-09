@@ -5,6 +5,8 @@ import { z } from 'zod'
 const updateSchema = z.object({
   name: z.string().min(1).optional(),
   phone: z.string().optional(),
+  qualification: z.string().optional(),
+  experienceYears: z.number().optional().or(z.string().transform((v) => parseInt(v) || 0)),
   employeeId: z.string().optional(),
   isActive: z.boolean().optional(),
 })

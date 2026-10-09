@@ -7,6 +7,7 @@ interface Teacher {
   id: string
   name: string
   employeeId: string
+  ifhrmsId?: string | null
   phone: string
   photoUrl?: string | null
   gender?: string
@@ -210,7 +211,12 @@ export default function TeachersPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="text-slate-600 font-mono text-xs font-semibold">{teacher.employeeId}</td>
+                    <td className="text-slate-600 font-mono text-xs font-semibold">
+                      <div>{teacher.employeeId}</div>
+                      {teacher.ifhrmsId && (
+                        <div className="text-[10px] text-teal-700 font-mono font-medium">IFHRMS: {teacher.ifhrmsId}</div>
+                      )}
+                    </td>
                     <td>
                       {teacher.assignments[0] ? (
                         <div>

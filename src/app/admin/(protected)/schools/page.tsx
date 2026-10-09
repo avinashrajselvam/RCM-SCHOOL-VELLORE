@@ -7,6 +7,7 @@ interface School {
   id: string
   name: string
   udiseCode: string | null
+  correspondentName?: string | null
   address?: string | null
   phone?: string | null
   email?: string | null
@@ -31,6 +32,7 @@ export default function SchoolsPage() {
   const [editForm, setEditForm] = useState({
     name: '',
     udiseCode: '',
+    correspondentName: '',
     phone: '',
     email: '',
     address: '',
@@ -96,6 +98,7 @@ export default function SchoolsPage() {
     setEditForm({
       name: school.name,
       udiseCode: school.udiseCode || '',
+      correspondentName: school.correspondentName || '',
       phone: school.phone || '',
       email: school.email || '',
       address: school.address || '',
@@ -252,6 +255,7 @@ export default function SchoolsPage() {
                 <th>School Name</th>
                 <th>UDISE Code</th>
                 <th>Block</th>
+                <th>Correspondent</th>
                 <th>Headmaster</th>
                 <th>Teachers</th>
                 <th>Students</th>
@@ -263,11 +267,11 @@ export default function SchoolsPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={9} className="text-center py-12 text-slate-400">Loading schools...</td>
+                  <td colSpan={10} className="text-center py-12 text-slate-400">Loading schools...</td>
                 </tr>
               ) : schools.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="text-center py-12 text-slate-400">No schools found matching your search.</td>
+                  <td colSpan={10} className="text-center py-12 text-slate-400">No schools found matching your search.</td>
                 </tr>
               ) : (
                 schools.map((school) => (
@@ -280,6 +284,13 @@ export default function SchoolsPage() {
                     </td>
                     <td className="text-slate-600 font-mono text-xs">{school.udiseCode || '—'}</td>
                     <td><span className="badge badge-purple">Block {school.block.name}</span></td>
+                    <td className="text-slate-800 font-medium text-xs">
+                      {school.correspondentName ? (
+                        <span className="text-teal-900 font-semibold">{school.correspondentName}</span>
+                      ) : (
+                        <span className="text-slate-400 italic">Not Assigned</span>
+                      )}
+                    </td>
                     <td className="text-slate-700 font-medium text-xs">
                       {school.headmaster?.name || <span className="text-slate-400 italic">Not Assigned</span>}
                     </td>
@@ -383,6 +394,17 @@ export default function SchoolsPage() {
                   required
                   value={editForm.name}
                   onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">Correspondent Name</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Rev. Fr. Correspondent"
+                  value={editForm.correspondentName}
+                  onChange={(e) => setEditForm({ ...editForm, correspondentName: e.target.value })}
                   className="input-field"
                 />
               </div>

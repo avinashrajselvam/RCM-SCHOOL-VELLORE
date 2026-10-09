@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 const updateSchema = z.object({
   name: z.string().min(1).optional(),
+  ifhrmsId: z.string().optional(),
   fatherName: z.string().optional(),
   motherName: z.string().optional(),
   dateOfBirth: z.string().optional(),

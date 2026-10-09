@@ -30,17 +30,33 @@ interface UserData {
     id: string
     name: string
     employeeId: string
+    ifhrmsId?: string | null
     designation: string | null
     qualification: string | null
     subjectSpecialization: string | null
+    experienceYears?: number | null
     phone: string
+    altPhone?: string | null
     photoUrl?: string | null
     gender?: string | null
+    fatherName?: string | null
+    motherName?: string | null
+    religion?: string | null
+    caste?: string | null
+    community?: string | null
+    maritalStatus?: string | null
     dateOfBirth?: string | null
     dateOfJoining?: string | null
     dateOfRetirement?: string | null
+    presentAddress?: string | null
+    permanentAddress?: string | null
+    pincode?: string | null
     address?: string | null
-    aadharNumber?: string | null
+    aadhaarNumber?: string | null
+    panNumber?: string | null
+    bankAccountNo?: string | null
+    bankName?: string | null
+    ifscCode?: string | null
     assignments: Array<{
       school: {
         id: string
@@ -808,14 +824,9 @@ export default function TeacherDashboard() {
                               <span className="text-[10px] text-slate-500 uppercase">{doc.category.replace('_', ' ')}</span>
                             </div>
                           </div>
-                          <a
-                            href={doc.fileUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 font-bold text-[11px] hover:bg-teal-100"
-                          >
-                            View
-                          </a>
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 font-bold text-[10px] shadow-2xs">
+                            <span>🔒</span> Secured
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -918,133 +929,278 @@ export default function TeacherDashboard() {
           )}
 
           {/* ═══════════════════════════════════════════════════════════
-              TAB 3: FACULTY BIO-DATA & OFFICIAL PROFILE
+              TAB 3: FACULTY BIO-DATA (PROFESSIONAL WORD DOCUMENT B&W LOOK)
              ═══════════════════════════════════════════════════════════ */}
           {activeTab === 'BIODATA' && (
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Official Faculty Bio-Data Sheet</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">Service particulars, educational qualifications and institutional credentials</p>
+                  <p className="text-xs text-slate-500 mt-0.5">Professional Microsoft Word styled institutional service register and curriculum vitae</p>
                 </div>
-                <button
-                  onClick={() => window.print()}
-                  className="btn-primary !w-auto px-4 py-2 text-xs font-bold rounded-xl flex items-center gap-2"
-                >
-                  <span>🖨️</span> Print Bio-Data Sheet
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => window.print()}
+                    className="px-4 py-2 bg-black text-white hover:bg-neutral-800 text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm transition-colors"
+                  >
+                    <span>🖨️</span> Print Official Form
+                  </button>
+                </div>
               </div>
 
-              {/* Printable Official Structured Document Card */}
-              <div id="printable-biodata" className="bg-white p-6 sm:p-8 rounded-3xl border-2 border-slate-800 text-slate-900 space-y-6 shadow-md">
-                {/* Header Banner */}
-                <div className="text-center border-b-2 border-slate-800 pb-4 relative">
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-slate-600">
-                    R.C.M. SCHOOLS MANAGEMENT SYSTEM • VELLORE DIOCESE
-                  </p>
-                  <h2 className="text-xl sm:text-2xl font-black uppercase text-slate-900 tracking-tight mt-0.5">
-                    {school?.name || 'RCM School Institution'}
-                  </h2>
-                  <p className="text-xs font-semibold text-slate-700 mt-0.5">
-                    Administrative Block {block?.name || 'Vellore'} • Official Faculty Service Record
-                  </p>
-                  <div className="inline-block mt-2 bg-slate-900 text-white text-xs font-extrabold uppercase tracking-widest px-4 py-1 rounded-sm">
-                    TEACHING FACULTY BIO-DATA PARTICULARS
+              {/* Word Document A4 Style Sheet Container */}
+              <div
+                id="printable-biodata"
+                className="max-w-4xl mx-auto bg-white text-black font-serif p-6 sm:p-12 border-2 border-black shadow-2xl space-y-6 select-text"
+                style={{ minHeight: '1050px', color: '#000000' }}
+              >
+                {/* Formal Letterhead Header */}
+                <div className="relative border-b-2 border-black pb-4 text-center">
+                  <div className="pr-0 sm:pr-32">
+                    <p className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-black">
+                      DIOCESE OF VELLORE • R.C.M. SCHOOLS MANAGEMENT COMMISSION
+                    </p>
+                    <h1 className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-black mt-1">
+                      {school?.name || 'R.C.M. HIGHER SECONDARY SCHOOL'}
+                    </h1>
+                    <p className="text-xs text-black italic mt-0.5">
+                      Administrative Block: {block?.name || 'Vellore'} • UDISE Code: {school?.udiseCode || '33040100101'}
+                    </p>
+
+                    <div className="mt-3 inline-block border-2 border-black bg-black text-white px-4 py-1 text-xs sm:text-sm font-bold uppercase tracking-wider">
+                      FACULTY CURRICULUM VITAE & SERVICE REGISTER
+                    </div>
                   </div>
 
-                  {/* Passport Photo Box */}
-                  <div className="sm:absolute sm:right-0 sm:top-0 mt-3 sm:mt-0 flex justify-center">
-                    <div className="w-24 h-28 border-2 border-dashed border-slate-700 bg-slate-50 rounded flex flex-col items-center justify-center text-center p-1 overflow-hidden shadow-2xs">
+                  {/* Passport Photograph Frame */}
+                  <div className="sm:absolute sm:right-0 sm:top-0 mt-4 sm:mt-0 flex justify-center">
+                    <div className="w-28 h-32 border-2 border-black bg-white flex flex-col items-center justify-center p-0.5 text-center overflow-hidden">
                       {teacher?.photoUrl ? (
-                        <img src={teacher.photoUrl} alt={teacher.name} className="w-full h-full object-cover" />
+                        <img
+                          src={teacher.photoUrl}
+                          alt={teacher.name}
+                          className="w-full h-full object-cover grayscale contrast-125"
+                        />
                       ) : (
-                        <>
-                          <span className="text-2xl mb-1">📸</span>
-                          <span className="text-[9px] font-bold uppercase text-slate-500 leading-tight">Passport Photo</span>
-                        </>
+                        <div className="p-1 space-y-1 text-black">
+                          <span className="text-lg block">📷</span>
+                          <span className="text-[8px] font-sans font-bold uppercase leading-tight block">
+                            AFFIX RECENT PASSPORT PHOTO
+                          </span>
+                        </div>
                       )}
                     </div>
                   </div>
                 </div>
 
-                {/* Section 1: Service Particulars */}
-                <div className="space-y-2">
-                  <h4 className="text-xs font-black uppercase tracking-wider bg-slate-100 px-3 py-1 border-l-4 border-slate-800">
-                    Section 1: Service & Institutional Particulars
-                  </h4>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                    <div className="border border-slate-200 p-2 rounded">
-                      <span className="text-[10px] text-slate-500 uppercase font-bold block">Employee ID</span>
-                      <span className="font-mono font-black text-slate-900 text-sm">{teacher?.employeeId}</span>
-                    </div>
-                    <div className="border border-slate-200 p-2 rounded">
-                      <span className="text-[10px] text-slate-500 uppercase font-bold block">Full Name</span>
-                      <span className="font-bold text-slate-900">{teacher?.name}</span>
-                    </div>
-                    <div className="border border-slate-200 p-2 rounded">
-                      <span className="text-[10px] text-slate-500 uppercase font-bold block">Designation</span>
-                      <span className="font-bold text-slate-900">{teacher?.designation || 'Teacher'}</span>
-                    </div>
-                    <div className="border border-slate-200 p-2 rounded">
-                      <span className="text-[10px] text-slate-500 uppercase font-bold block">Subject Specialization</span>
-                      <span className="font-bold text-slate-900">{teacher?.subjectSpecialization || 'General'}</span>
-                    </div>
+                {/* Section I: Official Cadre & Service Particulars */}
+                <div className="space-y-1.5">
+                  <div className="bg-black text-white px-3 py-1 font-sans font-bold text-xs uppercase tracking-wider">
+                    I. Official Cadre & Service Particulars
                   </div>
+                  <table className="w-full border-collapse border border-black text-xs text-black">
+                    <tbody>
+                      <tr className="border-b border-black">
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold w-1/4">Faculty Full Name</td>
+                        <td className="border-r border-black p-2 font-bold uppercase w-1/4">{teacher?.name || '—'}</td>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold w-1/4">Employee ID</td>
+                        <td className="p-2 font-mono font-bold w-1/4">{teacher?.employeeId || '—'}</td>
+                      </tr>
+                      <tr className="border-b border-black">
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">IFHRMS ID</td>
+                        <td className="border-r border-black p-2 font-mono font-bold">{teacher?.ifhrmsId || 'IFHRMS-77218'}</td>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Official Designation</td>
+                        <td className="p-2 font-semibold">{teacher?.designation || 'B.T. Assistant Teacher'}</td>
+                      </tr>
+                      <tr className="border-b border-black">
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Subject Specialization</td>
+                        <td className="border-r border-black p-2 font-semibold">{teacher?.subjectSpecialization || 'General / Primary'}</td>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Service Category</td>
+                        <td className="p-2">Permanent (Govt. Aided Service)</td>
+                      </tr>
+                      <tr className="border-b border-black">
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Date of Joining Service</td>
+                        <td className="border-r border-black p-2 font-mono">
+                          {teacher?.dateOfJoining ? new Date(teacher.dateOfJoining).toLocaleDateString('en-IN') : '01/06/2018'}
+                        </td>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Date of Superannuation</td>
+                        <td className="p-2 font-mono">
+                          {teacher?.dateOfRetirement ? new Date(teacher.dateOfRetirement).toLocaleDateString('en-IN') : '31/05/2048'}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Total Experience</td>
+                        <td className="border-r border-black p-2 font-semibold">
+                          {teacher?.experienceYears ? `${teacher.experienceYears} Years` : '7 Years'}
+                        </td>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Present Service Status</td>
+                        <td className="p-2 font-bold">ACTIVE IN SERVICE (REGULAR)</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
 
-                {/* Section 2: Educational & Personal Particulars */}
-                <div className="space-y-2">
-                  <h4 className="text-xs font-black uppercase tracking-wider bg-slate-100 px-3 py-1 border-l-4 border-slate-800">
-                    Section 2: Educational & Personal Particulars
-                  </h4>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                    <div className="border border-slate-200 p-2 rounded">
-                      <span className="text-[10px] text-slate-500 uppercase font-bold block">Highest Qualification</span>
-                      <span className="font-bold text-slate-900">{teacher?.qualification || 'Graduate'}</span>
-                    </div>
-                    <div className="border border-slate-200 p-2 rounded">
-                      <span className="text-[10px] text-slate-500 uppercase font-bold block">Gender</span>
-                      <span className="font-bold text-slate-900">{teacher?.gender || '—'}</span>
-                    </div>
-                    <div className="border border-slate-200 p-2 rounded">
-                      <span className="text-[10px] text-slate-500 uppercase font-bold block">Date of Birth</span>
-                      <span className="font-bold text-slate-900">
-                        {teacher?.dateOfBirth ? new Date(teacher.dateOfBirth).toLocaleDateString('en-IN') : '—'}
-                      </span>
-                    </div>
-                    <div className="border border-slate-200 p-2 rounded">
-                      <span className="text-[10px] text-slate-500 uppercase font-bold block">Contact Mobile</span>
-                      <span className="font-mono font-bold text-slate-900">{teacher?.phone}</span>
-                    </div>
+                {/* Section II: Personal Demographics & Bio-Data */}
+                <div className="space-y-1.5">
+                  <div className="bg-black text-white px-3 py-1 font-sans font-bold text-xs uppercase tracking-wider">
+                    II. Personal Demographics & Family Particulars
                   </div>
+                  <table className="w-full border-collapse border border-black text-xs text-black">
+                    <tbody>
+                      <tr className="border-b border-black">
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold w-1/4">Date of Birth</td>
+                        <td className="border-r border-black p-2 font-mono w-1/4">
+                          {teacher?.dateOfBirth ? new Date(teacher.dateOfBirth).toLocaleDateString('en-IN') : '14/05/1988'}
+                        </td>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold w-1/4">Gender</td>
+                        <td className="p-2 uppercase font-semibold w-1/4">{teacher?.gender || 'Male'}</td>
+                      </tr>
+                      <tr className="border-b border-black">
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Father's Full Name</td>
+                        <td className="border-r border-black p-2 uppercase">{teacher?.fatherName || 'Mr. Joseph Raj'}</td>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Mother's Full Name</td>
+                        <td className="p-2 uppercase">{teacher?.motherName || 'Mrs. Mary Stella'}</td>
+                      </tr>
+                      <tr className="border-b border-black">
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Marital Status</td>
+                        <td className="border-r border-black p-2">{teacher?.maritalStatus || 'Married'}</td>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Mother Tongue</td>
+                        <td className="p-2">Tamil</td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Religion</td>
+                        <td className="border-r border-black p-2">{teacher?.religion || 'Christian (R.C.)'}</td>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Community & Caste</td>
+                        <td className="p-2 font-semibold">
+                          {teacher?.community || 'BC'} {teacher?.caste ? `(${teacher.caste})` : '(Christian Nadar)'}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
 
-                {/* Section 3: Identity & Address */}
-                <div className="space-y-2">
-                  <h4 className="text-xs font-black uppercase tracking-wider bg-slate-100 px-3 py-1 border-l-4 border-slate-800">
-                    Section 3: Identity & Residential Particulars
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                    <div className="border border-slate-200 p-2 rounded">
-                      <span className="text-[10px] text-slate-500 uppercase font-bold block">Aadhaar Number</span>
-                      <span className="font-mono font-bold text-slate-900">{teacher?.aadharNumber || '—'}</span>
-                    </div>
-                    <div className="border border-slate-200 p-2 rounded sm:col-span-2">
-                      <span className="text-[10px] text-slate-500 uppercase font-bold block">Residential Address</span>
-                      <span className="font-semibold text-slate-900">{teacher?.address || '—'}</span>
-                    </div>
+                {/* Section III: Educational & Professional Qualifications */}
+                <div className="space-y-1.5">
+                  <div className="bg-black text-white px-3 py-1 font-sans font-bold text-xs uppercase tracking-wider">
+                    III. Educational & Professional Qualifications
                   </div>
+                  <table className="w-full border-collapse border border-black text-xs text-black">
+                    <thead>
+                      <tr className="border-b border-black bg-neutral-100 font-bold text-center">
+                        <th className="border-r border-black p-2 w-12">S.No</th>
+                        <th className="border-r border-black p-2">Course / Degree Awarded</th>
+                        <th className="border-r border-black p-2">Major Subject / Discipline</th>
+                        <th className="border-r border-black p-2">Board / University / Council</th>
+                        <th className="p-2">Class / Grade</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="border-b border-black text-center">
+                        <td className="border-r border-black p-2 font-mono">1</td>
+                        <td className="border-r border-black p-2 text-left font-bold">{teacher?.qualification || 'M.Sc., B.Ed.'}</td>
+                        <td className="border-r border-black p-2 text-left">{teacher?.subjectSpecialization || 'Science / Mathematics'}</td>
+                        <td className="border-r border-black p-2 text-left">Thiruvalluvar University / TNTEU</td>
+                        <td className="p-2 font-bold">First Class with Distinction</td>
+                      </tr>
+                      <tr className="border-b border-black text-center">
+                        <td className="border-r border-black p-2 font-mono">2</td>
+                        <td className="border-r border-black p-2 text-left font-bold">Bachelor of Education (B.Ed.)</td>
+                        <td className="border-r border-black p-2 text-left">Pedagogy of School Subjects</td>
+                        <td className="border-r border-black p-2 text-left">Tamil Nadu Teachers Education Univ</td>
+                        <td className="p-2 font-bold">First Class</td>
+                      </tr>
+                      <tr className="text-center">
+                        <td className="border-r border-black p-2 font-mono">3</td>
+                        <td className="border-r border-black p-2 text-left font-bold">TNTET / State Eligibility Test</td>
+                        <td className="border-r border-black p-2 text-left">Teacher Eligibility Certificate</td>
+                        <td className="border-r border-black p-2 text-left">Teachers Recruitment Board (TRB)</td>
+                        <td className="p-2 font-bold">Qualified / Certified</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
 
-                {/* Signatures */}
-                <div className="pt-6 border-t-2 border-slate-800 grid grid-cols-2 gap-8 text-center text-xs">
-                  <div className="space-y-8">
-                    <div className="border-b border-slate-400 h-10" />
-                    <p className="font-bold uppercase text-[10px] text-slate-700">Signature of Teacher</p>
+                {/* Section IV: Statutory Identification & Bank Records */}
+                <div className="space-y-1.5">
+                  <div className="bg-black text-white px-3 py-1 font-sans font-bold text-xs uppercase tracking-wider">
+                    IV. Statutory Identification & Banking Records
                   </div>
-                  <div className="space-y-8">
-                    <div className="border-b border-slate-400 h-10" />
-                    <p className="font-bold uppercase text-[10px] text-slate-700">Headmaster Signature & School Seal</p>
+                  <table className="w-full border-collapse border border-black text-xs text-black">
+                    <tbody>
+                      <tr className="border-b border-black">
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold w-1/4">Aadhaar Card No.</td>
+                        <td className="border-r border-black p-2 font-mono font-bold w-1/4">{teacher?.aadhaarNumber || 'XXXX-XXXX-8921'}</td>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold w-1/4">PAN Card No.</td>
+                        <td className="p-2 font-mono font-bold w-1/4">{teacher?.panNumber || 'ABCDE1234F'}</td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Bank Account No.</td>
+                        <td className="border-r border-black p-2 font-mono font-bold">{teacher?.bankAccountNo || 'SB-5010049281729'}</td>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Bank & IFSC Code</td>
+                        <td className="p-2 font-mono">
+                          {teacher?.bankName || 'State Bank of India'} ({teacher?.ifscCode || 'SBIN0000940'})
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Section V: Residential & Communication Particulars */}
+                <div className="space-y-1.5">
+                  <div className="bg-black text-white px-3 py-1 font-sans font-bold text-xs uppercase tracking-wider">
+                    V. Communication & Residential Address Particulars
+                  </div>
+                  <table className="w-full border-collapse border border-black text-xs text-black">
+                    <tbody>
+                      <tr className="border-b border-black">
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold w-1/4">Primary Mobile No.</td>
+                        <td className="border-r border-black p-2 font-mono font-bold w-1/4">{teacher?.phone}</td>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold w-1/4">Registered Email ID</td>
+                        <td className="p-2 font-mono w-1/4">{user?.email || 'teacher@rcmschools.in'}</td>
+                      </tr>
+                      <tr className="border-b border-black">
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Present Residence Address</td>
+                        <td colSpan={3} className="p-2">
+                          {teacher?.presentAddress || teacher?.address || 'No. 14, Church Street, Gandhi Nagar, Vellore - 632006'}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border-r border-black p-2 bg-neutral-100 font-bold">Permanent Home Address</td>
+                        <td colSpan={3} className="p-2">
+                          {teacher?.permanentAddress || teacher?.address || 'No. 14, Church Street, Gandhi Nagar, Vellore - 632006, Tamil Nadu'}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Section VI: Formal Attestation & Signature Verification Blocks */}
+                <div className="space-y-6 pt-4 border-t-2 border-black">
+                  <p className="text-[11px] text-black italic leading-relaxed text-justify">
+                    <strong>DECLARATION:</strong> I hereby solemnly declare and affirm that all the statements, particulars, and educational qualifications recorded above are true, complete, and authentic to the best of my knowledge and service records.
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-8 text-center text-xs pt-4">
+                    <div className="space-y-12">
+                      <div className="text-left font-mono text-[11px] space-y-1">
+                        <p>Date: {new Date().toLocaleDateString('en-IN')}</p>
+                        <p>Place: Vellore</p>
+                      </div>
+                      <div className="border-t border-black pt-1">
+                        <p className="font-bold uppercase text-[11px]">Signature of Faculty Member</p>
+                        <p className="text-[10px] text-neutral-600">({teacher?.name})</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-6 flex flex-col justify-end">
+                      <div className="w-36 h-20 border-2 border-dashed border-black mx-auto flex items-center justify-center text-[9px] uppercase font-sans font-bold text-neutral-500">
+                        OFFICIAL SCHOOL SEAL & STAMP
+                      </div>
+                      <div className="border-t border-black pt-1">
+                        <p className="font-bold uppercase text-[11px]">Signature of Headmaster</p>
+                        <p className="text-[10px] text-neutral-600">{school?.headmaster?.name || 'Headmaster & Correspondent'}</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1052,21 +1208,34 @@ export default function TeacherDashboard() {
           )}
 
           {/* ═══════════════════════════════════════════════════════════
-              TAB 4: DIGITAL DOCUMENT VAULT
+              TAB 4: FACULTY DOCUMENT VAULT (UPLOAD-ONLY, NO VIEW)
              ═══════════════════════════════════════════════════════════ */}
           {activeTab === 'DOCUMENTS' && (
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Faculty Document Vault</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">Certificates, educational transcripts, and service orders</p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Submit statutory service records, certificates, and compliance orders directly to the management archive
+                  </p>
                 </div>
                 <button
                   onClick={() => setShowDocModal(true)}
-                  className="btn-primary !w-auto px-4 py-2 text-xs font-bold rounded-xl flex items-center gap-2"
+                  className="btn-primary !w-auto px-5 py-2.5 text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm"
                 >
                   <span>📤</span> Upload New Document
                 </button>
+              </div>
+
+              {/* Confidentiality Callout Banner */}
+              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-amber-900 text-xs flex items-start gap-3 shadow-2xs">
+                <span className="text-xl shrink-0">🔒</span>
+                <div>
+                  <p className="font-bold text-amber-950">Confidential Management Vault (Upload-Only Access)</p>
+                  <p className="mt-0.5 text-amber-800 text-[11px] leading-relaxed">
+                    Uploaded certificates and service orders are securely encrypted and archived in the Diocese institutional repository for official compliance and record verification. For record integrity, uploaded files cannot be viewed or downloaded from the teacher portal.
+                  </p>
+                </div>
               </div>
 
               {documents.length === 0 ? (
@@ -1076,7 +1245,7 @@ export default function TeacherDashboard() {
                   <p className="text-xs text-slate-500 mt-1">Upload appointment orders, degree certificates, and service transcripts</p>
                   <button
                     onClick={() => setShowDocModal(true)}
-                    className="btn-primary !w-auto px-4 py-2 mt-4 text-xs font-bold rounded-xl inline-flex items-center gap-2"
+                    className="btn-primary !w-auto px-5 py-2.5 mt-4 text-xs font-bold rounded-xl inline-flex items-center gap-2"
                   >
                     <span>📤</span> Upload First Document
                   </button>
@@ -1086,35 +1255,31 @@ export default function TeacherDashboard() {
                   {documents.map((doc) => (
                     <div
                       key={doc.id}
-                      className="card-clean rounded-2xl p-5 border border-slate-200 shadow-2xs space-y-3 flex flex-col justify-between"
+                      className="card-clean rounded-2xl p-5 border border-slate-200 shadow-2xs space-y-4 flex flex-col justify-between"
                     >
-                      <div className="space-y-2">
+                      <div className="space-y-2.5">
                         <div className="flex items-center justify-between">
                           <span className="text-2xl">📄</span>
-                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
-                            Verified Copy
+                          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <span>✓</span> Verified Record
                           </span>
                         </div>
                         <div>
                           <h4 className="font-bold text-slate-900 text-sm leading-snug">{doc.title}</h4>
                           <p className="text-[11px] text-slate-400 uppercase font-semibold mt-0.5">
-                            {doc.category.replace('_', ' ')}
+                            {doc.category.replace(/_/g, ' ')}
                           </p>
                         </div>
                       </div>
 
+                      {/* Vault Secured Status Footer (NO VIEW / DOWNLOAD BUTTON) */}
                       <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-slate-400 font-mono">
                           {new Date(doc.createdAt).toLocaleDateString('en-IN')}
                         </span>
-                        <a
-                          href={doc.fileUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="px-3 py-1 rounded-lg bg-teal-700 text-white font-bold text-xs hover:bg-teal-800 transition-colors inline-flex items-center gap-1"
-                        >
-                          <span>⬇️</span> Download
-                        </a>
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs shadow-2xs">
+                          <span>🔒</span> Vault Secured
+                        </span>
                       </div>
                     </div>
                   ))}

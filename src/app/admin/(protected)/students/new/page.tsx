@@ -241,7 +241,7 @@ function NewStudentForm() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label className="block font-semibold uppercase text-slate-600 mb-1.5">Admission Number *</label>
                 <input
@@ -250,6 +250,17 @@ function NewStudentForm() {
                   placeholder="e.g. ADM-2024-101"
                   value={formData.admissionNo}
                   onChange={(e) => setFormData({ ...formData, admissionNo: e.target.value })}
+                  className="input-field font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1.5">EMIS / IMIS Number</label>
+                <input
+                  type="text"
+                  placeholder="State EMIS / IMIS"
+                  value={formData.emis}
+                  onChange={(e) => setFormData({ ...formData, emis: e.target.value })}
                   className="input-field font-mono"
                 />
               </div>
@@ -280,7 +291,7 @@ function NewStudentForm() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block font-semibold uppercase text-slate-600 mb-1.5">Class / Standard *</label>
                 <select
@@ -313,17 +324,6 @@ function NewStudentForm() {
                   value={formData.rollNo}
                   onChange={(e) => setFormData({ ...formData, rollNo: e.target.value })}
                   className="input-field"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold uppercase text-slate-600 mb-1.5">EMIS Number</label>
-                <input
-                  type="text"
-                  placeholder="State EMIS (optional)"
-                  value={formData.emis}
-                  onChange={(e) => setFormData({ ...formData, emis: e.target.value })}
-                  className="input-field font-mono"
                 />
               </div>
             </div>
@@ -487,18 +487,18 @@ function NewStudentForm() {
           </div>
         </div>
 
-        {/* Section 3: Parent & Residential Particulars */}
+        {/* Section 3: Parent & Guardian Particulars */}
         <div className="card-clean rounded-2xl p-6 border border-slate-200 shadow-2xs space-y-5">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
             <span className="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center text-sm font-bold">3</span>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Parent / Guardian & Residential Information</h2>
-              <p className="text-[11px] text-slate-500">Contact details, family information and residential address</p>
+              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Parent & Guardian Information</h2>
+              <p className="text-[11px] text-slate-500">Parent names, guardian particulars and primary contact phone number</p>
             </div>
           </div>
 
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label className="block font-semibold uppercase text-slate-600 mb-1.5">Mother's Name *</label>
                 <input
@@ -532,63 +532,15 @@ function NewStudentForm() {
                   className="input-field"
                 />
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block font-semibold uppercase text-slate-600 mb-1.5">Parent Contact Phone *</label>
+                <label className="block font-semibold uppercase text-slate-600 mb-1.5">Parent / Guardian Phone *</label>
                 <input
                   type="text"
                   required
                   placeholder="10-digit mobile number"
                   value={formData.parentPhone}
                   onChange={(e) => setFormData({ ...formData, parentPhone: e.target.value })}
-                  className="input-field font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold uppercase text-slate-600 mb-1.5">Parent Email</label>
-                <input
-                  type="email"
-                  placeholder="parent@example.com (optional)"
-                  value={formData.parentEmail}
-                  onChange={(e) => setFormData({ ...formData, parentEmail: e.target.value })}
-                  className="input-field"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold uppercase text-slate-600 mb-1.5">Parent Occupation</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Farmer / Business / Service"
-                  value={formData.parentOccupation}
-                  onChange={(e) => setFormData({ ...formData, parentOccupation: e.target.value })}
-                  className="input-field"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-              <div className="sm:col-span-3">
-                <label className="block font-semibold uppercase text-slate-600 mb-1.5">Residential Address</label>
-                <input
-                  type="text"
-                  placeholder="Street name, Door no, Village / Town, District"
-                  value={formData.address}
-                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  className="input-field"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold uppercase text-slate-600 mb-1.5">Pincode</label>
-                <input
-                  type="text"
-                  placeholder="e.g. 632001"
-                  value={formData.pincode}
-                  onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
                   className="input-field font-mono"
                 />
               </div>

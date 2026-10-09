@@ -9,7 +9,13 @@ export async function GET(request: NextRequest) {
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || '20')
     const where: any = { isActive: true }
-    if (search) where.OR = [{ name: { contains: search, mode: 'insensitive' } }, { employeeId: { contains: search, mode: 'insensitive' } }]
+    if (search) {
+      where.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { employeeId: { contains: search, mode: 'insensitive' } },
+        { ifhrmsId: { contains: search, mode: 'insensitive' } },
+      ]
+    }
     
     const [teachers, total] = await Promise.all([
       prisma.teacher.findMany({

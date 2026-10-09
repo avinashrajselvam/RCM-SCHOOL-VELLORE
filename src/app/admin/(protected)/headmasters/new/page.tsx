@@ -32,6 +32,7 @@ function NewHeadmasterForm() {
     email: '',
     password: '',
     qualification: 'M.Ed., M.A.',
+    experienceYears: '' as unknown as number,
     phone: '',
     schoolId: initialSchoolId,
   })
@@ -188,6 +189,19 @@ function NewHeadmasterForm() {
                 placeholder="e.g. M.Sc., M.Ed., M.Phil"
                 value={formData.qualification}
                 onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="block font-semibold uppercase text-slate-600 mb-1">Total Experience (Years)</label>
+              <input
+                type="number"
+                min={0}
+                max={50}
+                placeholder="e.g. 15"
+                value={formData.experienceYears}
+                onChange={(e) => setFormData({ ...formData, experienceYears: e.target.value === '' ? '' as any : parseInt(e.target.value) || 0 })}
                 className="input-field"
               />
             </div>

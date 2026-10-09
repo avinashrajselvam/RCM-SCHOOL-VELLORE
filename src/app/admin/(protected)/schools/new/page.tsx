@@ -19,6 +19,7 @@ function NewSchoolForm() {
     name: '',
     blockId: initialBlockId,
     udiseCode: '',
+    correspondentName: '',
     address: '',
     pincode: '',
     phone: '',
@@ -97,6 +98,17 @@ function NewSchoolForm() {
                 placeholder="e.g. RCM Primary School, Katpadi"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Correspondent Name</label>
+              <input
+                type="text"
+                placeholder="e.g. Rev. Fr. Correspondent"
+                value={formData.correspondentName}
+                onChange={(e) => setFormData({ ...formData, correspondentName: e.target.value })}
                 className="input-field"
               />
             </div>

@@ -11,6 +11,7 @@ const headmasterSchema = z.object({
   name: z.string().min(1),
   phone: z.string().optional(),
   qualification: z.string().optional(),
+  experienceYears: z.number().optional().or(z.string().transform((v) => parseInt(v) || 0)),
   joiningDate: z.string().optional(),
 })
 
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid input', details: parsed.error.flatten() }, { status: 400 })
     }
 
-    const { email, password, schoolId, joiningDate, qualification, ...hmData } = parsed.data
+    const { email, password, schoolId, joiningDate, qualification, experienceYears, ...hmData } = parsed.data
     const userId = request.headers.get('x-user-id')
 
     const passwordHash = await hashPassword(password)
@@ -92,6 +93,8 @@ export async function POST(request: NextRequest) {
         const headmaster = await tx.headmaster.create({
           data: {
             ...hmData,
+            qualification,
+            experienceYears,
             userId: user.id,
             schoolId,
             joiningDate: joiningDate ? new Date(joiningDate) : undefined,
@@ -124,7 +127,8 @@ export async function POST(request: NextRequest) {
           id: 'hm-' + Date.now(),
           name: hmData.name,
           phone: hmData.phone || '',
-          qualification: qualification || 'M.Ed.',
+          qualification: qualification || 'M.Ed., M.A.',
+          experienceYears: experienceYears || 0,
           school: { name: 'Assigned School', block: { name: 'A' } },
           user: { email },
           isActive: true,

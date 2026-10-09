@@ -8,6 +8,7 @@ interface Headmaster {
   name: string
   phone: string | null
   qualification?: string | null
+  experienceYears?: number | null
   documentsCount?: number
   school: { id?: string; name: string; block: { name: string }; _count?: { schoolDocuments?: number; teachers?: number; students?: number } }
   user: { email: string; lastLoginAt: string | null }
@@ -27,6 +28,7 @@ export default function HeadmastersPage() {
     name: '',
     phone: '',
     qualification: '',
+    experienceYears: 0,
     isActive: true,
   })
   const [savingEdit, setSavingEdit] = useState(false)
@@ -140,6 +142,7 @@ export default function HeadmastersPage() {
       name: hm.name,
       phone: hm.phone || '',
       qualification: hm.qualification || '',
+      experienceYears: hm.experienceYears || 0,
       isActive: hm.isActive,
     })
     setEditError('')
@@ -214,6 +217,7 @@ export default function HeadmastersPage() {
               <tr>
                 <th>Headmaster Name</th>
                 <th>Qualification</th>
+                <th>Experience</th>
                 <th>Phone Number</th>
                 <th>Assigned School</th>
                 <th>Docs</th>
@@ -225,11 +229,11 @@ export default function HeadmastersPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-slate-400">Loading headmasters...</td>
+                  <td colSpan={9} className="text-center py-12 text-slate-400">Loading headmasters...</td>
                 </tr>
               ) : headmasters.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-slate-400">No headmasters found.</td>
+                  <td colSpan={9} className="text-center py-12 text-slate-400">No headmasters found.</td>
                 </tr>
               ) : (
                 headmasters.map((hm) => {
@@ -251,6 +255,12 @@ export default function HeadmastersPage() {
                       <td>
                         <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
                           🎓 {hm.qualification || 'M.Ed., M.A.'}
+                        </span>
+                      </td>
+                      {/* EXPERIENCE */}
+                      <td>
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          ⏳ {hm.experienceYears ? `${hm.experienceYears} Years` : '—'}
                         </span>
                       </td>
                       {/* PHONE NUMBER */}
@@ -373,6 +383,19 @@ export default function HeadmastersPage() {
                   placeholder="e.g. M.Sc., M.Ed., M.Phil"
                   value={editForm.qualification}
                   onChange={(e) => setEditForm({ ...editForm, qualification: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">Total Experience (Years)</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={50}
+                  placeholder="e.g. 15"
+                  value={editForm.experienceYears}
+                  onChange={(e) => setEditForm({ ...editForm, experienceYears: parseInt(e.target.value) || 0 })}
                   className="input-field"
                 />
               </div>

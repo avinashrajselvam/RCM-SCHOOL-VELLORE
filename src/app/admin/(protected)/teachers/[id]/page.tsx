@@ -8,6 +8,7 @@ interface TeacherProfile {
   id: string
   name: string
   employeeId: string
+  ifhrmsId?: string | null
   photoUrl?: string | null
   fatherName: string | null
   motherName?: string | null
@@ -69,6 +70,7 @@ export default function TeacherProfilePage() {
   const [showEditBioData, setShowEditBioData] = useState(false)
   const [bioForm, setBioForm] = useState({
     name: '',
+    ifhrmsId: '',
     fatherName: '',
     motherName: '',
     phone: '',
@@ -123,6 +125,7 @@ export default function TeacherProfilePage() {
           setTeacher(d.teacher)
           setBioForm({
             name: d.teacher.name || '',
+            ifhrmsId: d.teacher.ifhrmsId || '',
             fatherName: d.teacher.fatherName || '',
             motherName: d.teacher.motherName || '',
             phone: d.teacher.phone || '',
@@ -328,7 +331,11 @@ export default function TeacherProfilePage() {
             {/* Official Identification & Banking */}
             <div>
               <p className="text-xs font-bold text-teal-800 uppercase tracking-wider mb-2.5">💳 Official IDs & Banking</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <span className="text-slate-400 block mb-0.5">IFHRMS ID</span>
+                  <span className="font-mono font-bold text-teal-800">{teacher.ifhrmsId || '—'}</span>
+                </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-slate-400 block mb-0.5">Aadhaar Number</span>
                   <span className="font-mono font-bold text-slate-800">{teacher.aadhaarNumber || '—'}</span>
@@ -634,7 +641,17 @@ export default function TeacherProfilePage() {
               </div>
 
               {/* IDs & Contact */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">IFHRMS ID</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. IFHRMS-77218"
+                    value={bioForm.ifhrmsId}
+                    onChange={(e) => setBioForm({ ...bioForm, ifhrmsId: e.target.value })}
+                    className="input-field font-mono"
+                  />
+                </div>
                 <div>
                   <label className="block font-semibold uppercase text-slate-600 mb-1">Primary Phone *</label>
                   <input

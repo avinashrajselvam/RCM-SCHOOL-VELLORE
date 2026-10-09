@@ -39,6 +39,7 @@ interface SchoolDetail {
   id: string
   name: string
   udiseCode: string | null
+  correspondentName?: string | null
   address: string | null
   pincode: string | null
   phone: string | null
@@ -78,6 +79,7 @@ export default function SchoolDetailPage() {
   const [formData, setFormData] = useState({
     name: '',
     udiseCode: '',
+    correspondentName: '',
     address: '',
     pincode: '',
     phone: '',
@@ -96,6 +98,7 @@ export default function SchoolDetailPage() {
           setFormData({
             name: d.school.name || '',
             udiseCode: d.school.udiseCode || '',
+            correspondentName: d.school.correspondentName || '',
             address: d.school.address || '',
             pincode: d.school.pincode || '',
             phone: d.school.phone || '',
@@ -365,6 +368,16 @@ export default function SchoolDetailPage() {
                 />
               </div>
               <div>
+                <label className="block text-slate-600 font-semibold mb-1 uppercase text-[10px]">Correspondent Name</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Rev. Fr. Correspondent"
+                  value={formData.correspondentName}
+                  onChange={(e) => setFormData({ ...formData, correspondentName: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+              <div>
                 <label className="block text-slate-600 font-semibold mb-1 uppercase text-[10px]">UDISE Code</label>
                 <input
                   type="text"
@@ -486,6 +499,11 @@ export default function SchoolDetailPage() {
               <div>
                 <p className="text-[10px] text-slate-400 font-semibold uppercase">Administrative Block</p>
                 <p className="text-slate-900 font-bold text-sm">Block {school.block?.name}</p>
+              </div>
+
+              <div>
+                <p className="text-[10px] text-slate-400 font-semibold uppercase">School Correspondent</p>
+                <p className="text-teal-900 font-bold text-sm">{school.correspondentName || '—'}</p>
               </div>
 
               <div>

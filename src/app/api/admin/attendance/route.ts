@@ -260,17 +260,37 @@ export async function GET(request: NextRequest) {
         attendanceRate: 90,
       }))
 
+      let filteredMockRecords = mockRecords
+      if (blockId) {
+        filteredMockRecords = filteredMockRecords.filter((r) => r.blockId === blockId || r.blockName.toLowerCase() === blockId.toLowerCase() || ('block-' + r.blockName.toLowerCase()) === blockId.toLowerCase())
+      }
+      if (schoolId) {
+        filteredMockRecords = filteredMockRecords.filter((r) => r.schoolId === schoolId)
+      }
+      if (status) {
+        filteredMockRecords = filteredMockRecords.filter((r) => r.status === status)
+      }
+      if (search) {
+        const query = search.toLowerCase()
+        filteredMockRecords = filteredMockRecords.filter(
+          (r) =>
+            r.teacherName.toLowerCase().includes(query) ||
+            r.employeeId.toLowerCase().includes(query) ||
+            r.schoolName.toLowerCase().includes(query)
+        )
+      }
+
       return NextResponse.json({
-        records: mockRecords,
+        records: filteredMockRecords,
         stats: {
-          totalStaff: DEMO_TEACHERS.length,
-          present: 2,
-          absent: 1,
-          late: 1,
-          halfDay: 0,
-          leave: 1,
-          notMarked: 1,
-          gpsVerified: 2,
+          totalStaff: mockRecords.length,
+          present: mockRecords.filter((r) => r.status === 'PRESENT').length,
+          absent: mockRecords.filter((r) => r.status === 'ABSENT').length,
+          late: mockRecords.filter((r) => r.status === 'LATE').length,
+          halfDay: mockRecords.filter((r) => r.status === 'HALF_DAY').length,
+          leave: mockRecords.filter((r) => r.status === 'LEAVE').length,
+          notMarked: mockRecords.filter((r) => r.status === 'NOT_MARKED').length,
+          gpsVerified: mockRecords.filter((r) => r.isWithinRadius === true).length,
         },
         blocks: DEMO_BLOCKS,
         schools: DEMO_SCHOOLS,

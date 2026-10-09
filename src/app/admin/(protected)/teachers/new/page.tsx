@@ -31,6 +31,7 @@ function NewTeacherForm() {
     email: '',
     password: '',
     employeeId: '',
+    ifhrmsId: '',
     phone: '',
     gender: 'MALE',
     designation: '',
@@ -190,6 +191,17 @@ function NewTeacherForm() {
                   placeholder="e.g. TCH-2024-001"
                   value={formData.employeeId}
                   onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
+                  className="input-field font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">IFHRMS ID</label>
+                <input
+                  type="text"
+                  placeholder="e.g. IFHRMS-77218"
+                  value={formData.ifhrmsId}
+                  onChange={(e) => setFormData({ ...formData, ifhrmsId: e.target.value })}
                   className="input-field font-mono"
                 />
               </div>

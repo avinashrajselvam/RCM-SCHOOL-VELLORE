@@ -9,6 +9,7 @@ interface HeadmasterDetail {
   name: string
   phone: string | null
   qualification?: string | null
+  experienceYears?: number | null
   joiningDate: string | null
   isActive: boolean
   school: {
@@ -36,6 +37,7 @@ export default function HeadmasterDetailPage() {
     name: '',
     phone: '',
     qualification: '',
+    experienceYears: 0,
     isActive: true,
   })
   const [savingEdit, setSavingEdit] = useState(false)
@@ -53,6 +55,7 @@ export default function HeadmasterDetailPage() {
             name: d.headmaster.name || '',
             phone: d.headmaster.phone || '',
             qualification: d.headmaster.qualification || 'M.Ed., M.A.',
+            experienceYears: d.headmaster.experienceYears || 0,
             isActive: d.headmaster.isActive,
           })
         }
@@ -163,6 +166,12 @@ export default function HeadmasterDetailPage() {
               <p className="text-slate-900 font-bold text-sm mt-0.5">{hm.qualification || 'M.Ed., M.A., M.Phil'}</p>
             </div>
             <div>
+              <p className="text-slate-400 font-semibold uppercase text-[10px]">Total Experience</p>
+              <p className="text-emerald-800 font-bold text-sm mt-0.5">
+                {hm.experienceYears ? `${hm.experienceYears} Years` : 'Not Specified'}
+              </p>
+            </div>
+            <div>
               <p className="text-slate-400 font-semibold uppercase text-[10px]">Official Phone Number</p>
               <p className="text-slate-900 font-mono font-bold mt-0.5">{hm.phone || '—'}</p>
             </div>
@@ -252,6 +261,19 @@ export default function HeadmasterDetailPage() {
                   required
                   value={editForm.qualification}
                   onChange={(e) => setEditForm({ ...editForm, qualification: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">Total Experience (Years)</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={50}
+                  placeholder="e.g. 15"
+                  value={editForm.experienceYears}
+                  onChange={(e) => setEditForm({ ...editForm, experienceYears: parseInt(e.target.value) || 0 })}
                   className="input-field"
                 />
               </div>

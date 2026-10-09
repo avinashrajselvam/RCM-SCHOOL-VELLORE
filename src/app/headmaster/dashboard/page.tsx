@@ -3294,6 +3294,8 @@ export default function HeadmasterDashboard() {
                 >
                   <option value="RECOGNITION_ORDER">School Recognition & Renewal Order</option>
                   <option value="AFFILIATION_CERTIFICATE">Board Affiliation Certificate</option>
+                  <option value="EB_CARD">EB Card / Electricity Board Service Record</option>
+                  <option value="SCHOOL_BLUEPRINT">School Building Blue Print & Layout</option>
                   <option value="NOC_FIRE">Fire Safety NOC (TNFRS)</option>
                   <option value="NOC_HEALTH">Sanitation & Health Certificate</option>
                   <option value="BUILDING_PLAN">Building Safety & Stability Certificate</option>

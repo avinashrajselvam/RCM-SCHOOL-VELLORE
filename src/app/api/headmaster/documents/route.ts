@@ -7,6 +7,8 @@ import { DEMO_DOCUMENTS } from '@/lib/demo-data'
 export const MANDATORY_SCHOOL_DOCS = [
   { key: 'RECOGNITION_ORDER', title: 'School Recognition & Renewal Order', description: 'Govt. Education Dept renewal order', mandatory: true },
   { key: 'AFFILIATION_CERTIFICATE', title: 'Board Affiliation Certificate', description: 'State / Matriculation board recognition', mandatory: true },
+  { key: 'EB_CARD', title: 'EB Card / Electricity Board Service Record', description: 'TNEB service connection card & latest tariff receipt', mandatory: true },
+  { key: 'SCHOOL_BLUEPRINT', title: 'School Building Blue Print & Layout', description: 'Approved architectural floor plan & campus layout blueprint', mandatory: true },
   { key: 'NOC_FIRE', title: 'Fire & Rescue Safety Certificate', description: 'Valid fire safety license from TNFRS', mandatory: true },
   { key: 'NOC_HEALTH', title: 'Sanitation & Health Certificate', description: 'Health officer hygiene inspection report', mandatory: true },
   { key: 'BUILDING_PLAN', title: 'Building Safety & Stability Certificate', description: 'Chartered engineer structural license (Form D)', mandatory: true },

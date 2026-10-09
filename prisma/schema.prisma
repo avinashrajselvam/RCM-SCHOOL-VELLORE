@@ -80,6 +80,8 @@ enum SchoolDocumentCategory {
   SPORTS_FACILITIES
   TRANSPORT_DETAILS
   COMPUTER_LAB_DETAILS
+  EB_CARD
+  SCHOOL_BLUEPRINT
   OTHER
 }
 
@@ -166,6 +168,7 @@ model School {
   blockId        String
   name           String
   udiseCode      String?  @unique
+  correspondentName String?
   address        String?
   pincode        String?
   phone          String?
@@ -192,16 +195,18 @@ model School {
 // ─────────────────────────────────────────────
 
 model Headmaster {
-  id          String   @id @default(cuid())
-  userId      String   @unique
-  schoolId    String   @unique
-  name        String
-  phone       String?
-  employeeId  String?  @unique
-  joiningDate DateTime?
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  schoolId        String   @unique
+  name            String
+  phone           String?
+  employeeId      String?  @unique
+  qualification   String?
+  experienceYears Int?
+  joiningDate     DateTime?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   school School @relation(fields: [schoolId], references: [id])
@@ -217,6 +222,7 @@ model Teacher {
   id               String    @id @default(cuid())
   userId           String    @unique
   employeeId       String    @unique
+  ifhrmsId         String?
   name             String
   fatherName       String?
   motherName       String?
