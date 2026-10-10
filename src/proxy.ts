@@ -25,6 +25,11 @@ const ROLE_ROUTES: Record<string, Role[]> = {
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
+  // Allow static files and public assets
+  if (/\.(svg|png|jpg|jpeg|gif|webp|ico|css|js)$/i.test(pathname)) {
+    return NextResponse.next()
+  }
+
   // Allow public routes
   if (PUBLIC_ROUTES.some((route) => pathname.startsWith(route))) {
     return NextResponse.next()
@@ -73,6 +78,6 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|public).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js)$).*)',
   ],
 }
