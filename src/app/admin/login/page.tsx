@@ -78,21 +78,115 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-4 relative font-sans">
+    <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-4 py-8 relative font-sans">
       {/* Background Glow */}
       <div className="absolute inset-0 bg-gradient-to-tr from-blue-950/50 via-slate-900 to-[#0c2038] pointer-events-none" />
 
-      <div className="card-elevated rounded-3xl w-full max-w-md p-8 bg-white shadow-2xl relative z-10 border border-slate-100">
-        {/* Header */}
-        <div className="flex items-center gap-3.5 mb-6 pb-5 border-b border-slate-100">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0f2744] to-[#1e40af] flex items-center justify-center flex-shrink-0 shadow-md text-white">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
+      {/* Top Left Corner Brand Logo Badge */}
+      <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 flex items-center gap-3 bg-slate-800/90 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/10 shadow-lg">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo.png"
+          alt="RCM Schools Logo"
+          className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover shadow-xs border border-white/20"
+        />
+        <div className="hidden sm:block">
+          <p className="text-xs font-black text-white leading-tight">RCM Schools</p>
+          <p className="text-[10px] font-bold text-blue-300 uppercase tracking-wide">Administrator Portal</p>
+        </div>
+      </div>
+
+      {/* Mobile / Tablet Patron Top Bar */}
+      <div className="flex lg:hidden items-center justify-between gap-3 mb-4 bg-slate-800/90 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/10 shadow-lg max-w-md w-full mt-14 sm:mt-10 z-10">
+        <div className="flex items-center gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/bishop.png"
+            alt="Bishop"
+            className="w-10 h-10 rounded-full object-cover ring-2 ring-amber-400 shadow-xs flex-shrink-0"
+          />
+          <div className="text-left overflow-hidden">
+            <p className="text-[11px] font-black text-white truncate leading-tight">Most Rev. Dr. Ambrose</p>
+            <p className="text-[9.5px] font-bold text-amber-400">Bishop & Patron</p>
           </div>
+        </div>
+
+        <div className="h-6 w-px bg-slate-700" />
+
+        <div className="flex items-center gap-2 text-right">
+          <div className="text-right overflow-hidden">
+            <p className="text-[11px] font-black text-white truncate leading-tight">Rev. Fr. Manager</p>
+            <p className="text-[9.5px] font-bold text-blue-300">Edu. Secretary</p>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/manager.png"
+            alt="Manager"
+            className="w-10 h-10 rounded-full object-cover ring-2 ring-amber-400 shadow-xs flex-shrink-0"
+          />
+        </div>
+      </div>
+
+      {/* 3-Column Dignified Layout: Bishop (Left) • Admin Form (Center) • Manager (Right) */}
+      <div className="flex flex-col lg:flex-row items-center lg:items-stretch justify-center gap-6 lg:gap-8 w-full max-w-6xl z-10 my-auto">
+        
+        {/* Left Side: Bishop Patron Card */}
+        <div className="hidden lg:flex flex-col items-center justify-between text-center p-6 bg-slate-800/90 backdrop-blur-md rounded-3xl border border-white/10 shadow-2xl w-64 xl:w-72 flex-shrink-0 transition-all hover:border-amber-400/40">
+          <div className="w-full flex flex-col items-center">
+            <div className="relative mb-4">
+              <div className="w-36 h-36 rounded-full p-1 bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-500 shadow-lg mx-auto">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/bishop.png"
+                  alt="Most Rev. Dr. Ambrose Pitchaimuthu - Bishop of Vellore Diocese"
+                  className="w-full h-full rounded-full object-cover"
+                />
+              </div>
+              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 text-[10px] font-black uppercase px-3 py-0.5 rounded-full shadow-md tracking-wider whitespace-nowrap">
+                Patron & Bishop
+              </span>
+            </div>
+
+            <h2 className="text-sm font-black text-white leading-snug mt-2">
+              Most Rev. Dr. Ambrose Pitchaimuthu
+            </h2>
+            <p className="text-amber-400 font-bold text-xs mt-1">
+              வேலூர் மறைமாவட்ட ஆயர்
+            </p>
+            <p className="text-slate-400 text-[11px] font-semibold mt-0.5">
+              Bishop of Vellore Diocese
+            </p>
+          </div>
+
+          <div className="mt-4 pt-3.5 border-t border-slate-700/80 w-full text-center">
+            <p className="text-[11px] font-medium text-slate-300 italic">
+              &ldquo;அன்பும் அறிவும் ஒளிரட்டும்&rdquo;
+            </p>
+            <span className="inline-block mt-2 text-[10px] font-bold text-amber-300 bg-amber-400/10 px-3 py-0.5 rounded-full border border-amber-400/20">
+              Diocese of Vellore
+            </span>
+          </div>
+        </div>
+
+        {/* Center: Admin Login Card */}
+        <div className="card-elevated rounded-3xl w-full max-w-md p-8 bg-white shadow-2xl relative z-10 border border-slate-100">
+          {/* Header */}
+          <div className="flex items-center gap-3.5 mb-6 pb-5 border-b border-slate-100">
+            <div className="w-14 h-14 rounded-full p-0.5 bg-white ring-2 ring-blue-600/30 flex items-center justify-center flex-shrink-0 shadow-md">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo.png"
+                alt="RCM Schools Emblem"
+                className="w-full h-full rounded-full object-cover"
+              />
+            </div>
           <div>
-            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">Admin Portal</h1>
-            <p className="text-slate-500 text-xs">RCM Schools — Vellore District</p>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">Admin Portal</h1>
+              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Super Admin</span>
+            </div>
+            <p className="text-blue-900 font-bold text-xs mt-0.5">RCM பள்ளிகளின் ஆசிரியர் கூட்டணி</p>
+            <p className="text-slate-500 text-[11px]">Vellore • Tiruvannamalai • Tirupattur • Ranipet</p>
           </div>
         </div>
 
@@ -289,6 +383,45 @@ export default function AdminLoginPage() {
           </Link>
         </div>
       </div>
+
+      {/* Right Side: Manager Patron Card */}
+      <div className="hidden lg:flex flex-col items-center justify-between text-center p-6 bg-slate-800/90 backdrop-blur-md rounded-3xl border border-white/10 shadow-2xl w-64 xl:w-72 flex-shrink-0 transition-all hover:border-blue-400/40">
+        <div className="w-full flex flex-col items-center">
+          <div className="relative mb-4">
+            <div className="w-36 h-36 rounded-full p-1 bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-500 shadow-lg mx-auto">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/manager.png"
+                alt="Rev. Fr. Manager - Diocesan Education Secretary"
+                className="w-full h-full rounded-full object-cover"
+              />
+            </div>
+            <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-blue-600 to-[#0f2744] text-white text-[10px] font-black uppercase px-3 py-0.5 rounded-full shadow-md tracking-wider whitespace-nowrap">
+              Manager & Correspondent
+            </span>
+          </div>
+
+          <h2 className="text-sm font-black text-white leading-snug mt-2">
+            Rev. Fr. Manager
+          </h2>
+          <p className="text-blue-300 font-bold text-xs mt-1">
+            மறைமாவட்ட கல்விச் செயலர்
+          </p>
+          <p className="text-slate-400 text-[11px] font-semibold mt-0.5">
+            Diocesan Education Secretary
+          </p>
+        </div>
+
+        <div className="mt-4 pt-3.5 border-t border-slate-700/80 w-full text-center">
+          <p className="text-[11px] font-medium text-slate-300 italic">
+            &ldquo;சேவையில் சிறந்த கல்வி&rdquo;
+          </p>
+          <span className="inline-block mt-2 text-[10px] font-bold text-blue-300 bg-blue-500/10 px-3 py-0.5 rounded-full border border-blue-400/20">
+            RCM Educational Secretary
+          </span>
+        </div>
+      </div>
     </div>
-  )
+  </div>
+)
 }

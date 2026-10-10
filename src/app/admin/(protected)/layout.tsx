@@ -86,8 +86,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="flex flex-col p-4 border-b border-white/10 bg-[#0c2038]">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 overflow-hidden">
-              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0 text-xl shadow-inner">
-                ✝️
+              <div className="w-10 h-10 rounded-full bg-white p-0.5 ring-2 ring-white/20 flex items-center justify-center flex-shrink-0 shadow-md overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo.png"
+                  alt="RCM Schools Logo"
+                  className="w-full h-full rounded-full object-cover"
+                />
               </div>
               {(sidebarOpen || mobileOpen) && (
                 <div className="overflow-hidden transition-all duration-200">

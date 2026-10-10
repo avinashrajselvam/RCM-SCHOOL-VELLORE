@@ -19,6 +19,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: 'RCM Schools Vellore — Management System',
   description: 'Integrated Teacher Management & Digital Records System for RCM Schools, Vellore',
+  icons: {
+    icon: '/logo.png',
+    apple: '/logo.png',
+  },
 }
 
 export default function RootLayout({
