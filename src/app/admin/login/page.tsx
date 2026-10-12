@@ -6,7 +6,7 @@ import Link from 'next/link'
 
 export default function AdminLoginPage() {
   const router = useRouter()
-  const [form, setForm] = useState({ email: 'admin@rcmschools.in', password: '', totpCode: '' })
+  const [form, setForm] = useState({ email: '', password: '', totpCode: '' })
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -160,16 +160,7 @@ export default function AdminLoginPage() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-bold uppercase text-slate-600">Password</label>
-                  <button
-                    type="button"
-                    onClick={() => setForm({ ...form, email: 'admin@rcmschools.in', password: 'Admin@123' })}
-                    className="text-[11px] font-bold text-blue-700 hover:underline"
-                  >
-                    Use Admin Password
-                  </button>
-                </div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
                 <div className="relative">
                   <input
                     id="admin-password"
