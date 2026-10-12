@@ -96,8 +96,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </div>
               {(sidebarOpen || mobileOpen) && (
                 <div className="overflow-hidden transition-all duration-200">
-                  <p className="text-white font-extrabold text-sm tracking-tight leading-tight">RCM Schools</p>
-                  <p className="text-blue-300 text-[10px] font-semibold tracking-wide uppercase">Diocese of Vellore</p>
+                  <p className="text-white font-extrabold text-sm tracking-tight leading-tight uppercase">RCM SCHOOLS</p>
+                  <p className="text-blue-300 text-[10px] font-semibold tracking-wide uppercase">Vellore Diocese</p>
                 </div>
               )}
             </div>

@@ -74,7 +74,7 @@ export default function LoginPage() {
           className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover shadow-xs border border-slate-200"
         />
         <div className="hidden sm:block">
-          <p className="text-xs font-black text-slate-900 leading-tight">RCM Schools</p>
+          <p className="text-xs font-black text-slate-900 leading-tight uppercase">RCM SCHOOLS</p>
           <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Vellore Diocese</p>
         </div>
       </div>
@@ -95,7 +95,7 @@ export default function LoginPage() {
             </div>
 
             {/* Central RCM Schools Emblem */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-white ring-4 ring-blue-600/20 shadow-lg flex-shrink-0">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-0.5 bg-white ring-4 ring-blue-600/20 shadow-lg flex-shrink-0 flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo.png"
@@ -115,7 +115,8 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">RCM Schools</h1>
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight uppercase">RCM SCHOOLS</h1>
+          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1">vellore diocese</p>
         </div>
 
         {/* Role selection quick links */}

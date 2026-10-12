@@ -12,7 +12,7 @@ export default function UnauthorizedPage() {
           className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover shadow-xs border border-slate-200"
         />
         <div className="hidden sm:block">
-          <p className="text-xs font-black text-slate-900 leading-tight">RCM Schools</p>
+          <p className="text-xs font-black text-slate-900 leading-tight uppercase">RCM SCHOOLS</p>
           <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Vellore Diocese</p>
         </div>
       </div>
