@@ -83,9 +83,9 @@ export default function LoginPage() {
       <div className="card-elevated rounded-3xl w-full max-w-md p-6 sm:p-8 relative z-10 bg-white shadow-2xl border border-slate-100 my-auto">
         {/* Header: Bishop (Left) • RCM Emblem (Center) • Manager (Right) */}
         <div className="text-center mb-6">
-          <div className="flex items-center justify-center gap-3 sm:gap-4 mb-3">
+          <div className="flex items-center justify-center gap-6 sm:gap-8 mb-4">
             {/* Bishop Portrait (No text) */}
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/bishop.png"
@@ -95,7 +95,7 @@ export default function LoginPage() {
             </div>
 
             {/* Central RCM Schools Emblem */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-0.5 bg-white ring-4 ring-blue-600/20 shadow-lg flex-shrink-0 flex items-center justify-center">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-0.5 bg-white ring-4 ring-blue-600/20 shadow-lg flex-shrink-0 flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo.png"
@@ -105,7 +105,7 @@ export default function LoginPage() {
             </div>
 
             {/* Manager Portrait (No text) */}
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/manager.png"
@@ -122,20 +122,43 @@ export default function LoginPage() {
         {/* Role selection quick links */}
         {!requires2FA && (
           <div className="grid grid-cols-3 gap-2.5 mb-6">
-            {[
-              { label: 'Admin', icon: '🛡️', href: '/admin/login' },
-              { label: 'Headmaster', icon: '👔', href: '/headmaster/login' },
-              { label: 'Teacher', icon: '👨‍🏫', href: '/teacher/login' },
-            ].map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 transition-all text-center shadow-2xs"
-              >
-                <span className="text-lg">{item.icon}</span>
-                <span className="text-xs text-slate-700 font-bold">{item.label}</span>
-              </Link>
-            ))}
+            <Link
+              href="/admin/login"
+              className="group flex flex-col items-center gap-2 p-3 rounded-2xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 hover:shadow-md transition-all text-center shadow-2xs bg-slate-50/40"
+            >
+              <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-2xs">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                </svg>
+              </div>
+              <span className="text-xs text-slate-800 font-bold group-hover:text-blue-900 transition-colors">Admin</span>
+            </Link>
+
+            <Link
+              href="/headmaster/login"
+              className="group flex flex-col items-center gap-2 p-3 rounded-2xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 hover:shadow-md transition-all text-center shadow-2xs bg-slate-50/40"
+            >
+              <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-all shadow-2xs">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 14v7" />
+                </svg>
+              </div>
+              <span className="text-xs text-slate-800 font-bold group-hover:text-amber-900 transition-colors">Headmaster</span>
+            </Link>
+
+            <Link
+              href="/teacher/login"
+              className="group flex flex-col items-center gap-2 p-3 rounded-2xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 hover:shadow-md transition-all text-center shadow-2xs bg-slate-50/40"
+            >
+              <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-2xs">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+              </div>
+              <span className="text-xs text-slate-800 font-bold group-hover:text-blue-900 transition-colors">Teacher</span>
+            </Link>
           </div>
         )}
 

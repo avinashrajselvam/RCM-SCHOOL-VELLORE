@@ -100,9 +100,9 @@ export default function AdminLoginPage() {
       <div className="card-elevated rounded-3xl w-full max-w-md p-6 sm:p-8 bg-white shadow-2xl relative z-10 border border-slate-100 my-auto">
         {/* Header: Bishop (Left) • RCM Emblem (Center) • Manager (Right) */}
         <div className="text-center mb-6">
-          <div className="flex items-center justify-center gap-3 sm:gap-4 mb-3">
+          <div className="flex items-center justify-center gap-6 sm:gap-8 mb-4">
             {/* Bishop Portrait */}
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/bishop.png"
@@ -112,7 +112,7 @@ export default function AdminLoginPage() {
             </div>
 
             {/* Central RCM Schools Emblem */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-0.5 bg-white ring-4 ring-blue-600/20 shadow-lg flex-shrink-0 flex items-center justify-center">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-0.5 bg-white ring-4 ring-blue-600/20 shadow-lg flex-shrink-0 flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo.png"
@@ -122,7 +122,7 @@ export default function AdminLoginPage() {
             </div>
 
             {/* Manager Portrait */}
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/manager.png"
