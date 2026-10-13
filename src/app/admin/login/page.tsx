@@ -78,9 +78,22 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-4 py-8 relative font-sans">
-      {/* Background Glow */}
-      <div className="absolute inset-0 bg-gradient-to-tr from-blue-950/50 via-slate-900 to-[#0c2038] pointer-events-none" />
+    <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-4 py-8 relative font-sans overflow-hidden">
+      {/* Campus Background Watermark */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/campus-bg.jpg"
+          alt="Campus Watermark"
+          className="w-full h-full object-cover object-center select-none"
+          style={{
+            filter: 'brightness(1.28) contrast(1.08) saturate(1.1)',
+            opacity: 0.38,
+          }}
+        />
+        {/* Ambient deep tint for dark admin portal theme */}
+        <div className="absolute inset-0 bg-gradient-to-tr from-slate-950/85 via-slate-900/70 to-[#0c2038]/80" />
+      </div>
 
       {/* Top Left Corner Brand Logo Badge */}
       <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 flex items-center gap-3 bg-slate-800/90 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/10 shadow-lg">

@@ -125,14 +125,33 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           {/* Administrator Profile Pill */}
-          {(sidebarOpen || mobileOpen) && (
+          {(sidebarOpen || mobileOpen) ? (
             <div className="mt-3.5 flex items-center gap-3 p-2.5 rounded-xl bg-white/5 border border-white/10 shadow-inner">
-              <div className="w-8 h-8 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center font-black text-xs shadow-sm flex-shrink-0">
-                A
+              <div className="w-9 h-9 rounded-full bg-amber-400 p-0.5 ring-2 ring-amber-400/60 shadow-sm flex-shrink-0 overflow-hidden flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/manager.png"
+                  alt="Administrator"
+                  className="w-full h-full rounded-full object-cover scale-105"
+                />
               </div>
               <div className="overflow-hidden">
                 <p className="text-white font-bold text-xs truncate">Administrator</p>
                 <p className="text-amber-400 text-[9.5px] font-extrabold uppercase tracking-wider">SUPER ADMIN</p>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-3.5 flex justify-center">
+              <div
+                className="w-8 h-8 rounded-full bg-amber-400 p-0.5 ring-2 ring-amber-400/60 shadow-sm flex-shrink-0 overflow-hidden flex items-center justify-center"
+                title="Administrator (SUPER ADMIN)"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/manager.png"
+                  alt="Administrator"
+                  className="w-full h-full rounded-full object-cover scale-105"
+                />
               </div>
             </div>
           )}
@@ -239,8 +258,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
 
             <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-slate-200">
-              <div className="w-8 h-8 rounded-full bg-[#0f2744] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                A
+              <div className="w-8 h-8 rounded-full bg-amber-400 p-0.5 ring-2 ring-amber-400/40 shadow-xs flex-shrink-0 overflow-hidden flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/manager.png"
+                  alt="Administrator"
+                  className="w-full h-full rounded-full object-cover scale-105"
+                />
               </div>
               <div className="hidden sm:block text-left">
                 <p className="text-slate-800 text-xs font-bold leading-tight">Admin</p>
