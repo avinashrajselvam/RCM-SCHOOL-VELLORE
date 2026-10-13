@@ -32,7 +32,7 @@ export default function TeacherLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f1f5f9] flex flex-col items-center justify-center p-4 py-8 relative font-sans overflow-hidden">
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 py-8 relative font-sans overflow-hidden">
       {/* Campus Background Watermark */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -41,12 +41,12 @@ export default function TeacherLoginPage() {
           alt="Campus Watermark"
           className="w-full h-full object-cover object-center select-none"
           style={{
-            filter: 'brightness(1.22) contrast(1.05) saturate(1.08)',
-            opacity: 0.32,
+            filter: 'brightness(1.25) contrast(1.05) saturate(1.1)',
+            opacity: 0.65,
           }}
         />
-        {/* Soft overlay gradient for optimal card contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/20 to-white/50" />
+        {/* Subtle light wash to let the bright campus photo shine through clearly */}
+        <div className="absolute inset-0 bg-white/20 backdrop-blur-[0.3px]" />
       </div>
       {/* Top Left Corner Brand Logo Badge */}
       <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 flex items-center gap-3 bg-white/90 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
