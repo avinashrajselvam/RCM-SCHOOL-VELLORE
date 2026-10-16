@@ -78,7 +78,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center p-4 sm:p-6 lg:p-8 relative font-sans overflow-x-hidden">
+    <div className="h-screen max-h-screen bg-slate-50 flex flex-col justify-center p-2 sm:p-4 lg:py-3 lg:px-8 relative font-sans overflow-hidden">
       {/* Campus Background Watermark */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -96,28 +96,28 @@ export default function AdminLoginPage() {
       </div>
 
       {/* Top Left Corner Brand Logo Badge */}
-      <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 flex items-center gap-3 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+      <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition-all">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo.png"
           alt="RCM Schools Logo"
-          className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover shadow-xs border border-slate-200"
+          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover shadow-2xs border border-slate-200"
         />
         <div className="hidden sm:block">
-          <p className="text-xs font-black text-slate-900 leading-tight uppercase">RCM SCHOOLS</p>
-          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Vellore Diocese</p>
+          <p className="text-[11px] font-black text-slate-900 leading-tight uppercase">RCM SCHOOLS</p>
+          <p className="text-[9px] font-bold text-slate-500 uppercase tracking-wide">Vellore Diocese</p>
         </div>
       </div>
 
       {/* Login Container: centered on mobile, right-aligned on desktop */}
-      <div className="w-full flex flex-col items-center lg:items-end justify-center relative z-10 my-auto px-4 sm:px-6 lg:pr-8 xl:pr-12 2xl:pr-16">
+      <div className="w-full flex flex-col items-center lg:items-end justify-center relative z-10 my-auto px-2 sm:px-4 lg:pr-8 xl:pr-12 2xl:pr-16">
         {/* Main Admin Login Card */}
-        <div className="card-elevated rounded-3xl w-full max-w-md lg:max-w-lg p-5 sm:p-7 bg-white/95 backdrop-blur-md shadow-2xl relative z-10 border border-slate-100">
+        <div className="card-elevated rounded-2xl w-full max-w-sm sm:max-w-md p-4 sm:p-5 bg-white/95 backdrop-blur-md shadow-xl relative z-10 border border-slate-100">
         {/* Header: Bishop (Left) • RCM Emblem (Center) • Manager (Right) */}
-        <div className="text-center mb-6">
-          <div className="flex items-center justify-center gap-4 sm:gap-6 mb-4">
+        <div className="text-center mb-2.5">
+          <div className="flex items-center justify-center gap-3 sm:gap-4 mb-2">
             {/* Bishop Portrait */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-sm flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/bishop.png"
@@ -127,7 +127,7 @@ export default function AdminLoginPage() {
             </div>
 
             {/* Central RCM Schools Emblem */}
-            <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full p-1.5 bg-white ring-4 ring-blue-600/20 shadow-lg flex-shrink-0 flex items-center justify-center">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-white ring-3 ring-blue-600/20 shadow-md flex-shrink-0 flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo.png"
@@ -137,7 +137,7 @@ export default function AdminLoginPage() {
             </div>
 
             {/* Manager Portrait */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-sm flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/manager.png"
@@ -147,27 +147,27 @@ export default function AdminLoginPage() {
             </div>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight uppercase">RCM SCHOOLS</h1>
-          <p className="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-widest mt-1">vellore diocese</p>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight uppercase leading-tight">RCM SCHOOLS</h1>
+          <p className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-widest mt-0.5">vellore diocese</p>
 
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 mt-2.5">
-            <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-            <span className="text-xs font-bold text-blue-900 tracking-wide">Admin Portal</span>
-            <span className="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-blue-600 text-white">Super Admin</span>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 mt-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+            <span className="text-[11px] font-bold text-blue-900 tracking-wide">Admin Portal</span>
+            <span className="text-[9px] font-black uppercase px-1 py-0.5 rounded bg-blue-600 text-white">Super Admin</span>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-2.5 text-xs">
           {!requires2FA ? (
             /* STEP 1: ADMIN CREDENTIALS */
             <>
               <div>
-                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Administrator Email</label>
+                <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">Administrator Email</label>
                 <input
                   id="admin-email"
                   type="email"
                   required
-                  className="input-field font-medium text-slate-800"
+                  className="input-field !py-2 !px-3 font-medium text-slate-800 text-xs sm:text-sm rounded-xl"
                   placeholder="admin@rcmschools.in"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -175,13 +175,13 @@ export default function AdminLoginPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+                <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">Password</label>
                 <div className="relative">
                   <input
                     id="admin-password"
                     type={showPassword ? 'text' : 'password'}
                     required
-                    className="input-field font-medium text-slate-800 pr-10"
+                    className="input-field !py-2 !px-3 font-medium text-slate-800 pr-9 text-xs sm:text-sm rounded-xl"
                     placeholder="••••••••"
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
@@ -191,14 +191,14 @@ export default function AdminLoginPage() {
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     title={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 focus:outline-none p-1 transition-colors"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 focus:outline-none p-1 transition-colors"
                   >
                     {showPassword ? (
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
                       </svg>
                     ) : (
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                       </svg>
@@ -318,10 +318,10 @@ export default function AdminLoginPage() {
             </div>
           )}
 
-          <button id="admin-login-btn" type="submit" className="btn-primary !py-3 rounded-xl font-bold shadow-md mt-2" disabled={loading}>
+          <button id="admin-login-btn" type="submit" className="btn-primary !py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md mt-1" disabled={loading}>
             {loading ? (
               <span className="flex items-center justify-center gap-2">
-                <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                <svg className="animate-spin h-3.5 w-3.5" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
@@ -335,20 +335,22 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 text-center pt-4 border-t border-slate-100">
+        <div className="mt-3 text-center pt-2.5 border-t border-slate-100">
           <Link href="/login" className="text-xs text-slate-500 hover:text-blue-700 font-semibold">
             ← Switch to Staff / Teacher Portal
           </Link>
         </div>
       </div>
 
-      <div className="w-full max-w-md lg:max-w-lg text-center mt-3.5 space-y-1 z-10">
-        <p className="text-xs text-slate-800 font-semibold drop-shadow-xs">
-          © {new Date().getFullYear()} RCM Schools Vellore. All rights reserved.
-        </p>
-        <p className="text-[11px] sm:text-xs text-slate-700 font-medium tracking-wide drop-shadow-xs whitespace-nowrap">
-          No: 34 Anna Salai, (Office Line), Vellore - 01
-        </p>
+      <div className="w-full max-w-sm sm:max-w-md text-center mt-2 z-10">
+        <div className="inline-block bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs">
+          <p className="text-[11px] text-slate-800 font-bold leading-tight">
+            © {new Date().getFullYear()} RCM Schools Vellore. All rights reserved.
+          </p>
+          <p className="text-[10px] text-slate-600 font-semibold tracking-wide whitespace-nowrap mt-0.5">
+            No: 34 Anna Salai, (Office Line), Vellore - 01
+          </p>
+        </div>
       </div>
     </div>
   </div>

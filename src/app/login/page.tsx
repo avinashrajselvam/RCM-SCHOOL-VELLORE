@@ -64,7 +64,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center p-4 sm:p-6 lg:p-8 relative font-sans overflow-x-hidden">
+    <div className="h-screen max-h-screen bg-slate-50 flex flex-col justify-center p-2 sm:p-4 lg:py-3 lg:px-8 relative font-sans overflow-hidden">
       {/* Campus Background Watermark */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -82,28 +82,28 @@ export default function LoginPage() {
       </div>
 
       {/* Top Left Corner Brand Logo Badge */}
-      <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 flex items-center gap-3 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+      <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition-all">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo.png"
           alt="RCM Schools Logo"
-          className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover shadow-xs border border-slate-200"
+          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover shadow-2xs border border-slate-200"
         />
         <div className="hidden sm:block">
-          <p className="text-xs font-black text-slate-900 leading-tight uppercase">RCM SCHOOLS</p>
-          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Vellore Diocese</p>
+          <p className="text-[11px] font-black text-slate-900 leading-tight uppercase">RCM SCHOOLS</p>
+          <p className="text-[9px] font-bold text-slate-500 uppercase tracking-wide">Vellore Diocese</p>
         </div>
       </div>
 
       {/* Login Container: centered on mobile, right-aligned on desktop */}
-      <div className="w-full flex flex-col items-center lg:items-end justify-center relative z-10 my-auto px-4 sm:px-6 lg:pr-8 xl:pr-12 2xl:pr-16">
+      <div className="w-full flex flex-col items-center lg:items-end justify-center relative z-10 my-auto px-2 sm:px-4 lg:pr-8 xl:pr-12 2xl:pr-16">
         {/* Main Login Card */}
-        <div className="card-elevated rounded-3xl w-full max-w-md lg:max-w-lg p-5 sm:p-7 relative z-10 bg-white/95 backdrop-blur-md shadow-2xl border border-slate-100">
+        <div className="card-elevated rounded-2xl w-full max-w-sm sm:max-w-md p-4 sm:p-5 relative z-10 bg-white/95 backdrop-blur-md shadow-xl border border-slate-100">
         {/* Header: Bishop (Left) • RCM Emblem (Center) • Manager (Right) */}
-        <div className="text-center mb-6">
-          <div className="flex items-center justify-center gap-4 sm:gap-6 mb-4">
+        <div className="text-center mb-2.5">
+          <div className="flex items-center justify-center gap-3 sm:gap-4 mb-2">
             {/* Bishop Portrait (No text) */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-sm flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/bishop.png"
@@ -113,7 +113,7 @@ export default function LoginPage() {
             </div>
 
             {/* Central RCM Schools Emblem */}
-            <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full p-1.5 bg-white ring-4 ring-blue-600/20 shadow-lg flex-shrink-0 flex items-center justify-center">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-white ring-3 ring-blue-600/20 shadow-md flex-shrink-0 flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo.png"
@@ -123,7 +123,7 @@ export default function LoginPage() {
             </div>
 
             {/* Manager Portrait (No text) */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-sm flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/manager.png"
@@ -133,63 +133,63 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight uppercase">RCM SCHOOLS</h1>
-          <p className="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-widest mt-1">vellore diocese</p>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight uppercase leading-tight">RCM SCHOOLS</h1>
+          <p className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-widest mt-0.5">vellore diocese</p>
         </div>
 
         {/* Role selection quick links */}
         {!requires2FA && (
-          <div className="grid grid-cols-3 gap-2.5 mb-6">
+          <div className="grid grid-cols-3 gap-2 mb-3">
             <Link
               href="/admin/login"
-              className="group flex flex-col items-center gap-2 p-3 rounded-2xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 hover:shadow-md transition-all text-center shadow-2xs bg-slate-50/40"
+              className="group flex flex-col items-center gap-1.5 p-2 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 hover:shadow-xs transition-all text-center shadow-2xs bg-slate-50/50"
             >
-              <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-2xs">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-2xs">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
                 </svg>
               </div>
-              <span className="text-xs text-slate-800 font-bold group-hover:text-blue-900 transition-colors">Admin</span>
+              <span className="text-[11px] text-slate-800 font-bold group-hover:text-blue-900 transition-colors">Admin</span>
             </Link>
 
             <Link
               href="/headmaster/login"
-              className="group flex flex-col items-center gap-2 p-3 rounded-2xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 hover:shadow-md transition-all text-center shadow-2xs bg-slate-50/40"
+              className="group flex flex-col items-center gap-1.5 p-2 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 hover:shadow-xs transition-all text-center shadow-2xs bg-slate-50/50"
             >
-              <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-all shadow-2xs">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+              <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-all shadow-2xs">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 14v7" />
                 </svg>
               </div>
-              <span className="text-xs text-slate-800 font-bold group-hover:text-amber-900 transition-colors">Headmaster</span>
+              <span className="text-[11px] text-slate-800 font-bold group-hover:text-amber-900 transition-colors">Headmaster</span>
             </Link>
 
             <Link
               href="/teacher/login"
-              className="group flex flex-col items-center gap-2 p-3 rounded-2xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 hover:shadow-md transition-all text-center shadow-2xs bg-slate-50/40"
+              className="group flex flex-col items-center gap-1.5 p-2 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 hover:shadow-xs transition-all text-center shadow-2xs bg-slate-50/50"
             >
-              <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-2xs">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+              <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-2xs">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
               </div>
-              <span className="text-xs text-slate-800 font-bold group-hover:text-blue-900 transition-colors">Teacher</span>
+              <span className="text-[11px] text-slate-800 font-bold group-hover:text-blue-900 transition-colors">Teacher</span>
             </Link>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="space-y-2.5 text-xs">
           {!requires2FA ? (
             <>
               <div>
-                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">User ID / Email</label>
+                <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">User ID / Email</label>
                 <input
                   id="email"
                   type="email"
                   required
-                  className="input-field font-medium text-slate-800"
+                  className="input-field !py-2 !px-3 font-medium text-slate-800 text-xs sm:text-sm rounded-xl"
                   placeholder="name@rcmschools.in"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -197,13 +197,13 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+                <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">Password</label>
                 <div className="relative">
                   <input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
                     required
-                    className="input-field font-medium text-slate-800 pr-10"
+                    className="input-field !py-2 !px-3 font-medium text-slate-800 pr-9 text-xs sm:text-sm rounded-xl"
                     placeholder="••••••••"
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
@@ -213,14 +213,14 @@ export default function LoginPage() {
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     title={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 focus:outline-none p-1 transition-colors"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 focus:outline-none p-1 transition-colors"
                   >
                     {showPassword ? (
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
                       </svg>
                     ) : (
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                       </svg>
@@ -306,7 +306,7 @@ export default function LoginPage() {
           )}
 
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-700 text-xs font-semibold flex items-center gap-2">
+            <div className="bg-red-50 border border-red-200 rounded-xl px-3 py-2 text-red-700 text-xs font-semibold flex items-center gap-2">
               <svg className="w-4 h-4 flex-shrink-0 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -314,10 +314,10 @@ export default function LoginPage() {
             </div>
           )}
 
-          <button id="login-btn" type="submit" className="btn-primary !py-3 rounded-xl font-bold shadow-md mt-2" disabled={loading}>
+          <button id="login-btn" type="submit" className="btn-primary !py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md mt-1" disabled={loading}>
             {loading ? (
               <span className="flex items-center justify-center gap-2">
-                <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                <svg className="animate-spin h-3.5 w-3.5" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
@@ -332,12 +332,12 @@ export default function LoginPage() {
         </form>
         </div>
 
-        <div className="w-full max-w-md lg:max-w-lg text-center mt-3.5 z-10">
-          <div className="inline-block bg-white/90 backdrop-blur-md px-4 py-2 rounded-2xl border border-slate-200/90 shadow-xs">
-            <p className="text-xs text-slate-800 font-bold leading-tight">
+        <div className="w-full max-w-sm sm:max-w-md text-center mt-2 z-10">
+          <div className="inline-block bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs">
+            <p className="text-[11px] text-slate-800 font-bold leading-tight">
               © {new Date().getFullYear()} RCM Schools Vellore. All rights reserved.
             </p>
-            <p className="text-[11px] sm:text-xs text-slate-600 font-semibold tracking-wide whitespace-nowrap mt-0.5">
+            <p className="text-[10px] text-slate-600 font-semibold tracking-wide whitespace-nowrap mt-0.5">
               No: 34 Anna Salai, (Office Line), Vellore - 01
             </p>
           </div>
