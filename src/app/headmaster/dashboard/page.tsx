@@ -2525,33 +2525,6 @@ export default function HeadmasterDashboard() {
                   </div>
                 </div>
               </div>
-
-              {/* Section 4: Attached Verification Documents */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                <h4 className="font-black text-slate-700 uppercase tracking-wider">📑 Section 4: Statutory Verification Records</h4>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <div className="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
-                    <span className="text-base block">📄</span>
-                    <p className="font-bold text-slate-800 text-[11px]">Birth Certificate</p>
-                    <span className="badge badge-green text-[9px]">Verified On File</span>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
-                    <span className="text-base block">📜</span>
-                    <p className="font-bold text-slate-800 text-[11px]">Transfer Cert (TC)</p>
-                    <span className="badge badge-green text-[9px]">Verified On File</span>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
-                    <span className="text-base block">🪪</span>
-                    <p className="font-bold text-slate-800 text-[11px]">Aadhaar Copy</p>
-                    <span className="badge badge-green text-[9px]">Verified Copy</span>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
-                    <span className="text-base block">📑</span>
-                    <p className="font-bold text-slate-800 text-[11px]">Community Cert</p>
-                    <span className="badge badge-green text-[9px]">Attached</span>
-                  </div>
-                </div>
-              </div>
             </div>
 
             <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">

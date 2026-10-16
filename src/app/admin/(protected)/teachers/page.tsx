@@ -13,6 +13,7 @@ interface Teacher {
   gender?: string
   qualification?: string | null
   designation: string | null
+  serviceType?: string | null
   assignments: { school: { id?: string; name: string; block: { name: string } } }[]
   _count: { documents: number; attendances: number }
   isActive: boolean
@@ -33,6 +34,7 @@ export default function TeachersPage() {
     phone: '',
     designation: '',
     qualification: '',
+    serviceType: 'Permanent',
     photoUrl: '',
     gender: 'MALE',
     isActive: true,
@@ -99,6 +101,7 @@ export default function TeachersPage() {
       phone: teacher.phone,
       designation: teacher.designation || '',
       qualification: teacher.qualification || '',
+      serviceType: teacher.serviceType || 'Permanent',
       photoUrl: teacher.photoUrl || '',
       gender: teacher.gender || 'MALE',
       isActive: teacher.isActive,
@@ -177,7 +180,7 @@ export default function TeachersPage() {
                 <th>Employee ID</th>
                 <th>Current School</th>
                 <th>Phone</th>
-                <th>Designation</th>
+                <th>Qualification</th>
                 <th>Docs</th>
                 <th>Status</th>
                 <th className="text-right pr-4">Actions</th>
@@ -207,7 +210,9 @@ export default function TeachersPage() {
                         </div>
                         <div>
                           <span className="font-bold text-slate-900 block text-sm">{teacher.name}</span>
-                          <span className="text-[11px] text-slate-400">{teacher.qualification || 'Teaching Faculty'}</span>
+                          <span className="text-[11px] font-medium text-slate-500">
+                            {teacher.serviceType ? (teacher.serviceType.toLowerCase().includes('staff') ? teacher.serviceType : `${teacher.serviceType} Staff`) : 'Permanent Staff'}
+                          </span>
                         </div>
                       </div>
                     </td>
@@ -228,7 +233,7 @@ export default function TeachersPage() {
                       )}
                     </td>
                     <td className="text-slate-700 text-xs font-mono">{teacher.phone}</td>
-                    <td className="text-slate-700 text-xs font-medium">{teacher.designation || 'Teacher'}</td>
+                    <td className="text-slate-700 text-xs font-medium">{teacher.qualification || '—'}</td>
                     <td>
                       <span className="badge badge-blue">{teacher._count.documents} files</span>
                     </td>
@@ -349,16 +354,19 @@ export default function TeachersPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-semibold uppercase text-slate-600 mb-1">Designation</label>
-                  <input
-                    type="text"
-                    value={editForm.designation}
-                    onChange={(e) => setEditForm({ ...editForm, designation: e.target.value })}
-                    className="input-field"
-                    placeholder="e.g. PG Teacher / BT Assistant"
-                  />
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Service Type</label>
+                  <select
+                    value={editForm.serviceType}
+                    onChange={(e) => setEditForm({ ...editForm, serviceType: e.target.value })}
+                    className="input-field bg-white"
+                  >
+                    <option value="Permanent">Permanent</option>
+                    <option value="Consolidated">Consolidated</option>
+                    <option value="Temporary">Temporary</option>
+                    <option value="Contract">Contract</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block font-semibold uppercase text-slate-600 mb-1">Qualification</label>
@@ -368,6 +376,16 @@ export default function TeachersPage() {
                     onChange={(e) => setEditForm({ ...editForm, qualification: e.target.value })}
                     className="input-field"
                     placeholder="e.g. M.Sc., B.Ed."
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Designation</label>
+                  <input
+                    type="text"
+                    value={editForm.designation}
+                    onChange={(e) => setEditForm({ ...editForm, designation: e.target.value })}
+                    className="input-field"
+                    placeholder="e.g. PG Teacher / BT Assistant"
                   />
                 </div>
               </div>

@@ -745,6 +745,7 @@ export default function TeacherProfilePage() {
                     className="input-field bg-white"
                   >
                     <option value="Permanent">Permanent</option>
+                    <option value="Consolidated">Consolidated</option>
                     <option value="Temporary">Temporary</option>
                     <option value="Contract">Contract</option>
                   </select>
