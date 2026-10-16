@@ -28,6 +28,7 @@ const updateSchema = z.object({
   qualification: z.string().optional(),
   experienceYears: z.number().optional(),
   dateOfJoining: z.string().optional(),
+  dateOfPromotion: z.string().optional(),
   dateOfRetirement: z.string().optional(),
   serviceType: z.string().optional(),
   salaryGrade: z.string().optional(),
@@ -65,15 +66,16 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (!parsed.success) return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
 
     const userId = request.headers.get('x-user-id')
-    const { dateOfBirth, dateOfJoining, dateOfRetirement, ...rest } = parsed.data
+    const { dateOfBirth, dateOfJoining, dateOfPromotion, dateOfRetirement, ...rest } = parsed.data
 
     const teacher = await prisma.teacher.update({
       where: { id },
       data: {
         ...rest,
-        dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : undefined,
-        dateOfJoining: dateOfJoining ? new Date(dateOfJoining) : undefined,
-        dateOfRetirement: dateOfRetirement ? new Date(dateOfRetirement) : undefined,
+        dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : (dateOfBirth === '' ? null : undefined),
+        dateOfJoining: dateOfJoining ? new Date(dateOfJoining) : (dateOfJoining === '' ? null : undefined),
+        dateOfPromotion: dateOfPromotion ? new Date(dateOfPromotion) : (dateOfPromotion === '' ? null : undefined),
+        dateOfRetirement: dateOfRetirement ? new Date(dateOfRetirement) : (dateOfRetirement === '' ? null : undefined),
       },
     })
 

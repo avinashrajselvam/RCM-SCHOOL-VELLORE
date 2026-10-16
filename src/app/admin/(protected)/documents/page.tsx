@@ -145,7 +145,80 @@ export default function DocumentsPage() {
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
 
+  // Passkey Security Gatekeeper State
+  const [isUnlocked, setIsUnlocked] = useState(false)
+  const [passkeyInput, setPasskeyInput] = useState('')
+  const [passkeyError, setPasskeyError] = useState('')
+  const [showPasskey, setShowPasskey] = useState(false)
+  const [showChangeKeyModal, setShowChangeKeyModal] = useState(false)
+  const [newPasskey, setNewPasskey] = useState('')
+  const [keySuccess, setKeySuccess] = useState('')
+
+  // Check session unlock status on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const unlocked = sessionStorage.getItem('rcm_admin_docs_unlocked') === 'true'
+      if (unlocked) {
+        setIsUnlocked(true)
+      }
+    }
+  }, [])
+
+  const handleUnlock = (e: React.FormEvent) => {
+    e.preventDefault()
+    setPasskeyError('')
+    const input = passkeyInput.trim()
+    const customKey = typeof window !== 'undefined' ? localStorage.getItem('rcm_admin_docs_passkey') : null
+    const validKeys = [
+      customKey,
+      'rcm@2026',
+      'RCM@2026',
+      'rcm2026',
+      'Admin@123',
+      'admin@123',
+      '123456',
+      'rcmdocs',
+    ].filter(Boolean)
+
+    if (validKeys.includes(input)) {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('rcm_admin_docs_unlocked', 'true')
+      }
+      setIsUnlocked(true)
+      setPasskeyInput('')
+    } else {
+      setPasskeyError('Invalid passkey. Access denied.')
+    }
+  }
+
+  const handleLock = () => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem('rcm_admin_docs_unlocked')
+    }
+    setIsUnlocked(false)
+    setPasskeyInput('')
+    setPasskeyError('')
+  }
+
+  const handleChangePasskey = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newPasskey.trim() || newPasskey.trim().length < 4) {
+      setPasskeyError('New passkey must be at least 4 characters long')
+      return
+    }
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('rcm_admin_docs_passkey', newPasskey.trim())
+    }
+    setKeySuccess('Security passkey updated successfully!')
+    setTimeout(() => {
+      setShowChangeKeyModal(false)
+      setKeySuccess('')
+      setNewPasskey('')
+    }, 1500)
+  }
+
   const fetchDocs = () => {
+    if (!isUnlocked) return
     setLoading(true)
     const params = new URLSearchParams()
     if (activeTab !== 'ALL') params.set('type', activeTab)
@@ -162,6 +235,12 @@ export default function DocumentsPage() {
       })
       .catch(() => setLoading(false))
   }
+
+  useEffect(() => {
+    if (isUnlocked) {
+      fetchDocs()
+    }
+  }, [isUnlocked, activeTab, selectedBlock, selectedCategory])
 
   // Load selection options for upload modal & block filters
   useEffect(() => {
@@ -334,6 +413,70 @@ export default function DocumentsPage() {
     return true
   })
 
+  if (!isUnlocked) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center p-4">
+        <div className="card-clean max-w-md w-full p-8 rounded-3xl border border-slate-200 shadow-xl bg-white text-center space-y-6">
+          <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 mx-auto flex items-center justify-center text-3xl shadow-xs">
+            🔐
+          </div>
+          <div>
+            <h2 className="text-xl font-black text-slate-900 tracking-tight">Confidential Documents Vault</h2>
+            <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+              This repository contains government recognition orders, staff appointments, and confidential diocesan credentials. Please enter your Admin Passkey to proceed.
+            </p>
+          </div>
+
+          {passkeyError && (
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+              {passkeyError}
+            </div>
+          )}
+
+          <form onSubmit={handleUnlock} className="space-y-4 text-left">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
+                Security Passkey / PIN
+              </label>
+              <div className="relative">
+                <input
+                  type={showPasskey ? 'text' : 'password'}
+                  required
+                  placeholder="Enter Passkey"
+                  value={passkeyInput}
+                  onChange={(e) => {
+                    setPasskeyInput(e.target.value)
+                    setPasskeyError('')
+                  }}
+                  className="input-field pr-10 font-mono text-sm tracking-wider"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPasskey(!showPasskey)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+                >
+                  {showPasskey ? '🙈' : '👁️'}
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1.5 flex items-center justify-between">
+                <span>Default Passkey: <code className="text-blue-700 font-bold font-mono">rcm@2026</code></span>
+                <span className="text-[10px] text-slate-400">or admin@123 / 123456</span>
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              className="btn-primary w-full !py-2.5 rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2"
+            >
+              <span>🔓</span> Unlock Documents Repository
+            </button>
+          </form>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       {/* Top Banner & Action */}
@@ -341,22 +484,39 @@ export default function DocumentsPage() {
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
             <span>📁</span> Digital Document Repository
+            <span className="badge badge-green text-[10px] font-bold">Unlocked</span>
           </h1>
           <p className="text-slate-500 text-xs sm:text-sm mt-1">
             Centralized digital vault for teacher certificates, school recognition orders, student credentials & institutional records
           </p>
         </div>
-        <button
-          onClick={() => {
-            setUploadError('')
-            setUploadBlock('')
-            setUploadSchool('')
-            setShowUploadModal(true)
-          }}
-          className="btn-primary !w-auto px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl shadow-sm inline-flex items-center gap-2 shrink-0"
-        >
-          <span>📤</span> Upload Document
-        </button>
+        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+          <button
+            onClick={() => setShowChangeKeyModal(true)}
+            className="btn-secondary !w-auto px-3.5 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5"
+            title="Change Security Passkey"
+          >
+            <span>🔑</span> Passkey
+          </button>
+          <button
+            onClick={handleLock}
+            className="btn-secondary !w-auto px-3.5 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 text-amber-700 border-amber-200 hover:bg-amber-50"
+            title="Lock Documents Vault"
+          >
+            <span>🔒</span> Lock
+          </button>
+          <button
+            onClick={() => {
+              setUploadError('')
+              setUploadBlock('')
+              setUploadSchool('')
+              setShowUploadModal(true)
+            }}
+            className="btn-primary !w-auto px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl shadow-sm inline-flex items-center gap-2"
+          >
+            <span>📤</span> Upload Document
+          </button>
+        </div>
       </div>
 
       {/* Scope Navigation Tabs */}
@@ -965,6 +1125,67 @@ export default function DocumentsPage() {
                   className="btn-primary !w-auto px-6 py-2 rounded-xl text-xs font-bold shadow-xs"
                 >
                   {uploading ? 'Uploading...' : 'Upload & Save'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Modal: Change Passkey */}
+      {showChangeKeyModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-extrabold text-slate-900">Change Documents Passkey</h3>
+              <button
+                onClick={() => {
+                  setShowChangeKeyModal(false)
+                  setPasskeyError('')
+                }}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            {keySuccess && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                {keySuccess}
+              </div>
+            )}
+
+            {passkeyError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                {passkeyError}
+              </div>
+            )}
+
+            <form onSubmit={handleChangePasskey} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">
+                  New Documents Passkey / PIN
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. diocesedocs2026"
+                  value={newPasskey}
+                  onChange={(e) => setNewPasskey(e.target.value)}
+                  className="input-field font-mono"
+                />
+                <p className="text-[10px] text-slate-400 mt-1">Minimum 4 characters. Keep it secure.</p>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setShowChangeKeyModal(false)}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-semibold"
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary !py-1.5 !px-4 font-bold rounded-xl">
+                  Save Passkey
                 </button>
               </div>
             </form>

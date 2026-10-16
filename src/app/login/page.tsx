@@ -64,25 +64,25 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 py-8 relative font-sans overflow-hidden">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-center p-4 sm:p-6 lg:p-8 relative font-sans overflow-x-hidden">
       {/* Campus Background Watermark */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/campus-bg.jpg"
           alt="Campus Watermark"
-          className="w-full h-full object-cover object-center select-none"
+          className="w-full h-full object-cover object-[25%_center] select-none"
           style={{
-            filter: 'brightness(1.25) contrast(1.05) saturate(1.1)',
-            opacity: 0.65,
+            filter: 'brightness(1.1) contrast(1.05) saturate(1.1)',
+            opacity: 0.9,
           }}
         />
-        {/* Subtle light wash to let the bright campus photo shine through clearly */}
-        <div className="absolute inset-0 bg-white/20 backdrop-blur-[0.3px]" />
+        {/* Subtle light wash */}
+        <div className="absolute inset-0 bg-white/10 backdrop-blur-[0.2px]" />
       </div>
 
       {/* Top Left Corner Brand Logo Badge */}
-      <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 flex items-center gap-3 bg-white/90 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
+      <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 flex items-center gap-3 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo.png"
@@ -95,8 +95,10 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Main Login Card */}
-      <div className="card-elevated rounded-3xl w-full max-w-lg p-6 sm:p-8 relative z-10 bg-white shadow-2xl border border-slate-100 my-auto">
+      {/* Login Container: centered on mobile, right-aligned on desktop */}
+      <div className="w-full flex flex-col items-center lg:items-end justify-center relative z-10 my-auto px-4 sm:px-6 lg:pr-8 xl:pr-12 2xl:pr-16">
+        {/* Main Login Card */}
+        <div className="card-elevated rounded-3xl w-full max-w-md lg:max-w-lg p-5 sm:p-7 relative z-10 bg-white/95 backdrop-blur-md shadow-2xl border border-slate-100">
         {/* Header: Bishop (Left) • RCM Emblem (Center) • Manager (Right) */}
         <div className="text-center mb-6">
           <div className="flex items-center justify-center gap-4 sm:gap-6 mb-4">
@@ -328,11 +330,19 @@ export default function LoginPage() {
             )}
           </button>
         </form>
-      </div>
+        </div>
 
-      <p className="text-center text-xs text-slate-400 mt-6 font-medium z-10">
-      © {new Date().getFullYear()} RCM Schools Vellore. All rights reserved.
-    </p>
-  </div>
-)
+        <div className="w-full max-w-md lg:max-w-lg text-center mt-3.5 z-10">
+          <div className="inline-block bg-white/90 backdrop-blur-md px-4 py-2 rounded-2xl border border-slate-200/90 shadow-xs">
+            <p className="text-xs text-slate-800 font-bold leading-tight">
+              © {new Date().getFullYear()} RCM Schools Vellore. All rights reserved.
+            </p>
+            <p className="text-[11px] sm:text-xs text-slate-600 font-semibold tracking-wide whitespace-nowrap mt-0.5">
+              No: 34 Anna Salai, (Office Line), Vellore - 01
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
 }

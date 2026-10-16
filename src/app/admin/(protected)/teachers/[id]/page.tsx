@@ -33,6 +33,7 @@ interface TeacherProfile {
   qualification: string | null
   experienceYears: number | null
   dateOfJoining: string | null
+  dateOfPromotion?: string | null
   dateOfRetirement?: string | null
   serviceType: string | null
   salaryGrade: string | null
@@ -94,6 +95,8 @@ export default function TeacherProfilePage() {
     subjectSpecialization: '',
     serviceType: 'Permanent',
     experienceYears: 0,
+    dateOfJoining: '',
+    dateOfPromotion: '',
     photoUrl: '',
   })
   const [savingBio, setSavingBio] = useState(false)
@@ -149,6 +152,8 @@ export default function TeacherProfilePage() {
             subjectSpecialization: d.teacher.subjectSpecialization || '',
             serviceType: d.teacher.serviceType || 'Permanent',
             experienceYears: d.teacher.experienceYears || 0,
+            dateOfJoining: d.teacher.dateOfJoining ? d.teacher.dateOfJoining.split('T')[0] : '',
+            dateOfPromotion: d.teacher.dateOfPromotion ? d.teacher.dateOfPromotion.split('T')[0] : '',
             photoUrl: d.teacher.photoUrl || '',
           })
         }
@@ -457,6 +462,20 @@ export default function TeacherProfilePage() {
               </div>
 
               <div>
+                <p className="text-slate-400 font-medium">Date of Joining</p>
+                <p className="text-slate-900 font-semibold mt-0.5">
+                  {teacher.dateOfJoining ? new Date(teacher.dateOfJoining).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-slate-400 font-medium">Date of Promotion</p>
+                <p className="text-slate-900 font-semibold mt-0.5">
+                  {teacher.dateOfPromotion ? new Date(teacher.dateOfPromotion).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                </p>
+              </div>
+
+              <div>
                 <p className="text-slate-400 font-medium">Login User ID / Email</p>
                 <p className="text-slate-900 font-mono font-semibold mt-0.5">{teacher.user.email}</p>
               </div>
@@ -711,6 +730,40 @@ export default function TeacherProfilePage() {
                     placeholder="e.g. Mathematics, Tamil"
                     value={bioForm.subjectSpecialization}
                     onChange={(e) => setBioForm({ ...bioForm, subjectSpecialization: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+              </div>
+
+              {/* Service & Dates */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Service Type</label>
+                  <select
+                    value={bioForm.serviceType}
+                    onChange={(e) => setBioForm({ ...bioForm, serviceType: e.target.value })}
+                    className="input-field bg-white"
+                  >
+                    <option value="Permanent">Permanent</option>
+                    <option value="Temporary">Temporary</option>
+                    <option value="Contract">Contract</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Date of Joining</label>
+                  <input
+                    type="date"
+                    value={bioForm.dateOfJoining}
+                    onChange={(e) => setBioForm({ ...bioForm, dateOfJoining: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Date of Promotion</label>
+                  <input
+                    type="date"
+                    value={bioForm.dateOfPromotion}
+                    onChange={(e) => setBioForm({ ...bioForm, dateOfPromotion: e.target.value })}
                     className="input-field"
                   />
                 </div>

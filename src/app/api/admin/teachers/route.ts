@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { email, password, schoolId, dateOfBirth, dateOfJoining, dateOfRetirement, ...teacherData } = body
+    const { email, password, schoolId, dateOfBirth, dateOfJoining, dateOfPromotion, dateOfRetirement, ...teacherData } = body
     const passwordHash = await hashPassword(password)
     
     const result = await prisma.$transaction(async (tx) => {
@@ -47,6 +47,7 @@ export async function POST(request: NextRequest) {
           userId: user.id,
           dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : undefined,
           dateOfJoining: dateOfJoining ? new Date(dateOfJoining) : undefined,
+          dateOfPromotion: dateOfPromotion ? new Date(dateOfPromotion) : undefined,
           dateOfRetirement: dateOfRetirement ? new Date(dateOfRetirement) : undefined
         }
       })

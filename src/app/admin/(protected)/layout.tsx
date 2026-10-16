@@ -16,6 +16,7 @@ const navItems = [
     items: [
       { href: '/admin/blocks', label: 'Blocks', icon: '🗺️' },
       { href: '/admin/schools', label: 'Schools', icon: '🏫' },
+      { href: '/admin/correspondents', label: 'Correspondents', icon: '✝️' },
       { href: '/admin/headmasters', label: 'Headmasters', icon: '👔' },
       { href: '/admin/teachers', label: 'Teachers', icon: '👨‍🏫' },
       { href: '/admin/students', label: 'Students', icon: '🎓' },

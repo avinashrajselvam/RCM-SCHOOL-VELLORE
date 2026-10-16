@@ -38,6 +38,9 @@ function NewTeacherForm() {
     qualification: '',
     schoolId: initialSchoolId,
     subjectSpecialization: '',
+    serviceType: 'Permanent',
+    dateOfJoining: '',
+    dateOfPromotion: '',
     photoUrl: '',
   })
   const [loading, setLoading] = useState(false)
@@ -313,6 +316,39 @@ function NewTeacherForm() {
                   placeholder="e.g. M.Sc., B.Ed."
                   value={formData.qualification}
                   onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Service Type</label>
+                <select
+                  value={formData.serviceType}
+                  onChange={(e) => setFormData({ ...formData, serviceType: e.target.value })}
+                  className="input-field bg-white"
+                >
+                  <option value="Permanent">Permanent</option>
+                  <option value="Temporary">Temporary</option>
+                  <option value="Contract">Contract</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Date of Joining</label>
+                <input
+                  type="date"
+                  value={formData.dateOfJoining}
+                  onChange={(e) => setFormData({ ...formData, dateOfJoining: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Date of Promotion</label>
+                <input
+                  type="date"
+                  value={formData.dateOfPromotion}
+                  onChange={(e) => setFormData({ ...formData, dateOfPromotion: e.target.value })}
                   className="input-field"
                 />
               </div>

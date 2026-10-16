@@ -257,6 +257,7 @@ model Teacher {
   qualification    String?
   experienceYears  Int?
   dateOfJoining    DateTime?
+  dateOfPromotion  DateTime?
   dateOfRetirement DateTime?
   serviceType      String?   // Permanent, Temporary, Contract
   salaryGrade      String?
