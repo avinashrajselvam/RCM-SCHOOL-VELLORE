@@ -96,12 +96,12 @@ export default function LoginPage() {
       </div>
 
       {/* Main Login Card */}
-      <div className="card-elevated rounded-3xl w-full max-w-md p-6 sm:p-8 relative z-10 bg-white shadow-2xl border border-slate-100 my-auto">
+      <div className="card-elevated rounded-3xl w-full max-w-lg p-6 sm:p-8 relative z-10 bg-white shadow-2xl border border-slate-100 my-auto">
         {/* Header: Bishop (Left) • RCM Emblem (Center) • Manager (Right) */}
         <div className="text-center mb-6">
-          <div className="flex items-center justify-center gap-6 sm:gap-8 mb-4">
+          <div className="flex items-center justify-center gap-4 sm:gap-6 mb-4">
             {/* Bishop Portrait (No text) */}
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/bishop.png"
@@ -111,7 +111,7 @@ export default function LoginPage() {
             </div>
 
             {/* Central RCM Schools Emblem */}
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-0.5 bg-white ring-4 ring-blue-600/20 shadow-lg flex-shrink-0 flex items-center justify-center">
+            <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full p-1.5 bg-white ring-4 ring-blue-600/20 shadow-lg flex-shrink-0 flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo.png"
@@ -121,7 +121,7 @@ export default function LoginPage() {
             </div>
 
             {/* Manager Portrait (No text) */}
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-gradient-to-tr from-amber-400 to-amber-200 shadow-md flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/manager.png"
@@ -131,8 +131,8 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight uppercase">RCM SCHOOLS</h1>
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1">vellore diocese</p>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight uppercase">RCM SCHOOLS</h1>
+          <p className="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-widest mt-1">vellore diocese</p>
         </div>
 
         {/* Role selection quick links */}
