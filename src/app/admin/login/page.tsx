@@ -78,7 +78,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="h-screen max-h-screen bg-slate-50 flex flex-col justify-center p-2 sm:p-4 lg:py-3 lg:px-8 relative font-sans overflow-hidden">
+    <div className="h-screen max-h-screen bg-slate-50 flex flex-col justify-center p-2 sm:p-4 lg:py-3 lg:pl-8 lg:pr-3 xl:pr-5 relative font-sans overflow-hidden">
       {/* Campus Background Watermark */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -110,9 +110,9 @@ export default function AdminLoginPage() {
       </div>
 
       {/* Login Container: centered on mobile, right-aligned on desktop */}
-      <div className="w-full flex flex-col items-center lg:items-end justify-center relative z-10 my-auto px-2 sm:px-4 lg:pr-8 xl:pr-12 2xl:pr-16">
+      <div className="w-full flex flex-col items-center lg:items-end justify-center relative z-10 my-auto px-2 sm:px-4 lg:pr-1 xl:pr-2 2xl:pr-4">
         {/* Main Admin Login Card */}
-        <div className="card-elevated rounded-2xl w-full max-w-sm sm:max-w-md p-4 sm:p-5 bg-white/95 backdrop-blur-md shadow-xl relative z-10 border border-slate-100">
+        <div className="card-elevated rounded-2xl w-full max-w-sm sm:max-w-[420px] p-4 sm:p-5 bg-white/95 backdrop-blur-md shadow-xl relative z-10 border border-slate-100">
         {/* Header: Bishop (Left) • RCM Emblem (Center) • Manager (Right) */}
         <div className="text-center mb-2.5">
           <div className="flex items-center justify-center gap-3 sm:gap-4 mb-2">
@@ -342,7 +342,7 @@ export default function AdminLoginPage() {
         </div>
       </div>
 
-      <div className="w-full max-w-sm sm:max-w-md text-center mt-2 z-10">
+      <div className="w-full max-w-sm sm:max-w-[420px] text-center mt-2 z-10">
         <div className="inline-block bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs">
           <p className="text-[11px] text-slate-800 font-bold leading-tight">
             © {new Date().getFullYear()} RCM Schools Vellore. All rights reserved.
