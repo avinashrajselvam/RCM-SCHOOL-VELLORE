@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RCM Schools Vellore — Project Documentation</title>
+  <style>
+    :root {
+      --primary: #0f2744;
+      --primary-light: #1e3a8a;
+      --accent: #f59e0b;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--slate-800);
+      background-color: var(--slate-50);
+      margin: 0;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 48px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      border: 1px solid var(--slate-200);
+    }
+    .header {
+      border-bottom: 2px solid var(--slate-200);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+    h1 {
+      color: var(--primary);
+      font-size: 32px;
+      font-weight: 800;
+      margin: 8px 0 16px 0;
+    }
+    h2 {
+      color: var(--primary);
+      font-size: 22px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--slate-200);
+      padding-bottom: 8px;
+      margin-top: 36px;
+    }
+    h3 {
+      color: var(--slate-900);
+      font-size: 18px;
+      font-weight: 600;
+      margin-top: 24px;
+    }
+    p, li {
+      font-size: 15px;
+      color: var(--slate-700);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid var(--slate-200);
+    }
+    th {
+      background-color: var(--slate-100);
+      color: var(--slate-900);
+      font-weight: 600;
+    }
+    tr:nth-child(even) {
+      background-color: #fafbfc;
+    }
+    code {
+      background: var(--slate-100);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13px;
+      color: #d946ef;
+    }
+    pre {
+      background: var(--slate-900);
+      color: #f8fafc;
+      padding: 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary-light);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+    }
+    .callout strong {
+      color: var(--primary);
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .container { box-shadow: none; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="badge">Official Technical Specification</span>
+      <h1>RCM-SCHOOL-VELLORE</h1>
+      <p><strong>Integrated School, Teacher Management & Digital Records System</strong></p>
+      <p style="color: #64748b; font-size: 14px;">Roman Catholic Mission (RCM) Schools • Vellore Diocese, Tamil Nadu • Generated: October 2026</p>
+    </div>
+
+    <h2>1. Executive Summary</h2>
+    <p>
+      <strong>RCM-SCHOOL-VELLORE</strong> is a comprehensive digital administration platform built to unify all educational institutions under the Roman Catholic Mission in the Vellore Diocese. Spanning <strong>11 administrative blocks (Blocks A through K)</strong>, the system centralizes faculty e-Service Registers (e-SR), student admission biodata, GPS geofenced attendance monitoring, and digital compliance vaults for educational certificates and institutional records.
+    </p>
+
+    <h2>2. Technology Stack</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Technology</th>
+          <th>Implementation Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Frontend & Backend</td>
+          <td><strong>Next.js 16.3.6 (Canary)</strong></td>
+          <td>App Router, Server Actions, Server Components, API routes</td>
+        </tr>
+        <tr>
+          <td>UI Library</td>
+          <td><strong>React 19.2.8</strong></td>
+          <td>Concurrent rendering, responsive desktop/mobile drawers</td>
+        </tr>
+        <tr>
+          <td>Styling</td>
+          <td><strong>Tailwind CSS v4</strong></td>
+          <td>Diocesan Navy theme (<code>#0f2744</code>), glassmorphism cards</td>
+        </tr>
+        <tr>
+          <td>Database & ORM</td>
+          <td><strong>PostgreSQL + Prisma 7.10</strong></td>
+          <td>Supabase pooled connection layer (<code>@prisma/adapter-pg</code>)</td>
+        </tr>
+        <tr>
+          <td>File Storage</td>
+          <td><strong>Supabase Storage</strong></td>
+          <td>Buckets for teacher docs, school documents, and avatars</td>
+        </tr>
+        <tr>
+          <td>Auth & Security</td>
+          <td><strong>JWT + Speakeasy (2FA)</strong></td>
+          <td>RFC 6238 TOTP Authenticator for Admin, HTTP-only cookies</td>
+        </tr>
+        <tr>
+          <td>Geolocation</td>
+          <td><strong>Haversine Formula</strong></td>
+          <td>Mathematical geofence radius calculation in meters</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. User Roles & Dedicated Portals</h2>
+    <ul>
+      <li>
+        <strong>Diocesan Administrator (<code>ADMIN</code>)</strong>:
+        Oversees all 11 Blocks, schools, headmasters, teachers, and students. Manages credential generation with printable slips, reviews district-wide attendance, inspects audit logs, and exports full database snapshots.
+      </li>
+      <li>
+        <strong>School Headmaster (<code>HEADMASTER</code>)</strong>:
+        Single-school principal portal. Real-time staff attendance tracking, manual attendance overrides with administrative remarks, faculty directory, student enrollment, and compliance document checklist.
+      </li>
+      <li>
+        <strong>Teacher (<code>TEACHER</code>)</strong>:
+        Faculty portal optimized for mobile devices. Real-time GPS geofenced check-in and check-out, digital service register (e-SR), IFHRMS records, and personal document upload repository.
+      </li>
+    </ul>
+
+    <h2>4. Key Engineering Innovations</h2>
+    <div class="callout">
+      <strong>📍 GPS Geofenced Attendance:</strong>
+      Uses the Haversine formula on the server to measure the exact distance between the teacher's mobile device and the school's mapped GPS coordinates. If distance exceeds the school's permissible radius (typically 100m–150m), the check-in is logged as outside the radius.
+    </div>
+
+    <div class="callout">
+      <strong>🔐 Two-Factor Authentication (TOTP):</strong>
+      Admin logins require a real-time 6-digit Authenticator code. Automatically provisions an RFC 6238 secret and displays a QR code for instant pairing with Google Authenticator or Authy.
+    </div>
+
+    <div class="callout">
+      <strong>⚡ Dual Data Layer (Online Postgres + Offline Demo):</strong>
+      Integrated fallback mechanism allows full offline demonstration of all 11 blocks, sample schools, teachers, students, and documents even when no external database connection is present.
+    </div>
+
+    <div class="callout">
+      <strong>🖨️ Printable Login Credential Slips:</strong>
+      Built-in printable credential cards with school logos and onboarding guidance for newly appointed teachers and headmasters.
+    </div>
+
+    <h2>5. Quick Launch Commands</h2>
+    <pre><code># 1. Install dependencies
+npm install
+
+# 2. Push Prisma schema to Postgres
+npm run db:push
+
+# 3. Seed default admin, blocks A-K, and sample staff
+npm run db:seed
+
+# 4. Start local development server
+npm run dev</code></pre>
+
+    <h2>6. Default Credentials</h2>
+    <ul>
+      <li><strong>Admin:</strong> <code>admin@rcmschools.in</code> / <code>Admin@123</code> (requires Authenticator code)</li>
+      <li><strong>Headmaster:</strong> <code>headmaster@rcmschools.in</code> / <code>Headmaster@123</code></li>
+      <li><strong>Teacher:</strong> <code>teacher@rcmschools.in</code> / <code>Teacher@123</code></li>
+    </ul>
+  </div>
+</body>
+</html>
