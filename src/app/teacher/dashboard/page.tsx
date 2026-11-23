@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 interface TeacherDoc {
   id: string
@@ -481,13 +482,13 @@ export default function TeacherDashboard() {
       {/* ─────────────────────────────────────────────────────────────
           MAIN CONTENT AREA
          ───────────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50 dark:bg-[#070d1a] transition-colors">
         {/* Top Navbar */}
-        <header className="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-4 sm:px-6 flex-shrink-0 shadow-2xs">
+        <header className="bg-white dark:bg-[#0c1628] border-b border-slate-200 dark:border-slate-800 h-16 flex items-center justify-between px-4 sm:px-6 flex-shrink-0 shadow-2xs transition-colors">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 transition-colors"
+              className="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -495,22 +496,25 @@ export default function TeacherDashboard() {
             </button>
 
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <span>Teacher Portal</span>
-                <span>/</span>
-                <span className="text-slate-800 font-bold bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md text-amber-900">
+                <span className="text-slate-300 dark:text-slate-600">/</span>
+                <span className="text-slate-800 dark:text-amber-200 font-bold bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/40 px-2.5 py-0.5 rounded-md text-amber-900">
                   {navItems.find((n) => n.key === activeTab)?.label}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-medium hidden sm:block">
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium hidden sm:block">
                 {school?.name} {block ? `• Block ${block.name}` : ''}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Theme Toggle (Light / Dark / Auto 6 PM) */}
+            <ThemeToggle showLabel={true} />
+
             {/* Live Clock Pill */}
-            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
+            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
               <span>{currentTime}</span>
             </div>
@@ -519,8 +523,8 @@ export default function TeacherDashboard() {
             <div
               className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${
                 todayRecord
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                  : 'bg-amber-50 text-amber-800 border border-amber-200'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40'
+                  : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/40'
               }`}
             >
               <span>{todayRecord ? '✓' : '⏰'}</span>
@@ -529,7 +533,7 @@ export default function TeacherDashboard() {
 
             <button
               onClick={handleLogout}
-              className="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors"
+              className="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 border border-transparent hover:border-red-200 dark:hover:border-red-800/40 transition-colors"
               title="Sign Out"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -540,7 +544,7 @@ export default function TeacherDashboard() {
         </header>
 
         {/* Main Tab Content */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 custom-scrollbar">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 custom-scrollbar bg-slate-50 dark:bg-[#070d1a] transition-colors">
           {/* ═══════════════════════════════════════════════════════════
               TAB 1: OVERVIEW & GPS ATTENDANCE
              ═══════════════════════════════════════════════════════════ */}

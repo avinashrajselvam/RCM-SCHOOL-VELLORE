@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 const navItems = [
   {
@@ -212,9 +213,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col overflow-hidden min-w-0">
+      <main className="flex-1 flex flex-col overflow-hidden min-w-0 bg-slate-50 dark:bg-[#070d1a] transition-colors">
         {/* Top Header Bar */}
-        <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-200 bg-white shadow-2xs z-30">
+        <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1628] shadow-2xs z-30 transition-colors">
           <div className="flex items-center gap-3">
             {/* Sidebar Toggle Hamburger (Mobile + Desktop quick toggle) */}
             <button
@@ -225,7 +226,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   setSidebarOpen(!sidebarOpen)
                 }
               }}
-              className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               aria-label="Toggle Sidebar"
               title="Toggle sidebar menu"
             >
@@ -236,29 +237,32 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
             {/* Breadcrumb Navigation */}
             <div className="flex items-center gap-2 text-xs sm:text-sm">
-              <span className="text-slate-400 font-medium">Admin</span>
+              <span className="text-slate-400 dark:text-slate-500 font-medium">Admin</span>
               {currentPage && (
                 <>
-                  <span className="text-slate-300">/</span>
-                  <span className="text-blue-700 font-bold bg-blue-50 px-2.5 py-0.5 rounded-md">{currentPage.label}</span>
+                  <span className="text-slate-300 dark:text-slate-600">/</span>
+                  <span className="text-blue-700 dark:text-blue-300 font-bold bg-blue-50 dark:bg-blue-950/60 border border-transparent dark:border-blue-900/40 px-2.5 py-0.5 rounded-md">{currentPage.label}</span>
                 </>
               )}
             </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Theme Toggle (Light / Dark / Auto 6 PM) */}
+            <ThemeToggle showLabel={true} />
+
             <Link
               href="/admin/notifications"
-              className="relative p-2 rounded-xl hover:bg-slate-100 transition-colors text-slate-500 hover:text-slate-700"
+              className="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               title="Notifications"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
               </svg>
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-600 ring-2 ring-white"></span>
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-600 ring-2 ring-white dark:ring-slate-900"></span>
             </Link>
 
-            <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-slate-200">
+            <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-slate-200 dark:border-slate-800">
               <div className="w-8 h-8 rounded-full bg-amber-400 p-0.5 ring-2 ring-amber-400/40 shadow-xs flex-shrink-0 overflow-hidden flex items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -268,15 +272,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 />
               </div>
               <div className="hidden sm:block text-left">
-                <p className="text-slate-800 text-xs font-bold leading-tight">Admin</p>
-                <p className="text-slate-400 text-[10px]">Super Administrator</p>
+                <p className="text-slate-800 dark:text-slate-200 text-xs font-bold leading-tight">Admin</p>
+                <p className="text-slate-400 dark:text-slate-500 text-[10px]">Super Administrator</p>
               </div>
             </div>
           </div>
         </header>
 
         {/* Scrollable Page Body */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-6 bg-slate-50/80 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-6 bg-slate-50/80 dark:bg-[#070d1a] custom-scrollbar transition-colors">
           <div className="w-full max-w-7xl 2xl:max-w-[1600px] mx-auto space-y-6">
             {children}
           </div>

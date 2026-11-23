@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 export default function AdminLoginPage() {
   const router = useRouter()
@@ -78,41 +79,56 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="h-screen max-h-screen bg-slate-50 flex flex-col justify-center p-2 sm:p-4 lg:py-3 lg:pl-8 lg:pr-3 xl:pr-5 relative font-sans overflow-hidden">
-      {/* Campus Background Watermark */}
+    <div className="h-screen max-h-screen bg-slate-50 dark:bg-[#080f1d] flex flex-col justify-center p-2 sm:p-4 lg:py-3 lg:pl-8 lg:pr-3 xl:pr-5 relative font-sans overflow-hidden transition-colors">
+      {/* Campus Background Watermark (Day & Night) */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        {/* Light Mode Daytime Image */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/campus-bg.jpg"
-          alt="Campus Watermark"
-          className="w-full h-full object-cover object-[25%_center] select-none"
+          alt="Campus Daytime Watermark"
+          className="absolute inset-0 w-full h-full object-cover object-[25%_center] select-none transition-opacity duration-700 opacity-100 dark:opacity-0"
           style={{
             filter: 'brightness(1.1) contrast(1.05) saturate(1.1)',
-            opacity: 0.9,
           }}
         />
-        {/* Subtle light wash */}
-        <div className="absolute inset-0 bg-white/10 backdrop-blur-[0.2px]" />
+        {/* Dark Mode Nighttime Illuminated Image */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/campus-bg-dark.jpg"
+          alt="Campus Nighttime Watermark"
+          className="absolute inset-0 w-full h-full object-cover object-[25%_center] select-none transition-opacity duration-700 opacity-0 dark:opacity-100"
+          style={{
+            filter: 'brightness(1.05) contrast(1.1) saturate(1.15)',
+          }}
+        />
+        {/* Subtle light/dark wash */}
+        <div className="absolute inset-0 bg-white/10 dark:bg-slate-950/40 backdrop-blur-[0.2px] transition-colors duration-500" />
       </div>
 
       {/* Top Left Corner Brand Logo Badge */}
-      <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition-all">
+      <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 flex items-center gap-2.5 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-xs transition-all">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo.png"
           alt="RCM Schools Logo"
-          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover shadow-2xs border border-slate-200"
+          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover shadow-2xs border border-slate-200 dark:border-slate-700"
         />
         <div className="hidden sm:block">
-          <p className="text-[11px] font-black text-slate-900 leading-tight uppercase">RCM SCHOOLS</p>
-          <p className="text-[9px] font-bold text-slate-500 uppercase tracking-wide">Vellore Diocese</p>
+          <p className="text-[11px] font-black text-slate-900 dark:text-slate-100 leading-tight uppercase">RCM SCHOOLS</p>
+          <p className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Vellore Diocese</p>
         </div>
+      </div>
+
+      {/* Top Right Corner Theme Toggle */}
+      <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20">
+        <ThemeToggle showLabel={true} align="right" />
       </div>
 
       {/* Login Container: centered on mobile, right-aligned on desktop */}
       <div className="w-full flex flex-col items-center lg:items-end justify-center relative z-10 my-auto px-2 sm:px-4 lg:pr-1 xl:pr-2 2xl:pr-4">
         {/* Main Admin Login Card */}
-        <div className="card-elevated rounded-2xl w-full max-w-sm sm:max-w-[420px] p-4 sm:p-5 bg-white/95 backdrop-blur-md shadow-xl relative z-10 border border-slate-100">
+        <div className="card-elevated rounded-2xl w-full max-w-sm sm:max-w-[420px] p-4 sm:p-5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-xl relative z-10 border border-slate-100 dark:border-slate-800 transition-colors">
         {/* Header: Bishop (Left) • RCM Emblem (Center) • Manager (Right) */}
         <div className="text-center mb-2.5">
           <div className="flex items-center justify-center gap-3 sm:gap-4 mb-2">
@@ -335,19 +351,19 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="mt-3 text-center pt-2.5 border-t border-slate-100">
-          <Link href="/login" className="text-xs text-slate-500 hover:text-blue-700 font-semibold">
+        <div className="mt-3 text-center pt-2.5 border-t border-slate-100 dark:border-slate-800">
+          <Link href="/login" className="text-xs text-slate-500 hover:text-blue-700 dark:text-slate-400 dark:hover:text-blue-400 font-semibold">
             ← Switch to Staff / Teacher Portal
           </Link>
         </div>
       </div>
 
       <div className="w-full max-w-sm sm:max-w-[420px] text-center mt-2 z-10">
-        <div className="inline-block bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs">
-          <p className="text-[11px] text-slate-800 font-bold leading-tight">
+        <div className="inline-block bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-2xs">
+          <p className="text-[11px] text-slate-800 dark:text-slate-200 font-bold leading-tight">
             © {new Date().getFullYear()} RCM Schools Vellore. All rights reserved.
           </p>
-          <p className="text-[10px] text-slate-600 font-semibold tracking-wide whitespace-nowrap mt-0.5">
+          <p className="text-[10px] text-slate-600 dark:text-slate-400 font-semibold tracking-wide whitespace-nowrap mt-0.5">
             No: 34 Anna Salai, (Office Line), Vellore - 01
           </p>
         </div>

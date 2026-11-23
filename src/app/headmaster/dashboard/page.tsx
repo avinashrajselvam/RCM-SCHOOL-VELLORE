@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 interface StaffMember {
   teacherId: string
@@ -784,9 +785,9 @@ export default function HeadmasterDashboard() {
       {/* ─────────────────────────────────────────────────────────────
           MAIN CONTENT WRAPPER
       ───────────────────────────────────────────────────────────── */}
-      <main className="flex-1 flex flex-col overflow-hidden min-w-0">
+      <main className="flex-1 flex flex-col overflow-hidden min-w-0 bg-slate-50 dark:bg-[#070d1a] transition-colors">
         {/* Top Header Bar */}
-        <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-200 bg-white shadow-2xs z-30">
+        <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1628] shadow-2xs z-30 transition-colors">
           <div className="flex items-center gap-3">
             {/* Sidebar Toggle Hamburger */}
             <button
@@ -797,7 +798,7 @@ export default function HeadmasterDashboard() {
                   setSidebarOpen(!sidebarOpen)
                 }
               }}
-              className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               aria-label="Toggle Sidebar"
               title="Toggle sidebar menu"
             >
@@ -808,9 +809,9 @@ export default function HeadmasterDashboard() {
 
             {/* Breadcrumb Navigation */}
             <div className="flex items-center gap-2 text-xs sm:text-sm">
-              <span className="text-slate-400 font-medium">Headmaster</span>
-              <span className="text-slate-300">/</span>
-              <span className="text-blue-700 font-bold bg-blue-50 px-2.5 py-0.5 rounded-md flex items-center gap-1.5">
+              <span className="text-slate-400 dark:text-slate-500 font-medium">Headmaster</span>
+              <span className="text-slate-300 dark:text-slate-600">/</span>
+              <span className="text-blue-700 dark:text-blue-300 font-bold bg-blue-50 dark:bg-blue-950/60 border border-transparent dark:border-blue-900/40 px-2.5 py-0.5 rounded-md flex items-center gap-1.5">
                 <span>{activeNav.icon}</span>
                 <span>{activeNav.label}</span>
               </span>
@@ -818,26 +819,29 @@ export default function HeadmasterDashboard() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Theme Toggle (Light / Dark / Auto 6 PM) */}
+            <ThemeToggle showLabel={true} />
+
             {/* School Tag */}
-            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 rounded-lg text-xs font-semibold text-slate-600">
+            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
               <span>🏫</span>
               <span className="truncate max-w-[220px]">{school.name}</span>
             </div>
 
-            <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-slate-200">
+            <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-slate-200 dark:border-slate-800">
               <div className="w-8 h-8 rounded-full bg-[#0f2744] text-white flex items-center justify-center font-bold text-xs shadow-xs">
                 {headmaster.name.charAt(0)}
               </div>
               <div className="hidden sm:block text-left">
-                <p className="text-slate-800 text-xs font-bold leading-tight">{headmaster.name}</p>
-                <p className="text-slate-400 text-[10px]">Headmaster In-Charge</p>
+                <p className="text-slate-800 dark:text-slate-200 text-xs font-bold leading-tight">{headmaster.name}</p>
+                <p className="text-slate-400 dark:text-slate-500 text-[10px]">Headmaster In-Charge</p>
               </div>
             </div>
           </div>
         </header>
 
         {/* Scrollable Main Body Content */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-6 bg-slate-50/80 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-6 bg-slate-50/80 dark:bg-[#070d1a] custom-scrollbar transition-colors">
           <div className="w-full max-w-7xl 2xl:max-w-[1600px] mx-auto space-y-6">
 
             {/* ─────────────────────────────────────────────────────────────

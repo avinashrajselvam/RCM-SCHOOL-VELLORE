@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-primary-50: #eff6ff;
   --color-primary-100: #dbeafe;
@@ -47,6 +49,13 @@ html, body {
   font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Dark Mode base styles */
+html.dark, html.dark body {
+  background-color: #080f1d;
+  color: #e2e8f0;
 }
 
 /* Ensure ALL interactive & form elements inherit the unified professional font */
@@ -78,9 +87,20 @@ td {
   background: #94a3b8;
 }
 
+html.dark ::-webkit-scrollbar-thumb {
+  background: #1e2e4a;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #2d436a;
+}
+
 .custom-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
+}
+
+html.dark .custom-scrollbar {
+  scrollbar-color: #1e2e4a transparent;
 }
 
 /* Fluid responsive layouts & cards */
@@ -88,12 +108,28 @@ td {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html.dark .card-clean {
+  background: #0f1a2e;
+  border-color: #1e2f4a;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+  color: #f1f5f9;
 }
 
 .card-elevated {
   background: #ffffff;
   border: 1px solid #f1f5f9;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html.dark .card-elevated {
+  background: #0f1a2e;
+  border-color: #1e2f4a;
+  box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  color: #f1f5f9;
 }
 
 /* Input styles with touch friendly scaling */
@@ -111,6 +147,13 @@ td {
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
 }
 
+html.dark .input-field {
+  background: #0b1322;
+  border-color: #1e2e47;
+  color: #f8fafc;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
 @media (min-width: 640px) {
   .input-field {
     padding: 10px 14px;
@@ -123,8 +166,17 @@ td {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
+html.dark .input-field:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
 .input-field::placeholder {
   color: #94a3b8;
+}
+
+html.dark .input-field::placeholder {
+  color: #64748b;
 }
 
 /* Button styles */
@@ -146,6 +198,12 @@ td {
   user-select: none;
 }
 
+html.dark .btn-primary {
+  background: #1e40af;
+  color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
 @media (min-width: 640px) {
   .btn-primary {
     padding: 10px 20px;
@@ -157,6 +215,11 @@ td {
   background: #1e40af;
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(15, 39, 68, 0.3);
+}
+
+html.dark .btn-primary:hover {
+  background: #2563eb;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
 }
 
 .btn-primary:active {
@@ -196,12 +259,23 @@ td {
   white-space: nowrap;
 }
 
+html.dark .data-table th {
+  background: #0c1628;
+  color: #94a3b8;
+  border-bottom: 1px solid #1e2f4a;
+}
+
 .data-table td {
   padding: 12px 14px;
   border-bottom: 1px solid #f1f5f9;
   color: #334155;
   font-size: 13px;
   vertical-align: middle;
+}
+
+html.dark .data-table td {
+  border-bottom: 1px solid #142238;
+  color: #cbd5e1;
 }
 
 @media (min-width: 640px) {
@@ -217,6 +291,10 @@ td {
 
 .data-table tr:hover td {
   background: #f8fafc;
+}
+
+html.dark .data-table tr:hover td {
+  background: #121e33;
 }
 
 /* Status badges */
@@ -237,16 +315,34 @@ td {
   border: 1px solid #bbf7d0;
 }
 
+html.dark .badge-green {
+  background: #064e3b;
+  color: #a7f3d0;
+  border-color: #047857;
+}
+
 .badge-red {
   background: #fee2e2;
   color: #991b1b;
   border: 1px solid #fecaca;
 }
 
+html.dark .badge-red {
+  background: #7f1d1d;
+  color: #fecaca;
+  border-color: #b91c1c;
+}
+
 .badge-yellow {
   background: #fef9c3;
   color: #854d0e;
   border: 1px solid #fef08a;
+}
+
+html.dark .badge-yellow {
+  background: #713f12;
+  color: #fef08a;
+  border-color: #a16207;
 }
 
 .badge-blue,
@@ -256,10 +352,23 @@ td {
   border: 1px solid #bfdbfe;
 }
 
+html.dark .badge-blue,
+html.dark .badge-teal {
+  background: #1e3a8a;
+  color: #bfdbfe;
+  border-color: #1d4ed8;
+}
+
 .badge-purple {
   background: #f3e8ff;
   color: #6b21a8;
   border: 1px solid #e9d5ff;
+}
+
+html.dark .badge-purple {
+  background: #581c87;
+  color: #e9d5ff;
+  border-color: #7e22ce;
 }
 
 /* Brand Background */
@@ -267,6 +376,90 @@ td {
   background-color: #f8fafc;
   background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
   background-size: 20px 20px;
+}
+
+html.dark .bg-brand-pattern {
+  background-color: #080f1d;
+  background-image: radial-gradient(#1e2e4a 1px, transparent 1px);
+}
+
+/* Dark Mode Global Surface and Card Adaptation */
+html.dark .bg-white {
+  background-color: #0f1a2e;
+}
+
+html.dark .bg-slate-50 {
+  background-color: #080f1d;
+}
+
+html.dark .bg-slate-50\/80 {
+  background-color: #080f1d;
+}
+
+html.dark .bg-slate-100 {
+  background-color: #16243b;
+}
+
+html.dark .bg-slate-100\/70 {
+  background-color: #16243b;
+}
+
+html.dark .bg-slate-100\/80 {
+  background-color: #16243b;
+}
+
+html.dark .bg-slate-200 {
+  background-color: #1c2c48;
+}
+
+html.dark .border-slate-100 {
+  border-color: #16243b;
+}
+
+html.dark .border-slate-200 {
+  border-color: #1c2c48;
+}
+
+html.dark .border-slate-200\/90 {
+  border-color: #1c2c48;
+}
+
+html.dark .border-slate-300 {
+  border-color: #273b5e;
+}
+
+html.dark .text-slate-900 {
+  color: #f8fafc;
+}
+
+html.dark .text-slate-800 {
+  color: #f1f5f9;
+}
+
+html.dark .text-slate-700 {
+  color: #cbd5e1;
+}
+
+html.dark .text-slate-600 {
+  color: #94a3b8;
+}
+
+html.dark .text-slate-500 {
+  color: #94a3b8;
+}
+
+html.dark .hover\:bg-slate-50:hover {
+  background-color: #142238;
+}
+
+html.dark .hover\:bg-slate-100:hover {
+  background-color: #16243b;
+}
+
+/* Dark Mode Login Campus Background Overlay */
+html.dark .campus-wash {
+  background-color: rgba(8, 15, 29, 0.72) !important;
+  backdrop-filter: blur(1.5px);
 }
 
 /* Ultra-Wide Screen Scaling Constraint (2560px+) */
