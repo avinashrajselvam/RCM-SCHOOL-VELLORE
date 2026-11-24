@@ -779,6 +779,11 @@ export default function HeadmasterDashboard() {
             </svg>
             {(sidebarOpen || mobileOpen) && <span>Sign Out</span>}
           </button>
+          {(sidebarOpen || mobileOpen) && (
+            <p className="text-[9.5px] text-blue-200/40 text-center mt-2 font-medium tracking-wide">
+              Developed by Trivin
+            </p>
+          )}
         </div>
       </aside>
 
