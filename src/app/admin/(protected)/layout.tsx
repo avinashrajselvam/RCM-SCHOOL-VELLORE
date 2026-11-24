@@ -209,11 +209,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </svg>
             {(sidebarOpen || mobileOpen) && <span>Sign Out</span>}
           </button>
-          {(sidebarOpen || mobileOpen) && (
-            <p className="text-[9.5px] text-blue-200/40 text-center mt-2 font-medium tracking-wide">
-              Developed by Trivin
-            </p>
-          )}
         </div>
       </aside>
 
@@ -285,9 +280,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* Scrollable Page Body */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-6 bg-slate-50/80 dark:bg-[#070d1a] custom-scrollbar transition-colors">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-6 bg-slate-50/80 dark:bg-[#070d1a] custom-scrollbar transition-colors flex flex-col justify-between">
           <div className="w-full max-w-7xl 2xl:max-w-[1600px] mx-auto space-y-6">
             {children}
+          </div>
+          <div className="text-right pt-6 pb-1 select-none pointer-events-none">
+            <span className="text-[8.5px] text-slate-400/20 dark:text-slate-500/20 font-medium tracking-wider">
+              developed by trivin
+            </span>
           </div>
         </div>
       </main>

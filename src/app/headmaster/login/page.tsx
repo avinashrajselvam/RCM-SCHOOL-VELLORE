@@ -226,11 +226,15 @@ export default function HeadmasterLoginPage() {
             <p className="text-[10px] text-slate-600 dark:text-slate-400 font-semibold tracking-wide whitespace-nowrap mt-0.5">
               No: 34 Anna Salai, (Office Line), Vellore - 01
             </p>
-            <p className="text-[9px] text-slate-400/80 dark:text-slate-500/70 font-medium tracking-wider mt-1 border-t border-slate-100 dark:border-slate-800/60 pt-0.5">
-              Developed by Trivin
-            </p>
           </div>
         </div>
+      </div>
+
+      {/* Discreet bottom page credit */}
+      <div className="absolute bottom-1.5 right-3 z-10 pointer-events-none select-none">
+        <span className="text-[8.5px] text-slate-400/30 dark:text-slate-500/25 font-medium tracking-wider">
+          developed by trivin
+        </span>
       </div>
     </div>
   )
