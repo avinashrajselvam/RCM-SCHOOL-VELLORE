@@ -33,7 +33,7 @@ export default function TeacherLoginPage() {
   }
 
   return (
-    <div className="h-screen max-h-screen bg-slate-50 dark:bg-[#080f1d] flex flex-col justify-center p-2 sm:p-4 lg:py-3 lg:pl-8 lg:pr-3 xl:pr-5 relative font-sans overflow-hidden transition-colors">
+    <div className="h-screen max-h-screen bg-slate-50 dark:bg-[#080f1d] flex flex-col justify-end p-2 sm:p-4 pb-2 sm:pb-3 lg:pb-3 lg:pl-8 lg:pr-3 xl:pr-5 relative font-sans overflow-hidden transition-colors">
       {/* Campus Background Watermark (Day & Night) */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         {/* Light Mode Daytime Image */}
@@ -79,8 +79,8 @@ export default function TeacherLoginPage() {
         <ThemeToggle showLabel={true} align="right" />
       </div>
 
-      {/* Login Container: centered on mobile, right-aligned on desktop */}
-      <div className="w-full flex flex-col items-center lg:items-end justify-center relative z-10 my-auto px-2 sm:px-4 lg:pr-1 xl:pr-2 2xl:pr-4">
+      {/* Login Container: centered on mobile, right-aligned on desktop, positioned comfortably below top building banner */}
+      <div className="w-full flex flex-col items-center lg:items-end justify-end relative z-10 mt-auto mb-1 sm:mb-2 lg:mb-2.5 px-2 sm:px-4 lg:pr-1 xl:pr-2 2xl:pr-4">
         {/* Main Teacher Login Card */}
         <div className="card-elevated rounded-2xl w-full max-w-sm sm:max-w-[420px] p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md relative z-10 transition-colors">
         {/* Header: Bishop (Left) • RCM Emblem (Center) • Manager (Right) */}
