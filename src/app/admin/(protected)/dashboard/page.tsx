@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { AnnouncementBoard } from '@/components/AnnouncementBoard'
 
 interface DashboardStats {
   totalBlocks: number
@@ -80,8 +81,21 @@ export default function AdminDashboard() {
             <span>🔑</span>
             <span>Manage Credentials</span>
           </Link>
+          <Link
+            href="/admin/announcements"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors"
+          >
+            <span>📢</span>
+            <span>Broadcast Notice</span>
+          </Link>
         </div>
       </div>
+
+      {/* Diocese Announcements Notice Board */}
+      <AnnouncementBoard
+        role="ADMIN"
+        variant="widget"
+      />
 
       {/* ─────────────────────────────────────────────────────────────
           6 DASHBOARD STAT CARDS WITH ACCENT COLOR TOP BARS

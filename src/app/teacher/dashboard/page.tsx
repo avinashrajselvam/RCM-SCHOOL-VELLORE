@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { AnnouncementBoard } from '@/components/AnnouncementBoard'
 
 interface TeacherDoc {
   id: string
@@ -94,7 +95,7 @@ interface AttendanceRecord {
   notes?: string | null
 }
 
-type TabKey = 'OVERVIEW' | 'ATTENDANCE' | 'BIODATA' | 'DOCUMENTS' | 'SCHOOL'
+type TabKey = 'OVERVIEW' | 'ANNOUNCEMENTS' | 'ATTENDANCE' | 'BIODATA' | 'DOCUMENTS' | 'SCHOOL'
 
 export default function TeacherDashboard() {
   const router = useRouter()
@@ -344,6 +345,7 @@ export default function TeacherDashboard() {
 
   const navItems: Array<{ key: TabKey; label: string; icon: string; count?: number }> = [
     { key: 'OVERVIEW', label: 'Dashboard Overview', icon: '📊' },
+    { key: 'ANNOUNCEMENTS', label: 'Diocese Announcements', icon: '📢' },
     { key: 'ATTENDANCE', label: 'GPS Attendance Logs', icon: '📍', count: attendanceHistory.length },
     { key: 'BIODATA', label: 'Faculty Bio-Data & Profile', icon: '👔' },
     { key: 'DOCUMENTS', label: 'Document Vault', icon: '📁', count: documents.length },
@@ -596,6 +598,22 @@ export default function TeacherDashboard() {
                   </div>
                 </div>
               </div>
+
+              {/* Urgent Diocese Broadcast Banner if any */}
+              <AnnouncementBoard
+                role="TEACHER"
+                schoolId={school?.id}
+                variant="banner"
+                onViewAll={() => setActiveTab('ANNOUNCEMENTS')}
+              />
+
+              {/* Official Diocese Announcements & Circulars Notice Board */}
+              <AnnouncementBoard
+                role="TEACHER"
+                schoolId={school?.id}
+                variant="widget"
+                onViewAll={() => setActiveTab('ANNOUNCEMENTS')}
+              />
 
               {/* 4 Top KPI Metric Cards with Color Top Lines */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -859,6 +877,39 @@ export default function TeacherDashboard() {
                   )}
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* ═══════════════════════════════════════════════════════════
+              TAB: DIOCESE ANNOUNCEMENTS & CIRCULARS
+             ═══════════════════════════════════════════════════════════ */}
+          {activeTab === 'ANNOUNCEMENTS' && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-2xl">📢</span>
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                      Diocese Announcements & Circulars
+                    </h2>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    Official notices, compliance circulars, and directives broadcasted by the Diocese Administration
+                  </p>
+                </div>
+                <button
+                  onClick={() => setActiveTab('OVERVIEW')}
+                  className="px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                >
+                  ← Back to Overview
+                </button>
+              </div>
+
+              <AnnouncementBoard
+                role="TEACHER"
+                schoolId={school?.id}
+                variant="full"
+              />
             </div>
           )}
 

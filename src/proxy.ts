@@ -6,6 +6,7 @@ const PUBLIC_ROUTES = [
   '/api/auth/login',
   '/api/auth/logout',
   '/api/auth/admin-login',
+  '/api/announcements',
   '/login',
   '/admin/login',
   '/headmaster/login',

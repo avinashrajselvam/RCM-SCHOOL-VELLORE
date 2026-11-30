@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { AnnouncementBoard } from '@/components/AnnouncementBoard'
 
 interface StaffMember {
   teacherId: string
@@ -144,10 +145,11 @@ interface DocResponse {
   }
 }
 
-type TabType = 'dashboard' | 'attendance' | 'teachers' | 'students' | 'school' | 'documents'
+type TabType = 'dashboard' | 'announcements' | 'attendance' | 'teachers' | 'students' | 'school' | 'documents'
 
 const NAV_ITEMS: Array<{ id: TabType; label: string; icon: string; description: string }> = [
   { id: 'dashboard', label: 'Dashboard', icon: '📊', description: 'Overview & Summary' },
+  { id: 'announcements', label: 'Announcements', icon: '📢', description: 'Diocese Notices & Circulars' },
   { id: 'attendance', label: 'Attendance', icon: '📍', description: 'Staff Daily Logs' },
   { id: 'teachers', label: 'Teachers', icon: '👨‍🏫', description: 'Faculty & Staff' },
   { id: 'students', label: 'Students', icon: '🎓', description: 'Enrolled Biodata' },
@@ -881,6 +883,22 @@ export default function HeadmasterDashboard() {
                   </div>
                 </div>
 
+                {/* Urgent Diocese Broadcast Banner if any */}
+                <AnnouncementBoard
+                  role="HEADMASTER"
+                  schoolId={school.id}
+                  variant="banner"
+                  onViewAll={() => setActiveTab('announcements')}
+                />
+
+                {/* Official Diocese Announcements & Circulars Notice Board */}
+                <AnnouncementBoard
+                  role="HEADMASTER"
+                  schoolId={school.id}
+                  variant="widget"
+                  onViewAll={() => setActiveTab('announcements')}
+                />
+
                 {/* 4 Summary Metric Cards with Color Top Line */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {/* Card 1: Teachers (Emerald Top Line) */}
@@ -1080,6 +1098,39 @@ export default function HeadmasterDashboard() {
                     </table>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* ─────────────────────────────────────────────────────────────
+                TAB: DIOCESE ANNOUNCEMENTS & CIRCULARS
+            ───────────────────────────────────────────────────────────── */}
+            {activeTab === 'announcements' && (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-2xl">📢</span>
+                      <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                        Diocese Announcements & Circulars
+                      </h2>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                      Official notices, compliance circulars, and directives broadcasted by the Diocese Administration
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setActiveTab('dashboard')}
+                    className="px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors"
+                  >
+                    ← Back to Overview
+                  </button>
+                </div>
+
+                <AnnouncementBoard
+                  role="HEADMASTER"
+                  schoolId={school.id}
+                  variant="full"
+                />
               </div>
             )}
 

@@ -10,6 +10,7 @@ const navItems = [
     group: 'Overview',
     items: [
       { href: '/admin/dashboard', label: 'Dashboard', icon: '📊' },
+      { href: '/admin/announcements', label: 'Announcements', icon: '📢' },
     ],
   },
   {

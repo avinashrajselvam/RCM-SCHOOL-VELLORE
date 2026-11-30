@@ -114,6 +114,19 @@ enum AuditAction {
   UPLOAD
 }
 
+enum AnnouncementPriority {
+  NORMAL
+  IMPORTANT
+  URGENT
+}
+
+enum AnnouncementTarget {
+  ALL
+  HEADMASTER
+  TEACHER
+  STUDENT
+}
+
 // ─────────────────────────────────────────────
 // USERS & AUTH
 // ─────────────────────────────────────────────
@@ -194,6 +207,7 @@ model School {
   students        Student[]
   schoolDocuments SchoolDocument[]
   attendances     Attendance[]
+  announcements   Announcement[]
 
   @@map("schools")
 }
@@ -441,6 +455,35 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("notifications")
+}
+
+// ─────────────────────────────────────────────
+// ANNOUNCEMENTS
+// ─────────────────────────────────────────────
+
+model Announcement {
+  id             String               @id @default(cuid())
+  title          String
+  content        String               @db.Text
+  priority       AnnouncementPriority @default(NORMAL)
+  category       String               @default("General") // General, Academic, Circular, Holiday, Meeting, Emergency
+  targetRole     AnnouncementTarget   @default(ALL)
+  targetSchoolId String?
+  authorName     String               @default("Diocese Administration")
+  attachmentUrl  String?              @db.Text
+  attachmentType String?              // "IMAGE" or "PDF"
+  attachmentName String?
+  isPinned       Boolean              @default(false)
+  isActive       Boolean              @default(true)
+  expiresAt      DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  school         School?              @relation(fields: [targetSchoolId], references: [id], onDelete: SetNull)
+
+  @@index([targetRole, isActive])
+  @@index([createdAt])
+  @@map("announcements")
 }
 
 // ─────────────────────────────────────────────
