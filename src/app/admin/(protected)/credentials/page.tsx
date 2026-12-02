@@ -11,6 +11,7 @@ interface CredentialItem {
   schoolName: string
   blockName: string
   schoolId: string
+  photoUrl?: string | null
   isActive: boolean
   lastLoginAt: string | null
   createdAt: string
@@ -431,10 +432,19 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                   <tr key={cred.userId} className="hover:bg-slate-50/70 transition-colors">
                     <td>
                       <div className="flex items-center gap-2.5">
-                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shadow-2xs border ${
-                          cred.role === 'HEADMASTER' ? 'bg-amber-100 text-amber-900 border-amber-200' : 'bg-blue-100 text-blue-900 border-blue-200'
+                        <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shadow-2xs border overflow-hidden flex-shrink-0 ${
+                          cred.role === 'ADMIN'
+                            ? 'bg-purple-100 text-purple-900 border-purple-200'
+                            : cred.role === 'HEADMASTER'
+                            ? 'bg-amber-100 text-amber-900 border-amber-200'
+                            : 'bg-blue-100 text-blue-900 border-blue-200'
                         }`}>
-                          {cred.name.charAt(0)}
+                          {cred.photoUrl ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img src={cred.photoUrl} alt={cred.name} className="w-full h-full object-cover" />
+                          ) : (
+                            cred.name.charAt(0)
+                          )}
                         </div>
                         <div>
                           <span className="font-bold text-slate-900 block text-xs sm:text-sm">{cred.name}</span>

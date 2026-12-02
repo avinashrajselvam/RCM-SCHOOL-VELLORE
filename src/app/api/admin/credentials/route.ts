@@ -134,6 +134,7 @@ export async function GET(request: NextRequest) {
           blockName: school?.block?.name || (u.role === 'ADMIN' ? 'Central' : '—'),
           blockId: school?.block?.id || '',
           schoolId: school?.id || '',
+          photoUrl: isTeacher ? u.teacher?.photoUrl || null : null,
           isActive: u.isActive,
           lastLoginAt: u.lastLoginAt,
           createdAt: u.createdAt,
