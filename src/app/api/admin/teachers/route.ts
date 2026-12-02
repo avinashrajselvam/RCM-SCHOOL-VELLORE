@@ -6,15 +6,31 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const search = searchParams.get('search') || ''
+    const blockId = searchParams.get('blockId') || ''
+    const schoolId = searchParams.get('schoolId') || ''
+    const serviceType = searchParams.get('serviceType') || ''
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || '20')
     const where: any = { isActive: true }
+    if (serviceType) {
+      where.serviceType = { equals: serviceType, mode: 'insensitive' }
+    }
     if (search) {
       where.OR = [
         { name: { contains: search, mode: 'insensitive' } },
         { employeeId: { contains: search, mode: 'insensitive' } },
         { ifhrmsId: { contains: search, mode: 'insensitive' } },
+        { phone: { contains: search, mode: 'insensitive' } },
       ]
+    }
+    if (schoolId || blockId) {
+      where.assignments = {
+        some: {
+          isCurrent: true,
+          ...(schoolId ? { schoolId } : {}),
+          ...(blockId ? { school: { blockId } } : {}),
+        },
+      }
     }
     
     const [teachers, total] = await Promise.all([

@@ -21,9 +21,13 @@ interface Teacher {
 
 export default function TeachersPage() {
   const [teachers, setTeachers] = useState<Teacher[]>([])
-  const [schools, setSchools] = useState<Array<{ id: string; name: string; block: { name: string } }>>([])
+  const [blocks, setBlocks] = useState<Array<{ id: string; name: string }>>([])
+  const [schools, setSchools] = useState<Array<{ id: string; name: string; block: { id?: string; name: string } }>>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [selectedBlockId, setSelectedBlockId] = useState('')
+  const [selectedSchoolId, setSelectedSchoolId] = useState('')
+  const [selectedServiceType, setSelectedServiceType] = useState('')
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
 
@@ -58,9 +62,16 @@ export default function TeachersPage() {
     reader.readAsDataURL(file)
   }
 
-  const fetchTeachers = (p = 1, s = search) => {
+  const fetchTeachers = (p = 1, s = search, bId = selectedBlockId, scId = selectedSchoolId, st = selectedServiceType) => {
     setLoading(true)
-    fetch(`/api/admin/teachers?page=${p}&search=${s}`)
+    const params = new URLSearchParams()
+    params.set('page', String(p))
+    if (s) params.set('search', s)
+    if (bId) params.set('blockId', bId)
+    if (scId) params.set('schoolId', scId)
+    if (st) params.set('serviceType', st)
+
+    fetch(`/api/admin/teachers?${params.toString()}`)
       .then((res) => res.json())
       .then((data) => {
         setTeachers(data.teachers || [])
@@ -71,6 +82,13 @@ export default function TeachersPage() {
   }
 
   useEffect(() => {
+    fetch('/api/admin/blocks')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.blocks) setBlocks(d.blocks)
+      })
+      .catch(() => {})
+
     fetch('/api/admin/schools?limit=100')
       .then((r) => r.json())
       .then((d) => {
@@ -81,16 +99,16 @@ export default function TeachersPage() {
 
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
-      fetchTeachers(1, search)
+      fetchTeachers(1, search, selectedBlockId, selectedSchoolId, selectedServiceType)
       setPage(1)
     }, 400)
     return () => clearTimeout(delayDebounceFn)
-  }, [search])
+  }, [search, selectedBlockId, selectedSchoolId, selectedServiceType])
 
   const handlePageChange = (newPage: number) => {
     if (newPage > 0 && newPage <= totalPages) {
       setPage(newPage)
-      fetchTeachers(newPage, search)
+      fetchTeachers(newPage, search, selectedBlockId, selectedSchoolId, selectedServiceType)
     }
   }
 
@@ -157,7 +175,48 @@ export default function TeachersPage() {
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Teachers Management</h1>
           <p className="text-slate-500 text-xs sm:text-sm mt-0.5">Faculty profiles, bio-data records, documents and assignments</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <select
+            value={selectedBlockId}
+            onChange={(e) => {
+              setSelectedBlockId(e.target.value)
+              setSelectedSchoolId('')
+            }}
+            className="input-field !w-auto text-xs sm:text-sm bg-white font-semibold text-slate-700"
+          >
+            <option value="">All Blocks</option>
+            {blocks.map((b) => (
+              <option key={b.id} value={b.id}>
+                Block {b.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedSchoolId}
+            onChange={(e) => setSelectedSchoolId(e.target.value)}
+            className="input-field !w-auto max-w-[200px] text-xs sm:text-sm bg-white font-semibold text-slate-700"
+          >
+            <option value="">All Schools</option>
+            {schools
+              .filter((sc) => !selectedBlockId || sc.block?.id === selectedBlockId)
+              .map((sc) => (
+                <option key={sc.id} value={sc.id}>
+                  {sc.name}
+                </option>
+              ))}
+          </select>
+
+          <select
+            value={selectedServiceType}
+            onChange={(e) => setSelectedServiceType(e.target.value)}
+            className="input-field !w-auto text-xs sm:text-sm bg-white font-semibold text-slate-700"
+          >
+            <option value="">All Service Types</option>
+            <option value="Permanent">Permanent</option>
+            <option value="Consolidated">Consolidated</option>
+          </select>
+
           <input
             type="text"
             placeholder="Search name, ID, phone..."
@@ -178,9 +237,11 @@ export default function TeachersPage() {
               <tr>
                 <th>Profile & Teacher</th>
                 <th>Employee ID</th>
+                <th>Block</th>
                 <th>Current School</th>
                 <th>Phone</th>
                 <th>Qualification</th>
+                <th>Service Type</th>
                 <th>Docs</th>
                 <th>Status</th>
                 <th className="text-right pr-4">Actions</th>
@@ -189,11 +250,11 @@ export default function TeachersPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-slate-400">Loading teachers...</td>
+                  <td colSpan={10} className="text-center py-12 text-slate-400">Loading teachers...</td>
                 </tr>
               ) : teachers.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-slate-400">No teachers found.</td>
+                  <td colSpan={10} className="text-center py-12 text-slate-400">No teachers found.</td>
                 </tr>
               ) : (
                 teachers.map((teacher) => (
@@ -224,16 +285,42 @@ export default function TeachersPage() {
                     </td>
                     <td>
                       {teacher.assignments[0] ? (
-                        <div>
-                          <p className="text-slate-900 font-semibold text-xs">{teacher.assignments[0].school.name}</p>
-                          <p className="text-[10px] text-slate-400 font-medium">Block {teacher.assignments[0].school.block.name}</p>
-                        </div>
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                          Block {teacher.assignments[0].school.block.name}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 italic text-xs">—</span>
+                      )}
+                    </td>
+                    <td>
+                      {teacher.assignments[0] ? (
+                        <p className="text-slate-900 font-semibold text-xs">{teacher.assignments[0].school.name}</p>
                       ) : (
                         <span className="text-slate-400 italic text-xs">Unassigned</span>
                       )}
                     </td>
                     <td className="text-slate-700 text-xs font-mono">{teacher.phone}</td>
                     <td className="text-slate-700 text-xs font-medium">{teacher.qualification || '—'}</td>
+                    <td>
+                      {(() => {
+                        const st = teacher.serviceType || 'Permanent'
+                        const isConsolidated = st.toLowerCase().includes('consolidated')
+                        const isPermanent = st.toLowerCase().includes('permanent')
+                        return (
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border whitespace-nowrap ${
+                              isConsolidated
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : isPermanent
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-slate-100 text-slate-700 border-slate-200'
+                            }`}
+                          >
+                            {isConsolidated ? 'Consolidated' : isPermanent ? 'Permanent' : st}
+                          </span>
+                        )
+                      })()}
+                    </td>
                     <td>
                       <span className="badge badge-blue">{teacher._count.documents} files</span>
                     </td>
@@ -320,7 +407,17 @@ export default function TeachersPage() {
             <form onSubmit={handleSaveEdit} className="space-y-3.5 text-xs">
               <div>
                 <label className="block font-semibold uppercase text-slate-600 mb-1">Full Name *</label>
-                <input
+                <select
+            value={selectedServiceType}
+            onChange={(e) => setSelectedServiceType(e.target.value)}
+            className="input-field !w-auto text-xs sm:text-sm bg-white font-semibold text-slate-700"
+          >
+            <option value="">All Service Types</option>
+            <option value="Permanent">Permanent</option>
+            <option value="Consolidated">Consolidated</option>
+          </select>
+
+          <input
                   type="text"
                   required
                   value={editForm.name}
@@ -332,7 +429,17 @@ export default function TeachersPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold uppercase text-slate-600 mb-1">Phone Number *</label>
-                  <input
+                  <select
+            value={selectedServiceType}
+            onChange={(e) => setSelectedServiceType(e.target.value)}
+            className="input-field !w-auto text-xs sm:text-sm bg-white font-semibold text-slate-700"
+          >
+            <option value="">All Service Types</option>
+            <option value="Permanent">Permanent</option>
+            <option value="Consolidated">Consolidated</option>
+          </select>
+
+          <input
                     type="text"
                     required
                     value={editForm.phone}
@@ -370,7 +477,17 @@ export default function TeachersPage() {
                 </div>
                 <div>
                   <label className="block font-semibold uppercase text-slate-600 mb-1">Qualification</label>
-                  <input
+                  <select
+            value={selectedServiceType}
+            onChange={(e) => setSelectedServiceType(e.target.value)}
+            className="input-field !w-auto text-xs sm:text-sm bg-white font-semibold text-slate-700"
+          >
+            <option value="">All Service Types</option>
+            <option value="Permanent">Permanent</option>
+            <option value="Consolidated">Consolidated</option>
+          </select>
+
+          <input
                     type="text"
                     value={editForm.qualification}
                     onChange={(e) => setEditForm({ ...editForm, qualification: e.target.value })}
@@ -380,7 +497,17 @@ export default function TeachersPage() {
                 </div>
                 <div>
                   <label className="block font-semibold uppercase text-slate-600 mb-1">Designation</label>
-                  <input
+                  <select
+            value={selectedServiceType}
+            onChange={(e) => setSelectedServiceType(e.target.value)}
+            className="input-field !w-auto text-xs sm:text-sm bg-white font-semibold text-slate-700"
+          >
+            <option value="">All Service Types</option>
+            <option value="Permanent">Permanent</option>
+            <option value="Consolidated">Consolidated</option>
+          </select>
+
+          <input
                     type="text"
                     value={editForm.designation}
                     onChange={(e) => setEditForm({ ...editForm, designation: e.target.value })}
@@ -401,7 +528,17 @@ export default function TeachersPage() {
                     )}
                   </div>
                   <div className="flex-1 overflow-hidden">
-                    <input
+                    <select
+            value={selectedServiceType}
+            onChange={(e) => setSelectedServiceType(e.target.value)}
+            className="input-field !w-auto text-xs sm:text-sm bg-white font-semibold text-slate-700"
+          >
+            <option value="">All Service Types</option>
+            <option value="Permanent">Permanent</option>
+            <option value="Consolidated">Consolidated</option>
+          </select>
+
+          <input
                       type="file"
                       accept="image/*"
                       id="edit-teacher-photo-upload"
@@ -422,7 +559,17 @@ export default function TeachersPage() {
               </div>
 
               <div className="flex items-center gap-2 pt-1">
-                <input
+                <select
+            value={selectedServiceType}
+            onChange={(e) => setSelectedServiceType(e.target.value)}
+            className="input-field !w-auto text-xs sm:text-sm bg-white font-semibold text-slate-700"
+          >
+            <option value="">All Service Types</option>
+            <option value="Permanent">Permanent</option>
+            <option value="Consolidated">Consolidated</option>
+          </select>
+
+          <input
                   type="checkbox"
                   id="teacher-is-active"
                   checked={editForm.isActive}
