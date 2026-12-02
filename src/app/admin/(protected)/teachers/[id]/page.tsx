@@ -27,6 +27,7 @@ interface TeacherProfile {
   panNumber?: string | null
   bankAccountNo?: string | null
   bankName?: string | null
+  bankBranch?: string | null
   ifscCode?: string | null
   designation: string | null
   subjectSpecialization: string | null
@@ -86,6 +87,7 @@ export default function TeacherProfilePage() {
     panNumber: '',
     bankAccountNo: '',
     bankName: '',
+    bankBranch: '',
     ifscCode: '',
     permanentAddress: '',
     presentAddress: '',
@@ -143,6 +145,7 @@ export default function TeacherProfilePage() {
             panNumber: d.teacher.panNumber || '',
             bankAccountNo: d.teacher.bankAccountNo || '',
             bankName: d.teacher.bankName || '',
+            bankBranch: d.teacher.bankBranch || '',
             ifscCode: d.teacher.ifscCode || '',
             permanentAddress: d.teacher.permanentAddress || '',
             presentAddress: d.teacher.presentAddress || '',
@@ -335,7 +338,16 @@ export default function TeacherProfilePage() {
 
             {/* Official Identification & Banking */}
             <div>
-              <p className="text-xs font-bold text-blue-900 uppercase tracking-wider mb-2.5">💳 Official IDs & Banking</p>
+              <div className="flex items-center justify-between mb-2.5">
+                <p className="text-xs font-bold text-blue-900 uppercase tracking-wider">💳 Official IDs & Banking</p>
+                <button
+                  type="button"
+                  onClick={() => setShowEditBioData(true)}
+                  className="text-[11px] font-bold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg transition-colors"
+                >
+                  ✏️ Edit Banking & IDs
+                </button>
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-slate-400 block mb-0.5">IFHRMS ID</span>
@@ -353,9 +365,17 @@ export default function TeacherProfilePage() {
                   <span className="text-slate-400 block mb-0.5">Bank Account Number</span>
                   <span className="font-mono font-semibold text-slate-800">{teacher.bankAccountNo || '—'}</span>
                 </div>
+                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <span className="text-slate-400 block mb-0.5">Bank Name</span>
+                  <span className="font-semibold text-slate-800">{teacher.bankName || '—'}</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <span className="text-slate-400 block mb-0.5">Branch</span>
+                  <span className="font-semibold text-slate-800">{teacher.bankBranch || '—'}</span>
+                </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 sm:col-span-2">
-                  <span className="text-slate-400 block mb-0.5">Bank & Branch IFSC</span>
-                  <span className="font-semibold text-slate-800">{teacher.bankName ? `${teacher.bankName} (IFSC: ${teacher.ifscCode || '—'})` : '—'}</span>
+                  <span className="text-slate-400 block mb-0.5">IFSC Code</span>
+                  <span className="font-mono font-bold text-slate-800">{teacher.ifscCode || '—'}</span>
                 </div>
               </div>
             </div>
@@ -699,6 +719,65 @@ export default function TeacherProfilePage() {
                     onChange={(e) => setBioForm({ ...bioForm, aadhaarNumber: e.target.value })}
                     className="input-field"
                   />
+                </div>
+              </div>
+
+              {/* Official IDs & Banking */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-blue-900">💳 PAN & Banking Details</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold uppercase text-slate-600 mb-1">PAN Card Number</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. ABCDE1234F"
+                      value={bioForm.panNumber}
+                      onChange={(e) => setBioForm({ ...bioForm, panNumber: e.target.value.toUpperCase() })}
+                      className="input-field bg-white font-mono uppercase"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold uppercase text-slate-600 mb-1">Bank Account Number</label>
+                    <input
+                      type="text"
+                      placeholder="Account number"
+                      value={bioForm.bankAccountNo}
+                      onChange={(e) => setBioForm({ ...bioForm, bankAccountNo: e.target.value })}
+                      className="input-field bg-white font-mono"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-semibold uppercase text-slate-600 mb-1">Bank Name</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. State Bank of India"
+                      value={bioForm.bankName}
+                      onChange={(e) => setBioForm({ ...bioForm, bankName: e.target.value })}
+                      className="input-field bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold uppercase text-slate-600 mb-1">Branch</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Vellore Main"
+                      value={bioForm.bankBranch}
+                      onChange={(e) => setBioForm({ ...bioForm, bankBranch: e.target.value })}
+                      className="input-field bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold uppercase text-slate-600 mb-1">IFSC Code</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. SBIN0000944"
+                      value={bioForm.ifscCode}
+                      onChange={(e) => setBioForm({ ...bioForm, ifscCode: e.target.value.toUpperCase() })}
+                      className="input-field bg-white font-mono uppercase"
+                    />
+                  </div>
                 </div>
               </div>
 

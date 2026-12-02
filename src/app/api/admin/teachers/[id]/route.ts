@@ -22,6 +22,7 @@ const updateSchema = z.object({
   panNumber: z.string().optional(),
   bankAccountNo: z.string().optional(),
   bankName: z.string().optional(),
+  bankBranch: z.string().optional(),
   ifscCode: z.string().optional(),
   designation: z.string().optional(),
   subjectSpecialization: z.string().optional(),
@@ -66,12 +67,14 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (!parsed.success) return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
 
     const userId = request.headers.get('x-user-id')
-    const { dateOfBirth, dateOfJoining, dateOfPromotion, dateOfRetirement, ...rest } = parsed.data
+    const { dateOfBirth, dateOfJoining, dateOfPromotion, dateOfRetirement, aadhaarNumber, panNumber, ...rest } = parsed.data
 
     const teacher = await prisma.teacher.update({
       where: { id },
       data: {
         ...rest,
+        aadhaarNumber: aadhaarNumber === '' ? null : aadhaarNumber,
+        panNumber: panNumber === '' ? null : panNumber?.toUpperCase(),
         dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : (dateOfBirth === '' ? null : undefined),
         dateOfJoining: dateOfJoining ? new Date(dateOfJoining) : (dateOfJoining === '' ? null : undefined),
         dateOfPromotion: dateOfPromotion ? new Date(dateOfPromotion) : (dateOfPromotion === '' ? null : undefined),

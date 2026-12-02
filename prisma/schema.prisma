@@ -263,6 +263,7 @@ model Teacher {
   panNumber        String?   @unique
   bankAccountNo    String?
   bankName         String?
+  bankBranch       String?
   ifscCode         String?
   photoUrl         String?
   // Professional
