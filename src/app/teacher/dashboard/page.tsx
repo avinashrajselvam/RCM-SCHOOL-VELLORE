@@ -150,24 +150,45 @@ export default function TeacherDashboard() {
     return () => clearInterval(timer)
   }, [])
 
-  const fetchUserData = () => {
+  const fetchUserData = async (retryCount = 0) => {
     setLoading(true)
-    fetch('/api/auth/me')
-      .then((r) => r.json())
-      .then((d) => {
-        if (!d.user || d.user.role !== 'TEACHER') {
-          router.push('/teacher/login')
-        } else {
-          setUser(d.user)
-          if (d.user.teacher?.id) {
-            fetchAttendance(d.user.teacher.id)
-          }
-          setLoading(false)
-        }
+    try {
+      const r = await fetch('/api/auth/me', {
+        cache: 'no-store',
+        credentials: 'include',
       })
-      .catch(() => {
+
+      if (r.status === 401) {
         router.push('/teacher/login')
-      })
+        return
+      }
+
+      if (!r.ok) {
+        if (retryCount < 2) {
+          setTimeout(() => fetchUserData(retryCount + 1), 800)
+          return
+        }
+        setLoading(false)
+        return
+      }
+
+      const d = await r.json()
+      if (!d.user || d.user.role !== 'TEACHER') {
+        router.push('/teacher/login')
+      } else {
+        setUser(d.user)
+        if (d.user.teacher?.id) {
+          fetchAttendance(d.user.teacher.id)
+        }
+        setLoading(false)
+      }
+    } catch {
+      if (retryCount < 2) {
+        setTimeout(() => fetchUserData(retryCount + 1), 800)
+        return
+      }
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -330,6 +351,34 @@ export default function TeacherDashboard() {
         </div>
         <p className="font-bold text-slate-700">Loading Teacher Portal...</p>
         <p className="text-xs text-slate-400">Verifying credentials and synchronizing records</p>
+      </div>
+    )
+  }
+
+  if (!user) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 text-slate-600 p-6 gap-4">
+        <div className="bg-white rounded-2xl p-6 max-w-md w-full border border-slate-200 shadow-sm text-center space-y-3">
+          <div className="text-3xl">⚠️</div>
+          <h2 className="text-base font-bold text-slate-900">Unable to load Teacher Portal</h2>
+          <p className="text-xs text-slate-500">
+            The server took too long to respond or encountered a temporary connection issue. Your session is still active.
+          </p>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              onClick={() => fetchUserData(0)}
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0f2744] text-white hover:bg-[#163a66] transition-colors"
+            >
+              🔄 Retry Connection
+            </button>
+            <button
+              onClick={() => router.push('/teacher/login')}
+              className="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors"
+            >
+              Back to Login
+            </button>
+          </div>
+        </div>
       </div>
     )
   }

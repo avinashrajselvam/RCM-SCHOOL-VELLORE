@@ -126,7 +126,10 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'User not found or inactive' }, { status: 401 })
     }
 
-    return NextResponse.json({ user })
+    return NextResponse.json(
+      { user },
+      { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+    )
   } catch (error) {
     console.error('Auth me error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

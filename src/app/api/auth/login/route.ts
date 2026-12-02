@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
           })
           response.cookies.set('auth-token', token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https',
             sameSite: 'lax',
             maxAge: 7 * 24 * 60 * 60,
             path: '/',
@@ -187,7 +187,7 @@ export async function POST(request: NextRequest) {
 
       response.cookies.set('auth-token', token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https',
         sameSite: 'lax',
         maxAge: 7 * 24 * 60 * 60,
         path: '/',
@@ -239,7 +239,7 @@ export async function POST(request: NextRequest) {
 
       response.cookies.set('auth-token', token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https',
         sameSite: 'lax',
         maxAge: 7 * 24 * 60 * 60,
         path: '/',
