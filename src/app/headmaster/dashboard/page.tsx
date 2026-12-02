@@ -299,18 +299,28 @@ export default function HeadmasterDashboard() {
     reader.readAsDataURL(file)
   }
 
+  const [dashError, setDashError] = useState('')
+
   const fetchDashboard = () => {
-    fetch('/api/headmaster/dashboard')
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.error) {
+    fetch('/api/headmaster/dashboard', { cache: 'no-store', credentials: 'include' })
+      .then(async (r) => {
+        if (r.status === 401 || r.status === 403) {
           router.push('/headmaster/login')
+          return
+        }
+        const d = await r.json()
+        if (d.error) {
+          setDashError(d.error)
+          setLoading(false)
         } else {
           setData(d)
           setLoading(false)
         }
       })
-      .catch(() => router.push('/headmaster/login'))
+      .catch(() => {
+        setDashError('Unable to connect to the server. Please try again.')
+        setLoading(false)
+      })
   }
 
   const fetchStudents = () => {
@@ -618,7 +628,33 @@ export default function HeadmasterDashboard() {
     )
   }
 
-  if (!data) return null
+  if (!data) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-slate-50 text-slate-600 p-6">
+        <div className="bg-white rounded-2xl p-6 max-w-md w-full border border-slate-200 shadow-sm text-center space-y-3">
+          <div className="text-3xl">⚠️</div>
+          <h2 className="text-base font-bold text-slate-900">Headmaster Portal Unavailable</h2>
+          <p className="text-xs text-slate-500">
+            {dashError || 'Headmaster record or school assignment not found. Please contact the Administrator.'}
+          </p>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              onClick={() => { setLoading(true); setDashError(''); fetchDashboard() }}
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0f2744] text-white hover:bg-[#163a66] transition-colors"
+            >
+              🔄 Retry
+            </button>
+            <button
+              onClick={handleLogout}
+              className="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors"
+            >
+              Back to Login
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   const { headmaster, school, stats, staffList } = data
   const attendanceRate = stats.totalTeachers > 0
