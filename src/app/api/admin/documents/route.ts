@@ -14,6 +14,7 @@ export async function GET(request: NextRequest) {
     const blockId = searchParams.get('blockId') || ''
 
     let allDocs: any[] = []
+    let dbFailed = false
 
     try {
       // 1. Fetch Teacher Documents
@@ -211,11 +212,12 @@ export async function GET(request: NextRequest) {
         allDocs = [...allDocs, ...formattedStudents]
       }
     } catch {
-      // Fall through to demo data if DB query fails
+      // Fall through to demo data only if DB query fails
+      dbFailed = true
     }
 
-    // Fallback to rich DEMO_DOCUMENTS if DB is empty or demo mode
-    if (allDocs.length === 0) {
+    // Fallback to rich DEMO_DOCUMENTS only if DB query failed (offline/demo mode)
+    if (dbFailed && allDocs.length === 0) {
       let filtered = [...DEMO_DOCUMENTS]
       if (type !== 'ALL') {
         filtered = filtered.filter((d) => d.type === type)
