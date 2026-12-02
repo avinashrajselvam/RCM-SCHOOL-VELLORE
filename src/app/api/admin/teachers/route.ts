@@ -40,7 +40,8 @@ export async function POST(request: NextRequest) {
     const passwordHash = await hashPassword(password)
     
     const result = await prisma.$transaction(async (tx) => {
-      const user = await tx.user.create({ data: { email, passwordHash, role: 'TEACHER' } })
+      const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : email
+      const user = await tx.user.create({ data: { email: normalizedEmail, passwordHash, role: 'TEACHER' } })
       const teacher = await tx.teacher.create({
         data: {
           ...teacherData,

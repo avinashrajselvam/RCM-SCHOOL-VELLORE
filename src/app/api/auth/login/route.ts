@@ -24,11 +24,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid input', details: parsed.error.flatten() }, { status: 400 })
     }
 
-    const { email, password, totpCode } = parsed.data
+    const { email: rawEmail, password, totpCode } = parsed.data
+    const email = rawEmail.trim().toLowerCase()
 
     try {
-      const user = await prisma.user.findUnique({
-        where: { email },
+      const user = await prisma.user.findFirst({
+        where: { email: { equals: email, mode: 'insensitive' } },
       })
 
       if (!user || !user.isActive) {
