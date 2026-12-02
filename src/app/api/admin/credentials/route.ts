@@ -15,9 +15,14 @@ const createCredentialSchema = z.object({
   qualification: z.string().optional(),
 })
 
-const resetPasswordSchema = z.object({
+const updateCredentialSchema = z.object({
   userId: z.string().min(1),
-  newPassword: z.string().min(6),
+  newPassword: z.string().min(6).optional().or(z.literal('')),
+  email: z.string().min(3).optional(),
+  name: z.string().min(1).optional(),
+  phone: z.string().optional(),
+  schoolId: z.string().optional(),
+  isActive: z.boolean().optional(),
 })
 
 // GET /api/admin/credentials
@@ -281,23 +286,155 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   try {
     const body = await request.json()
-    const parsed = resetPasswordSchema.safeParse(body)
+    const parsed = updateCredentialSchema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid input', details: parsed.error.flatten() }, { status: 400 })
     }
 
-    const { userId, newPassword } = parsed.data
-    const passwordHash = await hashPassword(newPassword)
+    const { userId, newPassword, email, name, phone, schoolId, isActive } = parsed.data
 
-    await prisma.user.update({
+    const existingUser = await prisma.user.findUnique({
       where: { id: userId },
-      data: { passwordHash },
+      include: { teacher: true, headmaster: true },
     })
 
-    return NextResponse.json({ success: true, message: 'Password updated successfully in Supabase' })
+    if (!existingUser) {
+      return NextResponse.json({ error: 'User account not found' }, { status: 404 })
+    }
+
+    const userData: any = {}
+    if (newPassword && newPassword.trim().length >= 6) {
+      userData.passwordHash = await hashPassword(newPassword)
+    }
+    if (typeof isActive === 'boolean') {
+      userData.isActive = isActive
+    }
+    if (email && email.trim()) {
+      const normalizedEmail = email.trim().toLowerCase()
+      if (normalizedEmail !== existingUser.email) {
+        const dup = await prisma.user.findUnique({ where: { email: normalizedEmail } })
+        if (dup) {
+          return NextResponse.json(
+            { error: `Email "${normalizedEmail}" is already used by another account.` },
+            { status: 409 }
+          )
+        }
+        userData.email = normalizedEmail
+      }
+    }
+
+    await prisma.$transaction(async (tx) => {
+      if (Object.keys(userData).length > 0) {
+        await tx.user.update({
+          where: { id: userId },
+          data: userData,
+        })
+      }
+
+      if (existingUser.role === 'TEACHER' && existingUser.teacher) {
+        const teacherUpdate: any = {}
+        if (name !== undefined) teacherUpdate.name = name.trim()
+        if (phone !== undefined) teacherUpdate.phone = phone.trim() || '0000000000'
+        if (typeof isActive === 'boolean') teacherUpdate.isActive = isActive
+
+        if (Object.keys(teacherUpdate).length > 0) {
+          await tx.teacher.update({
+            where: { id: existingUser.teacher.id },
+            data: teacherUpdate,
+          })
+        }
+
+        if (schoolId !== undefined) {
+          await tx.teacherAssignment.updateMany({
+            where: { teacherId: existingUser.teacher.id, isCurrent: true },
+            data: { isCurrent: false, relievedAt: new Date() },
+          })
+          if (schoolId) {
+            await tx.teacherAssignment.create({
+              data: {
+                teacherId: existingUser.teacher.id,
+                schoolId,
+                isCurrent: true,
+              },
+            })
+          }
+        }
+      } else if (existingUser.role === 'HEADMASTER' && existingUser.headmaster) {
+        const hmUpdate: any = {}
+        if (name !== undefined) hmUpdate.name = name.trim()
+        if (phone !== undefined) hmUpdate.phone = phone.trim() || null
+        if (typeof isActive === 'boolean') hmUpdate.isActive = isActive
+        if (schoolId) hmUpdate.schoolId = schoolId
+
+        if (Object.keys(hmUpdate).length > 0) {
+          await tx.headmaster.update({
+            where: { id: existingUser.headmaster.id },
+            data: hmUpdate,
+          })
+        }
+      }
+    })
+
+    return NextResponse.json({ success: true, message: 'Credentials updated successfully' })
   } catch (error: any) {
-    console.error('Error resetting password:', error)
-    return NextResponse.json({ error: error.message || 'Failed to reset password' }, { status: 500 })
+    console.error('Error updating credentials:', error)
+    if (error.code === 'P2002') {
+      return NextResponse.json(
+        { error: 'Another account already uses that email or school headmaster assignment.' },
+        { status: 409 }
+      )
+    }
+    return NextResponse.json({ error: error.message || 'Failed to update credentials' }, { status: 500 })
+  }
+}
+
+// DELETE /api/admin/credentials?userId=...
+export async function DELETE(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url)
+    const userId = searchParams.get('userId')
+
+    if (!userId) {
+      return NextResponse.json({ error: 'userId is required' }, { status: 400 })
+    }
+
+    const existingUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, role: true },
+    })
+
+    if (!existingUser) {
+      return NextResponse.json({ error: 'Account not found' }, { status: 404 })
+    }
+
+    if (existingUser.role === 'ADMIN') {
+      return NextResponse.json(
+        { error: 'Super Admin accounts cannot be deleted.' },
+        { status: 400 }
+      )
+    }
+
+    await prisma.user.delete({
+      where: { id: userId },
+    })
+
+    const adminUserId = request.headers.get('x-user-id')
+    if (adminUserId) {
+      await prisma.auditLog.create({
+        data: {
+          userId: adminUserId,
+          action: 'DELETE',
+          resourceType: 'UserCredentials',
+          resourceId: userId,
+          description: `Admin deleted ${existingUser.role} login credential (${existingUser.email})`,
+        },
+      }).catch(() => {})
+    }
+
+    return NextResponse.json({ success: true, message: 'Credential deleted successfully' })
+  } catch (error: any) {
+    console.error('Error deleting credential:', error)
+    return NextResponse.json({ error: error.message || 'Failed to delete credential' }, { status: 500 })
   }
 }
 

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 interface CredentialItem {
   userId: string
   email: string
-  role: 'HEADMASTER' | 'TEACHER'
+  role: 'HEADMASTER' | 'TEACHER' | 'ADMIN'
   name: string
   phone: string
   schoolName: string
@@ -49,6 +49,20 @@ export default function CredentialsPage() {
   const [newPassword, setNewPassword] = useState('')
   const [resetting, setResetting] = useState(false)
   const [resetError, setResetError] = useState('')
+
+  // Edit Credential Modal State
+  const [editUser, setEditUser] = useState<CredentialItem | null>(null)
+  const [editForm, setEditForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    schoolId: '',
+    isActive: true,
+    newPassword: '',
+  })
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editError, setEditError] = useState('')
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   // Print Slip Modal State
   const [slipUser, setSlipUser] = useState<{ cred: CredentialItem; pass?: string } | null>(null)
@@ -202,6 +216,76 @@ export default function CredentialsPage() {
     }
   }
 
+  const openEditModal = (cred: CredentialItem) => {
+    setEditUser(cred)
+    setEditForm({
+      name: cred.name,
+      email: cred.email,
+      phone: cred.phone === '—' ? '' : cred.phone,
+      schoolId: cred.schoolId || '',
+      isActive: cred.isActive,
+      newPassword: '',
+    })
+    setEditError('')
+  }
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editUser) return
+    setSavingEdit(true)
+    setEditError('')
+
+    try {
+      const res = await fetch('/api/admin/credentials', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: editUser.userId,
+          name: editUser.role === 'ADMIN' ? undefined : editForm.name,
+          email: editForm.email,
+          phone: editUser.role === 'ADMIN' ? undefined : editForm.phone,
+          schoolId: editUser.role === 'ADMIN' ? undefined : editForm.schoolId,
+          isActive: editForm.isActive,
+          newPassword: editForm.newPassword.trim() || undefined,
+        }),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setEditUser(null)
+        fetchCredentials()
+      } else {
+        setEditError(data.error || 'Failed to update credentials')
+      }
+    } catch {
+      setEditError('Network error occurred')
+    } finally {
+      setSavingEdit(false)
+    }
+  }
+
+  const handleDeleteCredential = async (cred: CredentialItem) => {
+    if (cred.role === 'ADMIN') return
+    if (!confirm(`Are you sure you want to permanently delete the login account for "${cred.name}" (${cred.email})?`)) {
+      return
+    }
+    try {
+      setDeletingId(cred.userId)
+      const res = await fetch(`/api/admin/credentials?userId=${encodeURIComponent(cred.userId)}`, {
+        method: 'DELETE',
+      })
+      const data = await res.json()
+      if (res.ok) {
+        fetchCredentials()
+      } else {
+        alert(data.error || 'Failed to delete credential')
+      }
+    } catch {
+      alert('Network error while deleting credential')
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   const copyToClipboard = (cred: CredentialItem, pass?: string) => {
     const text = `RCM SCHOOLS MANAGEMENT PORTAL
 -----------------------------
@@ -314,8 +398,14 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                       </div>
                     </td>
                     <td>
-                      <span className={`badge ${cred.role === 'HEADMASTER' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'badge-blue'}`}>
-                        {cred.role === 'HEADMASTER' ? '👔 Headmaster' : '👨‍🏫 Teacher'}
+                      <span className={`badge ${
+                        cred.role === 'ADMIN'
+                          ? 'bg-purple-50 text-purple-800 border-purple-200'
+                          : cred.role === 'HEADMASTER'
+                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                          : 'badge-blue'
+                      }`}>
+                        {cred.role === 'ADMIN' ? '🛡️ Admin' : cred.role === 'HEADMASTER' ? '👔 Headmaster' : '👨‍🏫 Teacher'}
                       </span>
                     </td>
                     <td>
@@ -338,6 +428,14 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                     </td>
                     <td className="text-right pr-4">
                       <div className="inline-flex items-center gap-1.5">
+                        <button
+                          onClick={() => openEditModal(cred)}
+                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                          title="Edit Credential"
+                        >
+                          ✏️ Edit
+                        </button>
+
                         <button
                           onClick={() => {
                             setResetUser(cred)
@@ -364,6 +462,17 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                         >
                           🖨️ Slip
                         </button>
+
+                        {cred.role !== 'ADMIN' && (
+                          <button
+                            onClick={() => handleDeleteCredential(cred)}
+                            disabled={deletingId === cred.userId}
+                            className="px-2 py-1 text-xs font-semibold rounded-lg text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors disabled:opacity-50"
+                            title="Delete Credential"
+                          >
+                            {deletingId === cred.userId ? '...' : '🗑️'}
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -581,6 +690,138 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                   className="btn-primary !w-auto px-6 py-2 rounded-xl font-semibold"
                 >
                   {resetting ? 'Resetting...' : 'Save & Issue Password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ─────────────────────────────────────────────────────────────
+          MODAL: EDIT CREDENTIAL
+         ───────────────────────────────────────────────────────────── */}
+      {editUser && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900">Edit Login Credentials</h3>
+                <p className="text-xs text-slate-500">{editUser.role} • {editUser.email}</p>
+              </div>
+              <button onClick={() => setEditUser(null)} className="text-slate-400 hover:text-slate-600 text-lg">
+                ✕
+              </button>
+            </div>
+
+            {editError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEdit} className="space-y-3 text-xs">
+              {editUser.role !== 'ADMIN' && (
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Staff Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.name}
+                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block font-semibold uppercase text-slate-600 mb-1">Portal Login ID / Email *</label>
+                <input
+                  type="email"
+                  required
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                  className="input-field font-mono"
+                />
+              </div>
+
+              {editUser.role !== 'ADMIN' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold uppercase text-slate-600 mb-1">Phone</label>
+                    <input
+                      type="text"
+                      value={editForm.phone}
+                      onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                      className="input-field font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold uppercase text-slate-600 mb-1">Account Status</label>
+                    <select
+                      value={editForm.isActive ? 'ACTIVE' : 'DISABLED'}
+                      onChange={(e) => setEditForm({ ...editForm, isActive: e.target.value === 'ACTIVE' })}
+                      className="input-field bg-white font-semibold"
+                    >
+                      <option value="ACTIVE">Active</option>
+                      <option value="DISABLED">Disabled</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {editUser.role !== 'ADMIN' && (
+                <div>
+                  <label className="block font-semibold uppercase text-slate-600 mb-1">Assigned School</label>
+                  <select
+                    value={editForm.schoolId}
+                    onChange={(e) => setEditForm({ ...editForm, schoolId: e.target.value })}
+                    className="input-field bg-white"
+                  >
+                    <option value="">-- Unassigned --</option>
+                    {schools.map((sc) => (
+                      <option key={sc.id} value={sc.id}>
+                        {sc.name} (Block {sc.block?.name})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-semibold uppercase text-slate-600">New Password (Optional)</label>
+                  <button
+                    type="button"
+                    onClick={() => setEditForm({ ...editForm, newPassword: generatePassword() })}
+                    className="text-[11px] font-bold text-blue-600 hover:underline"
+                  >
+                    ↻ Auto-generate
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  minLength={6}
+                  placeholder="Leave blank to keep current password"
+                  value={editForm.newPassword}
+                  onChange={(e) => setEditForm({ ...editForm, newPassword: e.target.value })}
+                  className="input-field font-mono"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditUser(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="btn-primary !w-auto px-5 py-2 rounded-xl font-bold"
+                >
+                  {savingEdit ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>
