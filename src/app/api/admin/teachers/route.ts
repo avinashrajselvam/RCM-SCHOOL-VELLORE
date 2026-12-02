@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
     const [teachers, total] = await Promise.all([
       prisma.teacher.findMany({
         where,
-        include: { assignments: { where: { isCurrent: true }, include: { school: { select: { name: true, block: { select: { name: true } } } } } }, _count: { select: { documents: true, attendances: true } } },
+        include: { assignments: { where: { isCurrent: true }, include: { school: { select: { id: true, name: true, block: { select: { id: true, name: true } } } } } }, _count: { select: { documents: true, attendances: true } } },
         orderBy: { name: 'asc' },
         skip: (page - 1) * limit,
         take: limit
