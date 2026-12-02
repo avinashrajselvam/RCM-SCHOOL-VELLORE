@@ -19,15 +19,18 @@ interface CredentialItem {
 interface SchoolOption {
   id: string
   name: string
-  block: { name: string }
+  block: { id?: string; name: string }
 }
 
 export default function CredentialsPage() {
   const [credentials, setCredentials] = useState<CredentialItem[]>([])
+  const [blocks, setBlocks] = useState<Array<{ id: string; name: string }>>([])
   const [schools, setSchools] = useState<SchoolOption[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState('')
+  const [blockFilter, setBlockFilter] = useState('')
+  const [schoolFilter, setSchoolFilter] = useState('')
 
   // Create Credential Modal State
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -72,6 +75,8 @@ export default function CredentialsPage() {
     setLoading(true)
     const params = new URLSearchParams()
     if (roleFilter) params.set('role', roleFilter)
+    if (blockFilter) params.set('blockId', blockFilter)
+    if (schoolFilter) params.set('schoolId', schoolFilter)
     if (search) params.set('search', search)
 
     fetch(`/api/admin/credentials?${params.toString()}`)
@@ -84,6 +89,13 @@ export default function CredentialsPage() {
   }
 
   useEffect(() => {
+    fetch('/api/admin/blocks')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.blocks) setBlocks(d.blocks)
+      })
+      .catch(() => {})
+
     fetch('/api/admin/schools?limit=100')
       .then((r) => r.json())
       .then((d) => {
@@ -94,7 +106,7 @@ export default function CredentialsPage() {
 
   useEffect(() => {
     fetchCredentials()
-  }, [roleFilter])
+  }, [roleFilter, blockFilter, schoolFilter])
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -331,28 +343,59 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
       </div>
 
       {/* Filter Bar */}
-      <div className="card-clean rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between border border-slate-200 shadow-2xs">
-        <div className="flex flex-1 gap-2.5">
+      <div className="card-clean rounded-2xl p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between border border-slate-200 shadow-2xs">
+        <div className="flex flex-1 flex-wrap gap-2.5">
           <input
             type="text"
             placeholder="Search staff name or User ID / Email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input-field max-w-sm text-xs sm:text-sm bg-white"
+            className="input-field max-w-xs text-xs sm:text-sm bg-white"
           />
 
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="input-field max-w-[160px] text-xs font-semibold bg-white"
+            className="input-field !w-auto text-xs font-semibold bg-white"
           >
             <option value="">All Staff Roles</option>
             <option value="HEADMASTER">Headmasters Only</option>
             <option value="TEACHER">Teachers Only</option>
           </select>
+
+          <select
+            value={blockFilter}
+            onChange={(e) => {
+              setBlockFilter(e.target.value)
+              setSchoolFilter('')
+            }}
+            className="input-field !w-auto text-xs font-semibold bg-white"
+          >
+            <option value="">All Blocks</option>
+            {blocks.map((b) => (
+              <option key={b.id} value={b.id}>
+                Block {b.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={schoolFilter}
+            onChange={(e) => setSchoolFilter(e.target.value)}
+            className="input-field !w-auto max-w-[220px] text-xs font-semibold bg-white"
+          >
+            <option value="">All Schools</option>
+            {schools
+              .filter((sc) => !blockFilter || sc.block?.id === blockFilter)
+              .map((sc) => (
+                <option key={sc.id} value={sc.id}>
+                  {sc.name}
+                </option>
+              ))}
+          </select>
         </div>
 
-        <div className="text-xs text-slate-500 font-medium">
+        <div className="text-xs text-slate-500 font-medium whitespace-nowrap">
           Total Accounts: <span className="font-bold text-slate-800">{credentials.length}</span>
         </div>
       </div>
@@ -366,7 +409,8 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                 <th>Staff Member</th>
                 <th>Role</th>
                 <th>Portal Login ID (User ID)</th>
-                <th>Assigned Institution</th>
+                <th>Block</th>
+                <th>School</th>
                 <th>Phone</th>
                 <th>Last Login</th>
                 <th>Status</th>
@@ -376,11 +420,11 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-slate-400">Loading user credentials...</td>
+                  <td colSpan={9} className="text-center py-12 text-slate-400">Loading user credentials...</td>
                 </tr>
               ) : credentials.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-slate-400">No credentials found matching criteria.</td>
+                  <td colSpan={9} className="text-center py-12 text-slate-400">No credentials found matching criteria.</td>
                 </tr>
               ) : (
                 credentials.map((cred) => (
@@ -414,8 +458,16 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                       </span>
                     </td>
                     <td>
+                      {cred.blockName && cred.blockName !== '—' ? (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                          {cred.blockName === 'Central' ? 'Central' : `Block ${cred.blockName}`}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 italic text-xs">—</span>
+                      )}
+                    </td>
+                    <td>
                       <p className="text-slate-900 font-semibold text-xs">{cred.schoolName}</p>
-                      <p className="text-[10px] text-slate-400 font-semibold">Block {cred.blockName}</p>
                     </td>
                     <td className="font-mono text-xs text-slate-700">{cred.phone}</td>
                     <td className="text-slate-500 text-[11px]">

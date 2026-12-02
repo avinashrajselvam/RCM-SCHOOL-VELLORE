@@ -30,6 +30,8 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const roleFilter = searchParams.get('role')
+    const blockId = searchParams.get('blockId') || ''
+    const schoolId = searchParams.get('schoolId') || ''
     const search = searchParams.get('search') || ''
 
     try {
@@ -40,17 +42,41 @@ export async function GET(request: NextRequest) {
         where.role = { in: ['TEACHER', 'HEADMASTER', 'ADMIN'] }
       }
 
+      const andConditions: any[] = []
+
+      if (schoolId) {
+        andConditions.push({
+          OR: [
+            { teacher: { assignments: { some: { isCurrent: true, schoolId } } } },
+            { headmaster: { schoolId } },
+          ],
+        })
+      } else if (blockId) {
+        andConditions.push({
+          OR: [
+            { teacher: { assignments: { some: { isCurrent: true, school: { blockId } } } } },
+            { headmaster: { school: { blockId } } },
+          ],
+        })
+      }
+
       if (search) {
         const q = search.trim()
-        where.OR = [
-          { email: { contains: q, mode: 'insensitive' } },
-          { teacher: { name: { contains: q, mode: 'insensitive' } } },
-          { headmaster: { name: { contains: q, mode: 'insensitive' } } },
-          { teacher: { phone: { contains: q, mode: 'insensitive' } } },
-          { headmaster: { phone: { contains: q, mode: 'insensitive' } } },
-          { teacher: { employeeId: { contains: q, mode: 'insensitive' } } },
-          { headmaster: { employeeId: { contains: q, mode: 'insensitive' } } },
-        ]
+        andConditions.push({
+          OR: [
+            { email: { contains: q, mode: 'insensitive' } },
+            { teacher: { name: { contains: q, mode: 'insensitive' } } },
+            { headmaster: { name: { contains: q, mode: 'insensitive' } } },
+            { teacher: { phone: { contains: q, mode: 'insensitive' } } },
+            { headmaster: { phone: { contains: q, mode: 'insensitive' } } },
+            { teacher: { employeeId: { contains: q, mode: 'insensitive' } } },
+            { headmaster: { employeeId: { contains: q, mode: 'insensitive' } } },
+          ],
+        })
+      }
+
+      if (andConditions.length > 0) {
+        where.AND = andConditions
       }
 
       const users = await prisma.user.findMany({
@@ -106,6 +132,7 @@ export async function GET(request: NextRequest) {
           phone: phone || '—',
           schoolName: school?.name || (u.role === 'ADMIN' ? 'District Head Office' : 'Unassigned'),
           blockName: school?.block?.name || (u.role === 'ADMIN' ? 'Central' : '—'),
+          blockId: school?.block?.id || '',
           schoolId: school?.id || '',
           isActive: u.isActive,
           lastLoginAt: u.lastLoginAt,
