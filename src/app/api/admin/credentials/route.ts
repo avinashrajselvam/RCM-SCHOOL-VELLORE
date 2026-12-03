@@ -135,6 +135,7 @@ export async function GET(request: NextRequest) {
           blockId: school?.block?.id || '',
           schoolId: school?.id || '',
           photoUrl: isTeacher ? u.teacher?.photoUrl || null : null,
+          issuedPassword: u.role !== 'ADMIN' ? u.issuedPassword || null : null,
           isActive: u.isActive,
           lastLoginAt: u.lastLoginAt,
           createdAt: u.createdAt,
@@ -220,6 +221,7 @@ export async function POST(request: NextRequest) {
         data: {
           email: normalizedEmail,
           passwordHash,
+          issuedPassword: role !== 'ADMIN' ? password : null,
           role,
         },
       })
@@ -333,6 +335,9 @@ export async function PATCH(request: NextRequest) {
     const userData: any = {}
     if (newPassword && newPassword.trim().length >= 6) {
       userData.passwordHash = await hashPassword(newPassword)
+      if (existingUser.role !== 'ADMIN') {
+        userData.issuedPassword = newPassword
+      }
     }
     if (typeof isActive === 'boolean') {
       userData.isActive = isActive

@@ -12,6 +12,7 @@ interface CredentialItem {
   blockName: string
   schoolId: string
   photoUrl?: string | null
+  issuedPassword?: string | null
   isActive: boolean
   lastLoginAt: string | null
   createdAt: string
@@ -214,11 +215,12 @@ export default function CredentialsPage() {
       })
       if (res.ok) {
         setSlipUser({
-          cred: resetUser,
+          cred: { ...resetUser, issuedPassword: newPassword },
           pass: newPassword,
         })
         setResetUser(null)
         setNewPassword('')
+        fetchCredentials()
       } else {
         setResetError('Failed to reset password')
       }
@@ -300,13 +302,14 @@ export default function CredentialsPage() {
   }
 
   const copyToClipboard = (cred: CredentialItem, pass?: string) => {
+    const effectivePass = pass || cred.issuedPassword || undefined
     const text = `RCM SCHOOLS MANAGEMENT PORTAL
 -----------------------------
 Staff Name: ${cred.name}
 Role: ${cred.role}
 Assigned School: ${cred.schoolName} (Block ${cred.blockName})
 Portal Login ID / Email: ${cred.email}
-${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
+${effectivePass ? `Password: ${effectivePass}\n` : ''}Login URL: https://www.rcmschoolsvellorediocese.com/login`
 
     navigator.clipboard.writeText(text)
     setCopiedId(cred.userId)
@@ -936,15 +939,37 @@ ${pass ? `Password: ${pass}\n` : ''}Login URL: https://rcmschools.in/login`
                   <span className="text-slate-500 font-medium">Login User ID / Email:</span>
                   <span className="font-mono font-black text-slate-900">{slipUser.cred.email}</span>
                 </div>
-                {slipUser.pass && (
-                  <div className="flex justify-between border-b border-slate-100 pb-1.5 bg-amber-50 p-1.5 rounded">
-                    <span className="text-amber-900 font-bold">Issued Password:</span>
-                    <span className="font-mono font-black text-amber-950 text-sm">{slipUser.pass}</span>
-                  </div>
-                )}
+                {(() => {
+                  const effectivePass = slipUser.pass || slipUser.cred.issuedPassword
+                  if (effectivePass) {
+                    return (
+                      <div className="flex justify-between items-center border-b border-slate-100 pb-1.5 bg-amber-50 p-2 rounded-lg">
+                        <span className="text-amber-900 font-bold">Password:</span>
+                        <span className="font-mono font-black text-amber-950 text-sm">{effectivePass}</span>
+                      </div>
+                    )
+                  }
+                  return (
+                    <div className="flex justify-between items-center border-b border-slate-100 pb-1.5 bg-slate-50 p-2 rounded-lg print:hidden">
+                      <span className="text-slate-500 font-medium">Password:</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const targetCred = slipUser.cred
+                          setSlipUser(null)
+                          setResetUser(targetCred)
+                          setNewPassword(generatePassword())
+                        }}
+                        className="text-[11px] font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 px-2.5 py-1 rounded-md border border-amber-300 transition-colors"
+                      >
+                        🔑 Issue / Reset Password to Show
+                      </button>
+                    </div>
+                  )
+                })()}
                 <div className="flex justify-between pt-1">
                   <span className="text-slate-500 font-medium">Portal Web Address:</span>
-                  <span className="font-mono font-semibold text-slate-700">https://rcmschools.in/login</span>
+                  <span className="font-mono font-semibold text-slate-700">https://www.rcmschoolsvellorediocese.com/login</span>
                 </div>
               </div>
 
